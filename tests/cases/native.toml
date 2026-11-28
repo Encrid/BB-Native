@@ -135,3 +135,94 @@ process = "status"
 run = ["{python}", "{root}/tools/compile_one.py", "{root}/tests/refused/name_pointer.c", "{root}/include", "{bridge}/include"]
 claims = { status = 1, has = ["name_pointer.c:10:13: error: array size is negative"] }
 false = { run = ["{python}", "{root}/tools/compile_one.py", "{root}/tests/refused/name_literal.c", "{root}/include", "{bridge}/include"] }
+
+[[case]]
+name = "bridge_use: a module that keeps each rule gives no line, and the status 0"
+process = "status"
+run = ["{python}", "{root}/tools/bridge_use.py", "--source", "{root}/tests/bridge_use/use_rules.c", "--", "-std=c23", "-I{root}/include", "-I{bridge}/include", "-I{root}/tests/modules"]
+claims = { status = 0 }
+false = { run = ["{python}", "{root}/tools/bridge_use.py", "--source", "{root}/tests/bridge_use/use_rules.c", "--", "-std=c23", "-I{root}/include", "-I{bridge}/include", "-I{root}/tests/modules", "-DBREAK_READS=1"] }
+
+[[case]]
+name = "bridge_use: an attach of a slot that the system does not state in its changes is flagged"
+process = "status"
+run = ["{python}", "{root}/tools/bridge_use.py", "--source", "{root}/tests/bridge_use/use_rules.c", "--", "-std=c23", "-I{root}/include", "-I{bridge}/include", "-I{root}/tests/modules", "-DBREAK_CHANGES=1"]
+claims = { status = 1, has = ["use_rules.c:"], matches = ["changes: walk: attach of game:Position, which is not among its changes"] }
+false = { run = ["{python}", "{root}/tools/bridge_use.py", "--source", "{root}/tests/bridge_use/use_rules.c", "--", "-std=c23", "-I{root}/include", "-I{bridge}/include", "-I{root}/tests/modules"] }
+
+[[case]]
+name = "bridge_use: BRIDGE_NATIVE_ATTACH with a pointer as its value is flagged"
+process = "status"
+run = ["{python}", "{root}/tools/bridge_use.py", "--source", "{root}/tests/bridge_use/use_rules.c", "--", "-std=c23", "-I{root}/include", "-I{bridge}/include", "-I{root}/tests/modules", "-DBREAK_ATTACH_VALUE=1"]
+claims = { status = 1, has = ["use_rules.c:"], matches = ["attach-value: walk: the value of the attach of game:Marked is a pointer"] }
+false = { run = ["{python}", "{root}/tools/bridge_use.py", "--source", "{root}/tests/bridge_use/use_rules.c", "--", "-std=c23", "-I{root}/include", "-I{bridge}/include", "-I{root}/tests/modules"] }
+
+[[case]]
+name = "bridge_use: bridge_native_find_value of a singleton is flagged"
+process = "status"
+run = ["{python}", "{root}/tools/bridge_use.py", "--source", "{root}/tests/bridge_use/use_rules.c", "--", "-std=c23", "-I{root}/include", "-I{bridge}/include", "-I{root}/tests/modules", "-DBREAK_READER=1"]
+claims = { status = 1, has = ["use_rules.c:"], matches = ["reader: walk: bridge_native_find_value of game:Settings, which is not kept in a table"] }
+false = { run = ["{python}", "{root}/tools/bridge_use.py", "--source", "{root}/tests/bridge_use/use_rules.c", "--", "-std=c23", "-I{root}/include", "-I{bridge}/include", "-I{root}/tests/modules"] }
+
+[[case]]
+name = "bridge_use: a read of a component that is not among the terms of the system is flagged, at the call in the system"
+process = "status"
+run = ["{python}", "{root}/tools/bridge_use.py", "--source", "{root}/tests/bridge_use/use_rules.c", "--", "-std=c23", "-I{root}/include", "-I{bridge}/include", "-I{root}/tests/modules", "-DBREAK_READS=1"]
+claims = { status = 1, has = ["use_rules.c:"], matches = ["reads: walk: bridge_native_find_value [(]at use_rules.c:76[)] of game:Marked, which is not among its terms"] }
+false = { run = ["{python}", "{root}/tools/bridge_use.py", "--source", "{root}/tests/bridge_use/use_rules.c", "--", "-std=c23", "-I{root}/include", "-I{bridge}/include", "-I{root}/tests/modules"] }
+
+[[case]]
+name = "bridge_use: a write through a pointer from a read with no term of BRIDGE_WRITE is flagged"
+process = "status"
+run = ["{python}", "{root}/tools/bridge_use.py", "--source", "{root}/tests/bridge_use/use_rules.c", "--", "-std=c23", "-I{root}/include", "-I{bridge}/include", "-I{root}/tests/modules", "-DBREAK_WRITES=1"]
+claims = { status = 1, has = ["use_rules.c:"], matches = ["writes: walk: a write through p, read from game:Position with no term of BRIDGE_WRITE"] }
+false = { run = ["{python}", "{root}/tools/bridge_use.py", "--source", "{root}/tests/bridge_use/use_rules.c", "--", "-std=c23", "-I{root}/include", "-I{bridge}/include", "-I{root}/tests/modules"] }
+
+[[case]]
+name = "bridge_use: an alloc that a system reaches is flagged"
+process = "status"
+run = ["{python}", "{root}/tools/bridge_use.py", "--source", "{root}/tests/bridge_use/use_rules.c", "--", "-std=c23", "-I{root}/include", "-I{bridge}/include", "-I{root}/tests/modules", "-DBREAK_ALLOC=1"]
+claims = { status = 1, has = ["use_rules.c:"], matches = ["alloc: walk: an alloc in a system or an observer"] }
+false = { run = ["{python}", "{root}/tools/bridge_use.py", "--source", "{root}/tests/bridge_use/use_rules.c", "--", "-std=c23", "-I{root}/include", "-I{bridge}/include", "-I{root}/tests/modules"] }
+
+[[case]]
+name = "bridge_use: a pointer into a column kept in a static variable is flagged"
+process = "status"
+run = ["{python}", "{root}/tools/bridge_use.py", "--source", "{root}/tests/bridge_use/use_rules.c", "--", "-std=c23", "-I{root}/include", "-I{bridge}/include", "-I{root}/tests/modules", "-DBREAK_KEPT=1"]
+claims = { status = 1, has = ["use_rules.c:"], matches = ["kept: walk: a reference into the memory of Bridge, kept in kept"] }
+false = { run = ["{python}", "{root}/tools/bridge_use.py", "--source", "{root}/tests/bridge_use/use_rules.c", "--", "-std=c23", "-I{root}/include", "-I{bridge}/include", "-I{root}/tests/modules"] }
+
+[[case]]
+name = "bridge_use: a call through a pointer is reported, and not hidden"
+process = "status"
+run = ["{python}", "{root}/tools/bridge_use.py", "--source", "{root}/tests/bridge_use/use_rules.c", "--", "-std=c23", "-I{root}/include", "-I{bridge}/include", "-I{root}/tests/modules", "-DBREAK_POINTER=1"]
+claims = { status = 1, has = ["use_rules.c:"], matches = ["unresolved: walk: a call through a pointer, which the tool cannot follow"] }
+false = { run = ["{python}", "{root}/tools/bridge_use.py", "--source", "{root}/tests/bridge_use/use_rules.c", "--", "-std=c23", "-I{root}/include", "-I{bridge}/include", "-I{root}/tests/modules"] }
+
+[[case]]
+name = "bridge_use: a call that the config forbids in a system is flagged"
+process = "status"
+run = ["{python}", "{root}/tools/bridge_use.py", "--source", "{root}/tests/bridge_use/use_rules.c", "--config", "{root}/tests/bridge_use/forbid.toml", "--", "-std=c23", "-I{root}/include", "-I{bridge}/include", "-I{root}/tests/modules", "-DBREAK_FORBIDDEN=1"]
+claims = { status = 1, has = ["forbidden: walk: a call of abort"] }
+false = { run = ["{python}", "{root}/tools/bridge_use.py", "--source", "{root}/tests/bridge_use/use_rules.c", "--config", "{root}/tests/bridge_use/forbid.toml", "--", "-std=c23", "-I{root}/include", "-I{bridge}/include", "-I{root}/tests/modules"] }
+
+[[case]]
+name = "bridge_use: an exception with its reason prints no line for its use"
+process = "status"
+run = ["{python}", "{root}/tools/bridge_use.py", "--source", "{root}/tests/bridge_use/use_rules.c", "--config", "{root}/tests/bridge_use/excepted.toml", "--", "-std=c23", "-I{root}/include", "-I{bridge}/include", "-I{root}/tests/modules", "-DBREAK_READS=1"]
+claims = { status = 0 }
+false = { run = ["{python}", "{root}/tools/bridge_use.py", "--source", "{root}/tests/bridge_use/use_rules.c", "--", "-std=c23", "-I{root}/include", "-I{bridge}/include", "-I{root}/tests/modules", "-DBREAK_READS=1"] }
+
+[[case]]
+name = "bridge_use: an exception with no reason is refused"
+process = "status"
+run = ["{python}", "{root}/tools/bridge_use.py", "--source", "{root}/tests/bridge_use/use_rules.c", "--config", "{root}/tests/bridge_use/no_reason.toml", "--", "-std=c23", "-I{root}/include", "-I{bridge}/include", "-I{root}/tests/modules"]
+claims = { status = 1, has = ["bridge_use: the exception of reads in walk gives no reason"] }
+false = { run = ["{python}", "{root}/tools/bridge_use.py", "--source", "{root}/tests/bridge_use/use_rules.c", "--config", "{root}/tests/bridge_use/excepted.toml", "--", "-std=c23", "-I{root}/include", "-I{bridge}/include", "-I{root}/tests/modules"] }
+
+[[case]]
+name = "bridge_use: with no compile commands and no source, it prints its usage"
+process = "status"
+run = ["{python}", "{root}/tools/bridge_use.py"]
+claims = { status = 1, has = ["usage: python tools/bridge_use.py <compile commands> [<config>]"] }
+false = { run = ["{python}", "{root}/tools/bridge_use.py", "--source", "{root}/tests/bridge_use/use_rules.c", "--", "-std=c23", "-I{root}/include", "-I{bridge}/include", "-I{root}/tests/modules"] }

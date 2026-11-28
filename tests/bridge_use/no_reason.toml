@@ -1,0 +1,7 @@
+[bridge]
+
+[[bridge.exception]]
+rule = "reads"
+system = "walk"
+slot = "game:Marked"
+why = ""
