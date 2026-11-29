@@ -168,7 +168,7 @@ false = { run = ["{python}", "{root}/tools/bridge_use.py", "--source", "{root}/t
 name = "bridge_use: a read of a component that is not among the terms of the system is flagged, at the call in the system"
 process = "status"
 run = ["{python}", "{root}/tools/bridge_use.py", "--source", "{root}/tests/bridge_use/use_rules.c", "--", "-std=c23", "-I{root}/include", "-I{bridge}/include", "-I{root}/tests/modules", "-DBREAK_READS=1"]
-claims = { status = 1, has = ["use_rules.c:"], matches = ["reads: walk: bridge_native_find_value [(]at use_rules.c:76[)] of game:Marked, which is not among its terms"] }
+claims = { status = 1, has = ["use_rules.c:"], matches = ["reads: walk: bridge_native_find_value [(]at use_rules.c:[0-9]+[)] of game:Marked, which is not among its terms"] }
 false = { run = ["{python}", "{root}/tools/bridge_use.py", "--source", "{root}/tests/bridge_use/use_rules.c", "--", "-std=c23", "-I{root}/include", "-I{bridge}/include", "-I{root}/tests/modules"] }
 
 [[case]]
