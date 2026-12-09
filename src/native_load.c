@@ -26,6 +26,13 @@ static uint32_t observe(const bridge_api_t *api, uint32_t at)
     return ((uint32_t)native_enter(api, NATIVE_OBSERVE, args));
 }
 
+static uint32_t describe(const bridge_api_t *api, uint32_t at)
+{
+    uint64_t args[1] = { at };
+
+    return ((uint32_t)native_enter(api, NATIVE_DESCRIBE, args));
+}
+
 void native_fill_api(bridge_api_t *api)
 {
     api->declare = declare;
@@ -36,4 +43,5 @@ void native_fill_api(bridge_api_t *api)
     api->attach = native_attach;
     api->detach = native_detach;
     api->alloc = native_alloc;
+    api->describe = describe;
 }
