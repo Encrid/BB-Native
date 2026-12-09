@@ -167,6 +167,11 @@ variants = [{ name = "nkinds_other", defines = ["OTHER"] }, { name = "nkinds_wid
 path = true
 
 [[modules]]
+name = "ngiven"
+sources = ["tests/modules/ngiven.c", "tests/modules/nidle.c"]
+path = true
+
+[[modules]]
 name = "nlook"
 sources = ["tests/modules/nlook.c", "tests/modules/nlook_tell.c", "tests/modules/nidle.c"]
 variants = [{ name = "nlook_roomy", defines = ["SHORT=0"] }, { name = "nlook_edge0", defines = ["EDGE=0"] }, { name = "nlook_full4", defines = ["FULL=4"] }, { name = "nlook_full24", defines = ["FULL=24"] }, { name = "nlook_full64", defines = ["FULL=64"] }, { name = "nlook_full4096", defines = ["FULL=4096"] }]
