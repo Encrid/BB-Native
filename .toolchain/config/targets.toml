@@ -3,7 +3,7 @@ system_defines = []
 helper_name = []
 beside = []
 system_libraries = []
-bridge_sha256 = "cc2d76e9414344695e225d231c16f0cbc0d65db74325b69d7e64424cb87aca2e"
+bridge_sha256 = "547c8ad4c7bdb274788720304059aee0f244e27cca85a6e097e1212758947ff5"
 bridge_os_sha256 = "7d3d488187926c0d4fee85f75b5392edf15113bac4b8621d26b145c3b7626b69"
 
 [targets.x86_64-linux-gnu]
