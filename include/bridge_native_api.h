@@ -39,6 +39,7 @@ struct bridge_api {
     uint32_t (*alloc)(const bridge_api_t *api, uint32_t len);
     uint8_t *shared_base;
     uint8_t *private_base;
+    uint32_t (*describe)(const bridge_api_t *api, uint32_t at);
 };
 
 typedef struct {

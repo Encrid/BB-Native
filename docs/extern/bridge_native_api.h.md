@@ -1,7 +1,7 @@
 # include/bridge_native_api.h
 
 This header gives the table the backend hands a module, and the scratch arena the entries use.
-`bridge_api_t` holds the eight entry pointers and the start of each of the two memories.
+`bridge_api_t` holds the nine entry pointers and the start of each of the two memories.
 
 ## The table and the arena
 
@@ -11,9 +11,10 @@ Every pointer argument of an entry is an offset into that arena, which Bridge re
 
 ## The entries
 
-`bridge_api` holds ten pointers: eight entries and two memory bases.
-The entries are `spawn` and `destroy`, `attach` and `detach`, `declare`, `add_system`, `observe` and `alloc`.
+`bridge_api` holds eleven pointers: nine entries and two memory bases.
+The entries are `spawn` and `destroy`, `attach` and `detach`, `declare`, `add_system`, `observe`, `alloc` and `describe`.
 The bases are `shared_base`, the shared block, and `private_base`, the module's own.
+`describe` comes after the two bases. Thus a module built against an older table keeps the offset of each pointer that it knows.
 
 ## Functions
 

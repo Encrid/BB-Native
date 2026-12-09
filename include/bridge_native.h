@@ -7,6 +7,7 @@
     #define BRIDGE_NATIVE_H
 
     #include "bridge_native_api.h"
+    #include "bridge_native_describe.h"
     #include "bridge_native_entry.h"
     #include "bridge_native_kept.h"
     #include "bridge_native_log.h"

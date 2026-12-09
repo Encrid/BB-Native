@@ -21,6 +21,7 @@ enum native_entry : uint32_t {
     NATIVE_ATTACH,
     NATIVE_DETACH,
     NATIVE_ALLOC,
+    NATIVE_DESCRIBE,
     NATIVE_ENTRIES
 };
 

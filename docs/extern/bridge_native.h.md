@@ -3,6 +3,7 @@
 A native module compiles this header, beside `bridge_abi.h`, to reach Bridge through the backend's table.
 It pulls in the table, the kept-storage readers, the reader of the value of 1 entity and the log, and adds the registration macros.
 It also pulls in the statements from a table and the room of the changes: `docs/extern/bridge_native_entry.h.md`.
+It pulls in the reader of the description of a type: `docs/extern/bridge_native_describe.h.md`.
 
 ## The macros
 
