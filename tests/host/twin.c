@@ -169,3 +169,25 @@ void test_run_probes(host_t *h)
     host_run_frames_unsaid(h->w, 1);
     host_close(h);
 }
+
+static const char *const TEST_SORT_PHASES[] = { "order" };
+
+void test_run_sort(host_t *h)
+{
+    bridge_artifact_t a;
+    bridge_setting_t repeat = { .key = "repeat", .kind = BRIDGE_INT,
+        .v = { .i = atoi(h->arg) } };
+
+    h->cfg.phases = TEST_SORT_PHASES;
+    h->cfg.phase_count = 1;
+    h->cfg.budget.sparse_sets = 1;
+    if (host_open(h))
+        return;
+    host_state_native(&a, "game:sort@0.1.0", TWIN_SORT_PATH);
+    a.cfg.spawns = 8;
+    a.cfg.settings = &repeat;
+    a.cfg.setting_count = 1;
+    host_load(h, &a);
+    test_run_phases(h, TEST_SORT_PHASES, 1);
+    host_close(h);
+}

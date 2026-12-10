@@ -53,6 +53,8 @@ This is the contract of a trap of BB-Wasm, which ends the call at the same place
 | `BRIDGE_NATIVE_CHECK_OBSERVER` | An observer past the last observer. |
 | `BRIDGE_NATIVE_CHECK_TRIGGER` | A trigger past the triggers of the observer. |
 | `BRIDGE_NATIVE_CHECK_START` | An export of another table than the one that started: `docs/extern/bridge_module.h.md`. |
+| `BRIDGE_NATIVE_CHECK_SORT` | A scratch arena too small for the records of a sort: `docs/extern/bridge_native_sort_key.h.md`. |
+| `BRIDGE_NATIVE_CHECK_SORTED` | A sorted id past the count, or a list outside the scratch arena: `docs/extern/bridge_native_sort.h.md`. |
 
 `BRIDGE_NATIVE_CHECKS` counts the checks, 0 included. `fail` names a number past them as an unknown check.
 

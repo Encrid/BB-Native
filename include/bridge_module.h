@@ -8,6 +8,7 @@
 
 
     #include "bridge_native.h"
+    #include "bridge_native_sort.h"
 
     #define BRIDGE_MODULE_NATIVE
 
@@ -138,5 +139,15 @@ static inline const bridge_api_t *bridge_native_get_self(void)
     #define BRIDGE_LOG(level, text, a0, a1) \
         bridge_native_log(BRIDGE_NATIVE_SELF, level, &(bridge_line_t){ text, \
             BRIDGE_NATIVE_TEXT_BYTES(text), a0, a1 })
+
+    #define BRIDGE_SORT(query, T, field, slot) \
+        bridge_native_sort(BRIDGE_NATIVE_SELF, query, &(bridge_sort_key_t){ \
+            slot, (uint32_t)offsetof(T, field), \
+            (uint32_t)sizeof(((T *)0)->field), \
+            BRIDGE_SORT_KIND(((T *)0)->field) }, nullptr)
+    #define BRIDGE_SORT_BY(query, compare) \
+        bridge_native_sort(BRIDGE_NATIVE_SELF, query, nullptr, compare)
+    #define BRIDGE_SORTED_ID(sorted, i) \
+        bridge_native_get_sorted(BRIDGE_NATIVE_SELF, sorted, i)
 
 #endif
