@@ -57,4 +57,9 @@ void test_describe(host_t *h);
 
 void test_give_settings(host_t *h);
 
+void test_run_twin(host_t *h);
+void test_run_reach(host_t *h);
+void test_run_split(host_t *h);
+void test_run_unstarted(host_t *h);
+
 #endif
