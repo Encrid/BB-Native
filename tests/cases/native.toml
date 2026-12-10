@@ -201,6 +201,8 @@ rows = [
     { name = "bridge_native_is_owned-only-inside-an-owned-range", in = "probe-0", claims = { matches = ["game:probe@0\\.1\\.0/look: nreach owned 1 0.*alive"] }, false = "probe-no-direct-indexed-value" },
     { name = "bridge_native_copy_description-by-index-and-into-a-small-room", in = "probe-0", claims = { matches = ["game:probe@0\\.1\\.0/look: nreach described 114 114.*alive"] }, false = "probe-no-direct-indexed-value" },
     { name = "probe-no-direct-indexed-value", in = "probe-bare", claims = { matches = ["game:probe@0\\.1\\.0/look: nreach has 0 0.*alive"] }, false = "bridge_native_has-each-kind-of-slot" },
+    { name = "BRIDGE_HAS-each-kind-for-an-entity-with-it-and-one-without", in = "BRIDGE_HAS-each-kind-for-an-entity-with-it-and-one-without", claims = { matches = ["game:reach@0\\.1\\.0/look: reach has 1010 1000.*alive"] }, false = "reach-no-mark-on-first" },
+    { name = "reach-no-mark-on-first", in = "reach-no-mark-on-first", claims = { matches = ["game:reach@0\\.1\\.0/look: reach has 1000 1000.*game:reach@0\\.1\\.0/look: reach has 1000 1000.*alive"] }, false = "BRIDGE_HAS-each-kind-for-an-entity-with-it-and-one-without" },
 ]
 
 [[case]]
