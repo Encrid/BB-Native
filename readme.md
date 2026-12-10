@@ -44,6 +44,12 @@ Beside the copy, it makes a hard link of each other file of the folder of the li
 When the system refuses a link, it copies only a library of the system, and skips the other files.
 When the module unloads, the backend closes the copy and removes its folder.
 
+Each copy is a library of its own, with its own globals. Thus a reload runs side by side:
+
+- The new instance starts while the old one runs, and a reload that fails keeps the old instance.
+- Bridge reloads a list of native modules as one, all of them or none: https://github.com/Encrid/Bridge/blob/v0.9.0/docs/extern/bridge.h.md#bridge_reload.
+- A library beside the module, such as SDL3, is one library in the process, for the two copies.
+
 Thus the backend never holds the file of the host open:
 
 - A reload gives the new build. An open of the same path would give the library that is open already: on Windows, Linux and macOS.

@@ -29,7 +29,7 @@ BACKEND_EXPORT backend_t *backend_create(const backend_setting_t *settings,
 BACKEND_EXPORT enum backend_capability backend_get_capabilities(
     [[maybe_unused]] backend_t *b)
 {
-    return (BACKEND_RELOAD | BACKEND_UNLOAD);
+    return (BACKEND_RELOAD | BACKEND_SIDE_BY_SIDE | BACKEND_UNLOAD);
 }
 
 BACKEND_EXPORT void memory_get_shape([[maybe_unused]] backend_t *b,
