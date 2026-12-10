@@ -27,6 +27,28 @@
 
 typedef struct bridge_api bridge_api_t;
 
+enum bridge_native_check : uint32_t {
+    BRIDGE_NATIVE_CHECK_SLOT = 1,
+    BRIDGE_NATIVE_CHECK_WRITE,
+    BRIDGE_NATIVE_CHECK_FIELD,
+    BRIDGE_NATIVE_CHECK_TABLE,
+    BRIDGE_NATIVE_CHECK_COLUMN,
+    BRIDGE_NATIVE_CHECK_ROW,
+    BRIDGE_NATIVE_CHECK_ID,
+    BRIDGE_NATIVE_CHECK_KEPT,
+    BRIDGE_NATIVE_CHECK_TOGGLE,
+    BRIDGE_NATIVE_CHECK_OWNED,
+    BRIDGE_NATIVE_CHECK_ARENA,
+    BRIDGE_NATIVE_CHECK_SCRATCH,
+    BRIDGE_NATIVE_CHECK_SIZE,
+    BRIDGE_NATIVE_CHECK_QUERY,
+    BRIDGE_NATIVE_CHECK_SPAN,
+    BRIDGE_NATIVE_CHECK_OBSERVER,
+    BRIDGE_NATIVE_CHECK_TRIGGER,
+    BRIDGE_NATIVE_CHECK_START,
+    BRIDGE_NATIVE_CHECKS
+};
+
 struct bridge_api {
     uint32_t (*declare)(const bridge_api_t *api, uint32_t at);
     uint32_t (*add_system)(const bridge_api_t *api, uint32_t at);
@@ -40,12 +62,20 @@ struct bridge_api {
     uint8_t *shared_base;
     uint8_t *private_base;
     uint32_t (*describe)(const bridge_api_t *api, uint32_t at);
+    void (*fail)(const bridge_api_t *api, uint32_t check);
 };
 
 typedef struct {
     const void *bytes;
     uint32_t len;
 } bridge_native_bytes_t;
+
+[[noreturn]] static inline void bridge_native_fail(const bridge_api_t *api,
+    enum bridge_native_check check)
+{
+    api->fail(api, check);
+    __builtin_unreachable();
+}
 
 static inline bridge_header_t *bridge_native_get_header(const bridge_api_t *api)
 {
@@ -79,12 +109,6 @@ static inline uint32_t bridge_native_put(const bridge_api_t *api,
     if (at)
         h->scratch_used = at - h->scratch + len;
     return (at);
-}
-
-static inline void bridge_native_attach(const bridge_api_t *api, uint64_t id,
-    uint32_t slot, bridge_native_bytes_t value)
-{
-    api->attach(api, id, slot, bridge_native_lend(api, value.bytes, value.len));
 }
 
 #endif

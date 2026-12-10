@@ -15,6 +15,7 @@ It finds zig as the toolchain does, with `zig_found` of `.toolchain/tools/fetch.
 ## The cases
 
 `tests/refused/name_pointer.c` gives a pointer as the name of a system. It must not compile: `docs/extern/bridge_native.h.md`, *The texts of a statement*.
+`tests/refused/log_pointer.c` gives a pointer as the text of a log line. It must not compile either.
 `tests/refused/name_literal.c` gives a string literal and an array of `char`, and compiles. It is the false variant.
 
 ## Messages

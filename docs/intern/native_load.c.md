@@ -12,4 +12,4 @@ This file fills the entry table a module reads, and gives four of its entries.
 | `add_system` | Reaches the module's `add_system` entry with the offset. |
 | `observe` | Reaches the module's `observe` entry with the offset. |
 | `describe` | Reaches the module's `describe` entry with the offset. |
-| `native_fill_api` | Writes the nine entry pointers into `bridge_api_t`. |
+| `native_fill_api` | Writes the ten entry pointers into `bridge_api_t`: the nine of Bridge and `fail`. |
