@@ -13,17 +13,20 @@
 static bool native_knows_header(const uint8_t *private_base,
     backend_err_t *err)
 {
-    uint32_t size;
+    uint32_t size = 0;
 
-    if (!private_base)
-        return (true);
-    memcpy(&size, private_base + offsetof(bridge_header_t, size),
-        sizeof(size));
+    if (private_base)
+        memcpy(&size, private_base + offsetof(bridge_header_t, size),
+            sizeof(size));
     if (size == sizeof(bridge_header_t))
         return (true);
-    snprintf(err->text, sizeof(err->text), "the header has %u bytes, and "
-        "this backend knows only a header of %u", size,
-        (uint32_t)sizeof(bridge_header_t));
+    if (!private_base)
+        snprintf(err->text, sizeof(err->text), "the instance has no private "
+            "memory, so it has no header");
+    else
+        snprintf(err->text, sizeof(err->text), "the header has %u bytes, "
+            "and this backend knows only a header of %u", size,
+            (uint32_t)sizeof(bridge_header_t));
     return (false);
 }
 

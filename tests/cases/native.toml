@@ -264,7 +264,8 @@ rows = [
     { name = "BRIDGE_IS_ON-a-toggle-the-terms-name-passes", in = "check-70", claims = { matches = ["game:check@0\\.1\\.0/poke: check passed 70 0.*alive"] }, false = "BRIDGE_IS_ON-a-toggle-the-terms-omit-fails-the-system" },
     { name = "BRIDGE_SET_TOGGLE-a-toggle-the-system-reads-only-fails-the-system", in = "check-71", claims = { matches = ["game:check@0\\.1\\.0/poke: system 'poke' failed: the module failed a check: a type that the terms of the system that runs do not reach.*alive"], lacks = ["check passed"] }, false = "BRIDGE_SET_TOGGLE-a-toggle-the-system-writes-passes" },
     { name = "BRIDGE_SET_TOGGLE-a-toggle-the-system-writes-passes", in = "check-72", claims = { matches = ["game:check@0\\.1\\.0/poke: check passed 72 0.*alive"] }, false = "BRIDGE_SET_TOGGLE-a-toggle-the-system-reads-only-fails-the-system" },
-    { name = "BRIDGE_SET_TOGGLE-in-shutdown-a-toggle-no-term-names-passes", in = "check-74", claims = { matches = ["game:check@0\\.1\\.0/poke: check passed 74 0.*game:check@0\\.1\\.0/-: shutdown reached 1 0.*alive"] }, false = "BRIDGE_IS_ON-a-toggle-the-terms-omit-fails-the-system" },
+    { name = "BRIDGE_SET_TOGGLE-in-shutdown-a-toggle-no-term-names-passes", in = "check-74", claims = { matches = ["game:check@0\\.1\\.0/poke: check passed 74 0.*game:check@0\\.1\\.0/-: shutdown reached 1 0.*alive"] }, false = "BRIDGE_SET_TOGGLE-in-init-a-type-declared-in-init-fails-the-load" },
+    { name = "BRIDGE_SET_TOGGLE-in-init-a-type-declared-in-init-fails-the-load", in = "check-75", claims = { matches = ["module 'game:check@0\\.1\\.0' did not load: its init the module failed a check: a slot past the last type.*alive"], lacks = ["init reached", "check passed"] }, false = "BRIDGE_SET_TOGGLE-in-shutdown-a-toggle-no-term-names-passes" },
     { name = "BRIDGE_SORT-each-key-sorted-and-ties-by-id", in = "sort-each-key", claims = { matches = ["game:sort@0\\.1\\.0/order: sort x 423156 2.*sort rank 426513 6.*sort tier 432516 6.*sort weight 251364 6.*sort by 536142 6.*sort down 615234 6.*alive"] }, false = "BRIDGE_SORT-a-scratch-too-small-for-the-sort-fails-the-system" },
     { name = "BRIDGE_SORT-a-scratch-too-small-for-the-sort-fails-the-system", in = "sort-4096-times-in-a-call", claims = { matches = ["game:sort@0\\.1\\.0/order: system 'order' failed: the module failed a check: a scratch arena too small for the sort.*alive"], lacks = ["sort x"] }, false = "BRIDGE_SORT-each-key-sorted-and-ties-by-id" },
     { name = "bridge_native_copy_given-a-list-of-texts-last", in = "probe-0", claims = { matches = ["game:probe@0\\.1\\.0/-: nreach given 72 2.*alive"] }, false = "bridge_native_copy_given-a-list-of-integers-last" },
@@ -301,6 +302,7 @@ rows = [
     { name = "native_enter-an-entry-after-its-call-returned-gives-0", in = "enter-late", claims = { line = ["late 0, calls 2"] }, false = "enter-set" },
     { name = "instance_create-a-header-of-another-size-refused", in = "header-200", claims = { line = ["header-200: the header has 200 bytes, and this backend knows only a header of 136"] }, false = "header-136" },
     { name = "instance_create-a-header-of-136-bytes-made", in = "header-136", claims = { line = ["header-136: made"] }, false = "header-200" },
+    { name = "instance_create-no-private-memory-refused", in = "header-none", claims = { line = ["header-none: the instance has no private memory, so it has no header"] }, false = "header-136" },
 ]
 
 [[case]]

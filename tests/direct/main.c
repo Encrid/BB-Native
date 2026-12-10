@@ -23,13 +23,25 @@ static int spawn_stub([[maybe_unused]] void *ud,
     return (refusing && calls == 1 ? -1 : 0);
 }
 
+static backend_instance_t *lent_create(const backend_api_t *api,
+    backend_module_t *m, backend_err_t *err)
+{
+    alignas(8) static uint8_t own[sizeof(bridge_header_t)];
+    uint32_t size = sizeof(bridge_header_t);
+    backend_memory_import_t memory = { "bridge", BRIDGE_PRIVATE,
+        (backend_memory_t *)own };
+
+    memcpy(own + offsetof(bridge_header_t, size), &size, sizeof(size));
+    return (api->instance_create(m, &memory, 1, err));
+}
+
 static backend_instance_t *made(const backend_api_t *api, backend_module_t *m,
     bool spawns)
 {
     backend_err_t err = {};
     backend_entry_t spawn = { "bridge", "spawn", spawn_stub, nullptr,
         nullptr };
-    backend_instance_t *i = api->instance_create(m, nullptr, 0, &err);
+    backend_instance_t *i = lent_create(api, m, &err);
 
     if (i && spawns)
         (void)api->define_func(i, &spawn, &err);
@@ -85,7 +97,8 @@ static int header(const backend_api_t *api, backend_t *be, const char *mode)
     backend_instance_t *i;
 
     memcpy(own + offsetof(bridge_header_t, size), &size, sizeof(size));
-    i = m ? api->instance_create(m, &memory, 1, &err) : nullptr;
+    i = m ? api->instance_create(m, &memory,
+        strcmp(mode, "header-none") ? 1 : 0, &err) : nullptr;
     printf("%s: %s\n", mode, i ? "made" : err.text);
     if (i)
         api->instance_destroy(i);
@@ -99,7 +112,7 @@ static int refuse_entry(const backend_api_t *api, backend_module_t *m,
 {
     backend_err_t err = {};
     backend_entry_t entry = { "bridge", name, nullptr, nullptr, nullptr };
-    backend_instance_t *i = api->instance_create(m, nullptr, 0, &err);
+    backend_instance_t *i = lent_create(api, m, &err);
     int refused = api->define_func(i, &entry, &err);
 
     api->instance_destroy(i);
@@ -118,7 +131,7 @@ static void poke_edges(const backend_api_t *api, backend_t *be,
     backend_source_t empty = { .path = "" };
     backend_source_t missing = { .path = "no-such-library" };
     backend_import_t out[2] = {};
-    backend_instance_t *i = api->instance_create(m, nullptr, 0, &err);
+    backend_instance_t *i = lent_create(api, m, &err);
 
     (void)api->backend_create(&keyless, 1, &err);
     (void)api->module_compile(be, &empty, &err);
@@ -138,7 +151,7 @@ static void poke_missing(const backend_api_t *api, backend_t *be)
     backend_err_t err = {};
     backend_source_t source = { .path = NCOVER_PATH };
     backend_module_t *m = api->module_compile(be, &source, &err);
-    backend_instance_t *i = api->instance_create(m, nullptr, 0, &err);
+    backend_instance_t *i = lent_create(api, m, &err);
     backend_func_t *init = api->instance_get_func(i, "init", &err);
     int32_t status = 0;
 
