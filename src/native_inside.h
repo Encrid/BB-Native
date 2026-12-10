@@ -6,11 +6,24 @@
 #ifndef BRIDGE_BACKENDS_NATIVE_INSIDE_H
     #define BRIDGE_BACKENDS_NATIVE_INSIDE_H
 
+    #include <setjmp.h>
+    #include <stdatomic.h>
     #include <stddef.h>
 
     #include "bridge_backend.h"
     #include "bridge_native.h"
     #include "os.h"
+
+    #ifdef _WIN32
+        #define WIN32_LEAN_AND_MEAN
+        #include <windows.h>
+        #define NATIVE_SET_JUMP(at) setjmp(at)
+        #define NATIVE_JUMP(at) longjmp(at, 1)
+    #else
+        #include <pthread.h>
+        #define NATIVE_SET_JUMP(at) _setjmp(at)
+        #define NATIVE_JUMP(at) _longjmp(at, 1)
+    #endif
 
 enum native_entry : uint32_t {
     NATIVE_DECLARE,
@@ -49,13 +62,21 @@ struct backend_instance {
     uint64_t calling;
     int refused;
     backend_func_t *funcs;
+    jmp_buf *jump;
+    _Atomic uint32_t failed;
 };
+
+static inline backend_instance_t *native_get_instance(const bridge_api_t *api)
+{
+    char *base = (char *)api - offsetof(backend_instance_t, api);
+
+    return ((backend_instance_t *)base);
+}
 
 static inline uint64_t native_enter(const bridge_api_t *api,
     enum native_entry entry, const uint64_t *args)
 {
-    char *base = (char *)api - offsetof(backend_instance_t, api);
-    backend_instance_t *i = (backend_instance_t *)base;
+    backend_instance_t *i = native_get_instance(api);
     uint64_t result = 0;
 
     if (i->refused || !i->fns[entry])
@@ -72,6 +93,20 @@ static inline uint64_t native_enter(const bridge_api_t *api,
     backend_err_t *err);
 
 void native_fill_api(bridge_api_t *api);
+
+[[noreturn]] static inline void native_end_thread(void)
+{
+    #ifdef _WIN32
+    ExitThread(1);
+    #else
+    pthread_exit(nullptr);
+    #endif
+}
+
+[[noreturn]] void native_fail(const bridge_api_t *api, uint32_t check);
+
+[[nodiscard]] int native_tell_failed(backend_instance_t *i, uint32_t outer,
+    backend_err_t *err);
 
 [[nodiscard]] int native_copies_take(backend_t *b,
     const backend_setting_t *settings, uint32_t count, backend_err_t *err);

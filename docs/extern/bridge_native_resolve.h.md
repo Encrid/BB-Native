@@ -1,32 +1,27 @@
 # include/bridge_native_resolve.h
 
-This header finds the address of a cell, and reads the entity index.
-It does the steps of the accessors of BB-Wasm. Each check that traps there is an `assert` here.
+This header finds the address of a cell.
+It does the steps of the accessors of BB-Wasm. Each check that traps there fails the call here: `docs/extern/bridge_native_api.h.md`, *A failed check*.
 
 ## The address of a cell
 
-`bridge_native_resolve(api, c)` gives the address of the field that `c` names.
-It checks the slot, the write, and that the field fits the stride of the slot.
-For a slot in a table or a toggle, it reads the column of the table, and checks the row.
-For each other slot, `bridge_native_resolve_kept(api, c, kind, stride)` gives the offset:
+`bridge_native_resolve(api, c)` gives the address of the field that `c` names. It is always inlined, for the cost.
+`bridge_native_check_cell(api, c)` checks the slot, the write, and that the field fits the stride of the slot. It gives the failed check, or 0.
+For a slot in a table or a toggle, `bridge_native_resolve_row(api, c, stride)` reads the column of the table, and checks the row.
+For each other slot, `bridge_native_resolve_kept(api, c, kind, stride)` gives the offset, or 0:
 
-- A singleton: its value, which must exist.
+- A singleton: its value, which must exist. The cell can hold any id.
 - A sparse set: the cell of the id in the index of the set, which must not be 0.
 - A direct-indexed component: the cell of the id, whose bit of presence must be set.
 
-## The entity index
-
-`bridge_native_get_location(api, id)` gives the table in the high 32 bits and the row in the low 32 bits.
-It gives `UINT64_MAX` if the index of the id is past the entity index, or if the generation is not the same.
-`bridge_native_is_live(api, id)` is true if the id is not 0 and has a location.
-`bridge_native_get_entity(api, table, row)` reads the id of a row from the block of the table. An `assert` checks the row.
+For a sparse set and a direct-indexed component, the cell holds the whole id. An id that is not alive fails `BRIDGE_NATIVE_CHECK_ID`.
+An offset of 0 fails `BRIDGE_NATIVE_CHECK_KEPT`.
 
 ## Functions
 
 | Function | Result |
 | --- | --- |
-| `bridge_native_resolve_kept` | Gives the offset of a field of a slot that no table keeps. |
+| `bridge_native_resolve_kept` | Gives the offset of a field of a slot that no table keeps, or 0. |
+| `bridge_native_resolve_row` | Gives the offset of a field of a row. |
+| `bridge_native_check_cell` | Gives the check that the slot, the write or the field fails, or 0. |
 | `bridge_native_resolve` | Gives the address of a field of a cell. |
-| `bridge_native_get_location` | Gives the location of an id, or `UINT64_MAX`. |
-| `bridge_native_is_live` | Gives whether an id names a live entity. |
-| `bridge_native_get_entity` | Gives the id of a row. |

@@ -47,4 +47,17 @@ static inline bool bridge_native_in_arena(const bridge_api_t *api,
         && text.len <= h->arena_hi - text.at);
 }
 
+static inline void bridge_native_attach(const bridge_api_t *api, uint64_t id,
+    uint32_t slot, bridge_native_bytes_t value)
+{
+    const bridge_header_t *h = bridge_native_get_header(api);
+    uint32_t stride = value.len;
+
+    if (slot < h->types)
+        memcpy(&stride, api->private_base + h->stride + slot * 4u, 4);
+    if (stride != value.len)
+        bridge_native_fail(api, BRIDGE_NATIVE_CHECK_SIZE);
+    api->attach(api, id, slot, bridge_native_lend(api, value.bytes, value.len));
+}
+
 #endif

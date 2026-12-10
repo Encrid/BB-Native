@@ -6,7 +6,6 @@
 #ifndef BRIDGE_MODULE_H
     #define BRIDGE_MODULE_H
 
-    #include <assert.h>
 
     #include "bridge_native.h"
 
@@ -18,12 +17,12 @@ static inline void bridge_native_start(const bridge_api_t *api, bool first)
 {
     if (first)
         bridge_native_self = api;
-    assert(bridge_native_self == api);
+    if (bridge_native_self != api)
+        bridge_native_fail(api, BRIDGE_NATIVE_CHECK_START);
 }
 
 static inline const bridge_api_t *bridge_native_get_self(void)
 {
-    assert(bridge_native_self != nullptr);
     return (bridge_native_self);
 }
 
@@ -100,15 +99,20 @@ static inline const bridge_api_t *bridge_native_get_self(void)
         unsigned short: 1u, int: 1u, unsigned: 1u, long: 1u, \
         unsigned long: 1u, long long: 1u, unsigned long long: 1u, \
         float: 1u, double: 1u)
-    #define BRIDGE_NATIVE_FIELD(T, field, slot, a, b, store) \
+    #define BRIDGE_NATIVE_FIELD(T, field, slot, ab, store) \
         ((typeof(((T *)0)->field) *)bridge_native_resolve(BRIDGE_NATIVE_SELF, \
-            &(bridge_native_cell_t){ BRIDGE_NATIVE_AT(a, b), slot, \
+            &(bridge_native_cell_t){ ab, slot, \
             (uint32_t)offsetof(T, field), (uint32_t)sizeof(((T *)0)->field) \
             * BRIDGE_NATIVE_SCALAR(((T *)0)->field), store }))
     #define BRIDGE_GET(T, field, slot, a, b) \
-        (*BRIDGE_NATIVE_FIELD(T, field, slot, a, b, false))
+        (*BRIDGE_NATIVE_FIELD(T, field, slot, BRIDGE_NATIVE_AT(a, b), false))
     #define BRIDGE_SET(T, field, slot, a, b, value) \
-        (*BRIDGE_NATIVE_FIELD(T, field, slot, a, b, true) = (value))
+        (*BRIDGE_NATIVE_FIELD(T, field, slot, BRIDGE_NATIVE_AT(a, b), true) \
+            = (value))
+    #define BRIDGE_GET_ID(T, field, slot, id) \
+        (*BRIDGE_NATIVE_FIELD(T, field, slot, (uint64_t)(id), false))
+    #define BRIDGE_SET_ID(T, field, slot, id, value) \
+        (*BRIDGE_NATIVE_FIELD(T, field, slot, (uint64_t)(id), true) = (value))
     #define BRIDGE_HAS(slot, id) bridge_native_has(BRIDGE_NATIVE_SELF, slot, id)
     #define BRIDGE_IS_ON(slot, table, row) \
         bridge_native_is_on(BRIDGE_NATIVE_SELF, slot, table, row)
