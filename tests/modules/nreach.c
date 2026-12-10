@@ -61,7 +61,7 @@ BRIDGE_FUNC(look)
     if (tell_has() < 1000)
         return (0);
     BRIDGE_LOG(BRIDGE_LOG_INFO, "nreach cells",
-        BRIDGE_GET(marked_t, by, dir, made, 0),
+        BRIDGE_GET_ID(marked_t, by, dir, made),
         BRIDGE_GET(marked_t, by, lit, BRIDGE_LOCATION_TABLE(at),
             BRIDGE_LOCATION_ROW(at)));
     BRIDGE_LOG(BRIDGE_LOG_INFO, "nreach index",

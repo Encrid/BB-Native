@@ -17,6 +17,7 @@ BB-Wasm copies it the same way. Thus a module reads a description with the same 
 | `out` | The offset where Bridge wrote the description, which `bridge_native_copy_description` writes. |
 
 `bridge_native_copy_description(api, a)` gives the size of the description, or 0 if no type matches.
+A scratch arena with no room for the name or for the room fails `BRIDGE_NATIVE_CHECK_SCRATCH`.
 It copies the description only if it fits the room. Then it puts `scratch_used` back, so the call keeps no room of the scratch arena.
 The offsets of the description are offsets of the private memory. `bridge_native_get_described(a, at)` gives the address in the room of such an offset.
 

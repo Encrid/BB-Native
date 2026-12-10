@@ -6,8 +6,7 @@
 #ifndef BRIDGE_NATIVE_REACH_H
     #define BRIDGE_NATIVE_REACH_H
 
-    #include <assert.h>
-
+    #include "bridge_native_locate.h"
     #include "bridge_native_resolve.h"
 
 static inline bool bridge_native_has(const bridge_api_t *api, uint32_t slot,
@@ -35,17 +34,20 @@ static inline bool bridge_native_has(const bridge_api_t *api, uint32_t slot,
 static inline uint64_t *bridge_native_get_toggle_word(const bridge_api_t *api,
     const bridge_native_cell_t *c)
 {
+    const bridge_header_t *h = bridge_native_get_header(api);
     uint32_t table = (uint32_t)(c->ab >> 32);
     uint32_t row = (uint32_t)c->ab;
+    uint32_t check = bridge_native_check_cell(api, c);
     uint32_t base;
 
-    assert(!c->store || bridge_native_get_own(api,
-        bridge_native_get_header(api)->write, c->slot));
-    assert(c->slot < bridge_native_get_header(api)->types);
-    assert(bridge_native_get_own(api, bridge_native_get_header(api)->kind,
-        c->slot) == BRIDGE_TOGGLE);
+    if (!check && bridge_native_get_own(api, h->kind, c->slot)
+        != BRIDGE_TOGGLE)
+        check = BRIDGE_NATIVE_CHECK_TOGGLE;
+    if (check)
+        bridge_native_fail(api, check);
     base = bridge_native_get_column(api, c->slot, table);
-    assert(row < bridge_native_get_table_rows(api, table));
+    if (row >= bridge_native_get_table_rows(api, table))
+        bridge_native_fail(api, BRIDGE_NATIVE_CHECK_ROW);
     return (bridge_native_get_bits(api, base) + (row >> 6));
 }
 
@@ -75,6 +77,8 @@ static inline const bridge_trigger_t *bridge_native_get_trigger(
 {
     const bridge_list_t *list = bridge_native_get_list(api, observer);
 
+    if (i >= list->count)
+        bridge_native_fail(api, BRIDGE_NATIVE_CHECK_TRIGGER);
     return ((const bridge_trigger_t *)(api->private_base + list->at) + i);
 }
 

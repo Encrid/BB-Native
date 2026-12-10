@@ -61,15 +61,20 @@ BACKEND_EXPORT backend_func_t *instance_get_func(backend_instance_t *i,
     return (f);
 }
 
-BACKEND_EXPORT int call(backend_func_t *f, int32_t *status,
-    [[maybe_unused]] backend_err_t *err)
+BACKEND_EXPORT int call(backend_func_t *f, int32_t *status, backend_err_t *err)
 {
     backend_instance_t *i = f->instance;
     uint64_t before = i->calling;
+    jmp_buf *outer = i->jump;
+    uint32_t failed = atomic_exchange(&i->failed, 0);
+    jmp_buf jump;
 
     i->calling = os_get_thread_id();
     i->refused = 0;
-    *status = f->fn(&i->api);
+    i->jump = &jump;
+    if (!NATIVE_SET_JUMP(jump))
+        *status = f->fn(&i->api);
+    i->jump = outer;
     i->calling = before;
-    return (0);
+    return (native_tell_failed(i, failed, err));
 }

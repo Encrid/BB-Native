@@ -81,6 +81,36 @@ void test_run_reach(host_t *h)
     host_close(h);
 }
 
+static const char *const TEST_CHECK_PHASES[] = { "poke" };
+
+static const char *const TEST_CHECK_RUN[] = { "poke", "poke" };
+
+static const char *const TEST_CHECK_READ[] = { "seen:Spot" };
+
+void test_run_check(host_t *h)
+{
+    bridge_artifact_t a;
+    bridge_setting_t probe = { .key = "probe", .kind = BRIDGE_INT,
+        .v = { .i = atoi(h->arg) } };
+
+    h->cfg.phases = TEST_CHECK_PHASES;
+    h->cfg.phase_count = 1;
+    h->cfg.budget.sparse_sets = 1;
+    h->cfg.budget.direct_indexed = 1;
+    if (host_open(h))
+        return;
+    host_state_native(&a, "game:check@0.1.0", TWIN_CHECK_PATH);
+    a.cfg.spawns = 8;
+    a.cfg.persistent = 64;
+    a.cfg.settings = &probe;
+    a.cfg.setting_count = 1;
+    a.cfg.read = TEST_CHECK_READ;
+    a.cfg.read_count = 1;
+    host_load(h, &a);
+    test_run_phases(h, TEST_CHECK_RUN, 2);
+    host_close(h);
+}
+
 void test_run_split(host_t *h)
 {
     if (host_open(h))

@@ -17,13 +17,14 @@ For a toggle, it tells whether the entity has the component, and not whether its
 ## A toggle
 
 `bridge_native_get_toggle_word(api, c)` gives the word of the toggled column that holds the bit of a row.
-It checks that the slot is a toggle, and the row. For a write, it checks that the system changes the slot.
+It checks the slot, that the slot is a toggle, the table and the row. For a write, it checks that the module can write the slot.
+A failed check fails the call: `docs/extern/bridge_native_api.h.md`, *A failed check*.
 `bridge_native_is_on(api, slot, table, row)` reads the bit of a row.
 `bridge_native_set_toggle(api, c, on)` sets the bit for `on`, and clears it for no `on`.
 
 ## A trigger
 
-`bridge_native_get_trigger(api, observer, i)` gives the trigger `i` of the list of an observer.
+`bridge_native_get_trigger(api, observer, i)` gives the trigger `i` of the list of an observer. A trigger past the count fails `BRIDGE_NATIVE_CHECK_TRIGGER`.
 
 ## Functions
 

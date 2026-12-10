@@ -13,6 +13,7 @@
     #include "bridge_native_entry.h"
     #include "bridge_native_given.h"
     #include "bridge_native_kept.h"
+    #include "bridge_native_locate.h"
     #include "bridge_native_log.h"
     #include "bridge_native_reach.h"
     #include "bridge_native_shared.h"
@@ -77,15 +78,19 @@
 static inline const bridge_query_t *bridge_native_get_query(
     const bridge_api_t *api, uint32_t query)
 {
-    const uint8_t *queries = api->private_base
-        + bridge_native_get_header(api)->queries;
+    const bridge_header_t *h = bridge_native_get_header(api);
 
-    return ((const bridge_query_t *)queries + query);
+    if (query >= (h->observers - h->queries) / sizeof(bridge_query_t))
+        bridge_native_fail(api, BRIDGE_NATIVE_CHECK_QUERY);
+    return ((const bridge_query_t *)(api->private_base + h->queries)
+        + query);
 }
 
 static inline const uint32_t *bridge_native_get_span(const bridge_api_t *api,
     const bridge_query_t *q, uint32_t i)
 {
+    if (i >= q->spans)
+        bridge_native_fail(api, BRIDGE_NATIVE_CHECK_SPAN);
     return ((const uint32_t *)(api->private_base + q->at
         + i * BRIDGE_SPAN_SIZE));
 }
