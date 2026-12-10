@@ -55,6 +55,7 @@ This is the contract of a trap of BB-Wasm, which ends the call at the same place
 | `BRIDGE_NATIVE_CHECK_START` | An export of another table than the one that started: `docs/extern/bridge_module.h.md`. |
 | `BRIDGE_NATIVE_CHECK_SORT` | A scratch arena too small for the records of a sort: `docs/extern/bridge_native_sort_key.h.md`. |
 | `BRIDGE_NATIVE_CHECK_SORTED` | A sorted id past the count, or a list outside the scratch arena: `docs/extern/bridge_native_sort.h.md`. |
+| `BRIDGE_NATIVE_CHECK_ACCESS` | A read or a write past the row of access of the system that runs: `docs/extern/bridge_native_resolve.h.md`. |
 
 `BRIDGE_NATIVE_CHECKS` counts the checks, 0 included. `fail` names a number past them as an unknown check.
 
@@ -74,6 +75,16 @@ The checks cost little, since `fail` never returns: the compiler keeps the reads
 | `BRIDGE_SET_ID` of a sparse set | 3.5 ns | 3.8 ns |
 
 The check of the generation of the id is part of the cost of `BRIDGE_GET_ID`.
+
+## The size of the header
+
+Bridge writes `size` of the header before the backend makes an instance.
+The backend refuses a header of another size than `bridge_header_t` of the Bridge that it was built with, 136 bytes, with one line:
+
+- `the header has <size> bytes, and this backend knows only a header of 136`
+
+So a backend built for another Bridge fails the load, and never reads a field that it does not know: `docs/intern/native_instance.c.md`.
+Each release of BB-Native names the version of Bridge and the size of the header that it needs.
 
 ## Functions
 

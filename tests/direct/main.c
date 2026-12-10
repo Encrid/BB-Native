@@ -3,10 +3,12 @@
 **
 ** Under the GNU Affero General Public License, version 3 only: see license.
 */
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
+#include "bridge_abi.h"
 #include "bridge_backend.h"
 #include "rows.h"
 
@@ -66,6 +68,27 @@ static int enter(const backend_api_t *api, backend_t *be, const char *mode)
         api->instance_destroy(two);
     if (one)
         api->instance_destroy(one);
+    if (m)
+        api->module_destroy(m);
+    return (!m);
+}
+
+static int header(const backend_api_t *api, backend_t *be, const char *mode)
+{
+    backend_err_t err = {};
+    backend_source_t source = { .path = NCOVER_PATH };
+    backend_module_t *m = api->module_compile(be, &source, &err);
+    alignas(8) uint8_t own[sizeof(bridge_header_t)] = {};
+    uint32_t size = (uint32_t)atoi(mode + 7);
+    backend_memory_import_t memory = { "bridge", BRIDGE_PRIVATE,
+        (backend_memory_t *)own };
+    backend_instance_t *i;
+
+    memcpy(own + offsetof(bridge_header_t, size), &size, sizeof(size));
+    i = m ? api->instance_create(m, &memory, 1, &err) : nullptr;
+    printf("%s: %s\n", mode, i ? "made" : err.text);
+    if (i)
+        api->instance_destroy(i);
     if (m)
         api->module_destroy(m);
     return (!m);
@@ -146,8 +169,10 @@ static int run(int argc, char **argv)
     if (!lib)
         return (printf("FAIL: %s\n", err.text), 1);
     be = api.backend_create(&copies, 1, &err);
-    if (argc > 1 && !strncmp(argv[1], "enter-", 6)) {
-        failed = enter(&api, be, argv[1]);
+    if (argc > 1 && (!strncmp(argv[1], "enter-", 6)
+        || !strncmp(argv[1], "header-", 7))) {
+        failed = argv[1][1] == 'n' ? enter(&api, be, argv[1])
+            : header(&api, be, argv[1]);
         api.backend_destroy(be);
         backend_close(lib);
         return (failed);
