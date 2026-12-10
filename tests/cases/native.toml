@@ -195,14 +195,17 @@ rows = [
     { name = "bridge_native_copy_given-0-with-no-setting", in = "probe-1", claims = { matches = ["game:probe@0\\.1\\.0/-: nreach given 0 0.*alive"] }, false = "bridge_native_copy_given-a-list-of-texts-last" },
     { name = "bridge_native_copy_given-no-copy-into-a-small-room", in = "probe-0", claims = { matches = ["game:probe@0\\.1\\.0/-: nreach small 72 0.*alive"] }, false = "bridge_native_copy_given-0-with-no-setting" },
     { name = "bridge_native_find_copied-an-empty-key-found", in = "probe-0", claims = { matches = ["game:probe@0\\.1\\.0/-: nreach blank 1 0.*alive"] }, false = "bridge_native_copy_given-a-list-of-integers-last" },
-    { name = "bridge_native_has-each-kind-of-slot", in = "probe-0", claims = { matches = ["game:probe@0\\.1\\.0/look: nreach has 1000 0.*alive"] }, false = "probe-no-direct-indexed-value" },
+    { name = "bridge_native_has-each-kind-of-slot", in = "probe-0", claims = { matches = ["game:probe@0\\.1\\.0/look: nreach has 1100 0.*alive"] }, false = "probe-no-direct-indexed-value" },
     { name = "bridge_native_resolve-a-direct-indexed-cell-and-a-toggle-cell", in = "probe-0", claims = { matches = ["game:probe@0\\.1\\.0/look: nreach cells 7 3.*alive"] }, false = "probe-no-direct-indexed-value" },
     { name = "bridge_native_get_location-all-ones-past-the-entity-index", in = "probe-0", claims = { matches = ["game:probe@0\\.1\\.0/look: nreach index 1 0.*alive"] }, false = "probe-no-direct-indexed-value" },
     { name = "bridge_native_is_owned-only-inside-an-owned-range", in = "probe-0", claims = { matches = ["game:probe@0\\.1\\.0/look: nreach owned 1 0.*alive"] }, false = "probe-no-direct-indexed-value" },
     { name = "bridge_native_copy_description-by-index-and-into-a-small-room", in = "probe-0", claims = { matches = ["game:probe@0\\.1\\.0/look: nreach described 114 114.*alive"] }, false = "probe-no-direct-indexed-value" },
-    { name = "probe-no-direct-indexed-value", in = "probe-bare", claims = { matches = ["game:probe@0\\.1\\.0/look: nreach has 0 0.*alive"] }, false = "bridge_native_has-each-kind-of-slot" },
-    { name = "BRIDGE_HAS-each-kind-for-an-entity-with-it-and-one-without", in = "BRIDGE_HAS-each-kind-for-an-entity-with-it-and-one-without", claims = { matches = ["game:reach@0\\.1\\.0/look: reach has 1010 1000.*alive"] }, false = "reach-no-mark-on-first" },
-    { name = "reach-no-mark-on-first", in = "reach-no-mark-on-first", claims = { matches = ["game:reach@0\\.1\\.0/look: reach has 1000 1000.*game:reach@0\\.1\\.0/look: reach has 1000 1000.*alive"] }, false = "BRIDGE_HAS-each-kind-for-an-entity-with-it-and-one-without" },
+    { name = "probe-no-direct-indexed-value", in = "probe-bare", claims = { matches = ["game:probe@0\\.1\\.0/look: nreach has 100 0.*alive"] }, false = "bridge_native_has-each-kind-of-slot" },
+    { name = "BRIDGE_HAS-each-kind-for-an-entity-with-it-and-one-without", in = "BRIDGE_HAS-each-kind-for-an-entity-with-it-and-one-without", claims = { matches = ["game:reach@0\\.1\\.0/look: reach has 111011 11101.*alive"] }, false = "reach-no-mark-on-first" },
+    { name = "reach-no-mark-on-first", in = "reach-no-mark-on-first", claims = { matches = ["game:reach@0\\.1\\.0/look: reach has 111001 11101.*alive"] }, false = "BRIDGE_HAS-each-kind-for-an-entity-with-it-and-one-without" },
+    { name = "BRIDGE_HAS-false-for-a-stale-id", in = "BRIDGE_HAS-false-for-a-stale-id", claims = { matches = ["game:reach@0\\.1\\.0/look: reach stale 1000 0.*alive"] }, false = "reach-a-live-id-in-place-of-the-stale-one" },
+    { name = "reach-a-live-id-in-place-of-the-stale-one", in = "reach-a-live-id-in-place-of-the-stale-one", claims = { matches = ["game:reach@0\\.1\\.0/look: reach stale 111011 0.*alive"] }, false = "BRIDGE_HAS-false-for-a-stale-id" },
+    { name = "BRIDGE_HAS-false-after-a-destroy", in = "BRIDGE_HAS-false-after-a-destroy", claims = { matches = ["game:reach@0\\.1\\.0/gone: reach has gone 1000 0.*alive"] }, false = "reach-no-destroy" },
 ]
 
 [[case]]
