@@ -6,6 +6,10 @@ It also pulls in the statements from a table and the room of the changes: `docs/
 It pulls in the reader of the description of a type: `docs/extern/bridge_native_describe.h.md`.
 It pulls in the reader of the settings of the module: `docs/extern/bridge_native_given.h.md`.
 
+It pulls in the copies of the settings and of a description: `docs/extern/bridge_native_copy.h.md` and `docs/extern/bridge_native_ask.h.md`.
+It pulls in the readers of the cells: `docs/extern/bridge_native_reach.h.md` and `docs/extern/bridge_native_shared.h.md`.
+`include/bridge_module.h` builds the module API of Bridge on this header: `docs/extern/bridge_module.h.md`.
+
 ## The macros
 
 `BRIDGE_NATIVE_COMPONENT` and `BRIDGE_NATIVE_DECLARE` register a component from a type and its descriptor.
