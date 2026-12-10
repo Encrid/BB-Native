@@ -27,7 +27,11 @@ A failed check calls `bridge_native_fail`, which calls the entry `fail` with an 
 
 `call` then gives -1, with `the module failed a check: ` and the name of the check: `docs/intern/native_check.c.md`.
 Bridge fails the system or the observer, as for a call that did not return. The host goes on.
-A function that a check stopped frees nothing and unlocks nothing that it held, as after a trap.
+
+The `longjmp` out of `fail` skips the rest of the body of the system, and of each function between the system and the check.
+So a module must not hold a lock, or leave a structure half written, across a call of the API.
+No code after the check frees, unlocks or finishes it.
+This is the contract of a trap of BB-Wasm, which ends the call at the same place.
 
 | Check | What failed |
 | --- | --- |
