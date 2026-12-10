@@ -201,3 +201,10 @@ flags = ["{hidden}", "{system_defines}", "-UNDEBUG"]
 defines = ["START=0"]
 variants = [{ name = "nstarted", defines = ["START=1"] }]
 path = true
+
+[[modules]]
+name = "nreach"
+sources = ["tests/modules/nreach.c"]
+defines = ["DIR=7"]
+variants = [{ name = "nreach_bare", defines = ["DIR=0"] }]
+path = true
