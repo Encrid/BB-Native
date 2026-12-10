@@ -1,0 +1,138 @@
+/*
+** Copyright (C) 2026 Enkrid
+**
+** Under the GNU Affero General Public License, version 3 only: see license.
+*/
+#include "cases.h"
+
+static const bridge_setting_t TEST_TWIN[4][3] = {
+    { { .key = "step", .kind = BRIDGE_INT, .v = { .i = 3 } },
+        { .key = "mark", .kind = BRIDGE_INT, .v = { .i = 7 } },
+        { .key = "label", .kind = BRIDGE_STRING, .v = { .s = "hello" } } },
+    { { .key = "step", .kind = BRIDGE_INT, .v = { .i = 4 } },
+        { .key = "mark", .kind = BRIDGE_INT, .v = { .i = 7 } },
+        { .key = "label", .kind = BRIDGE_STRING, .v = { .s = "hello" } } },
+    { { .key = "step", .kind = BRIDGE_INT, .v = { .i = 3 } },
+        { .key = "mark", .kind = BRIDGE_INT, .v = { .i = 7 } },
+        { .key = "label", .kind = BRIDGE_STRING, .v = { .s = "help" } } },
+    { { .key = "step", .kind = BRIDGE_INT, .v = { .i = 3 } },
+        { .key = "mark", .kind = BRIDGE_INT, .v = { .i = 8 } },
+        { .key = "label", .kind = BRIDGE_STRING, .v = { .s = "hello" } } },
+};
+
+static const bridge_setting_t TEST_REACH[8][4] = {
+    { { .key = "ask", .kind = BRIDGE_STRING, .v = { .s = "game:Spot" } } },
+    { { .key = "ask", .kind = BRIDGE_STRING, .v = { .s = "game:None" } } },
+    { { .key = "keep", .kind = BRIDGE_INT, .v = { .i = 1 } } },
+    { { .key = "keep", .kind = BRIDGE_INT, .v = { .i = 2 } } },
+    { { .key = "keep", .kind = BRIDGE_INT, .v = { .i = 4 } } },
+    { { .key = "keep", .kind = BRIDGE_INT, .v = { .i = 8 } } },
+    { { .key = "mark", .kind = BRIDGE_INT, .v = { .i = 6 } } },
+    { { .key = "ticks", .kind = BRIDGE_INT, .v = { .i = 5 } } },
+};
+
+static const char *const TEST_REACH_PHASES[] = {
+    "look", "change", "gone", "ask"
+};
+
+static const char *const TEST_REACH_RUN[] = {
+    "look", "change", "gone", "look", "ask"
+};
+
+void test_run_twin(host_t *h)
+{
+    bridge_artifact_t a;
+
+    if (host_open(h))
+        return;
+    host_state_native(&a, "game:twin@0.1.0", TWIN_PATH);
+    a.cfg.spawns = 8;
+    a.cfg.persistent = 64;
+    a.cfg.settings = TEST_TWIN[*h->arg - '0'];
+    a.cfg.setting_count = 3;
+    a.cfg.reloadable = BRIDGE_TRUE;
+    a.cfg.hot_reload = BRIDGE_TRUE;
+    host_load(h, &a);
+    host_run_frames_unsaid(h->w, 1);
+    if (h->arg[1] == 'r')
+        printf("reload: %d\n", bridge_reload(h->w, &a, 1));
+    host_run_frames_unsaid(h->w, h->arg[1] == 'r');
+    host_close(h);
+}
+
+void test_run_reach(host_t *h)
+{
+    bridge_artifact_t a;
+
+    h->cfg.phases = TEST_REACH_PHASES;
+    h->cfg.phase_count = 4;
+    h->cfg.budget.sparse_sets = 1;
+    if (host_open(h))
+        return;
+    host_state_native(&a, "game:reach@0.1.0", TWIN_REACH_PATH);
+    a.cfg.spawns = 8;
+    a.cfg.settings = TEST_REACH[*h->arg - '0'];
+    a.cfg.setting_count = 1;
+    host_load(h, &a);
+    test_run_phases(h, TEST_REACH_RUN, 5);
+    host_close(h);
+}
+
+void test_run_split(host_t *h)
+{
+    if (host_open(h))
+        return;
+    test_load(h, "game:split@0.1.0", h->arg, 8);
+    host_run_frames_unsaid(h->w, 1);
+    host_close(h);
+}
+
+void test_run_unstarted(host_t *h)
+{
+    if (host_open(h))
+        return;
+    test_load(h, "game:unstarted@0.1.0", h->arg, 8);
+    host_run_frames_unsaid(h->w, 1);
+    host_close(h);
+}
+
+static const bridge_value_t TEST_TEXTS[2] = { { .s = "a" }, { .s = "bc" } };
+
+static const bridge_value_t TEST_INTS[1] = { { .i = 4 } };
+
+static const bridge_setting_list_t TEST_LISTS[3] = {
+    { .item = BRIDGE_STRING, .count = 2, .items = TEST_TEXTS },
+    { .item = BRIDGE_INT, .count = 1, .items = TEST_INTS },
+    {}
+};
+
+static const bridge_setting_t TEST_PROBES[5][2] = {
+    { { .key = "", .kind = BRIDGE_INT, .v = { .i = 9 } },
+        { .key = "names", .kind = BRIDGE_LIST, .v = { .l = &TEST_LISTS[0] } } },
+    {},
+    { { .key = "ints", .kind = BRIDGE_LIST, .v = { .l = &TEST_LISTS[1] } } },
+    { { .key = "empty", .kind = BRIDGE_LIST, .v = { .l = &TEST_LISTS[2] } } },
+    { { .key = "name", .kind = BRIDGE_STRING, .v = { .s = "hello" } } },
+};
+
+static const uint32_t TEST_PROBE_COUNTS[5] = { 2, 0, 1, 1, 1 };
+
+void test_run_probes(host_t *h)
+{
+    bridge_artifact_t a;
+    int at = h->arg[0] - '0';
+
+    h->cfg.budget.sparse_sets = 1;
+    h->cfg.budget.direct_indexed = 1;
+    if (host_open(h))
+        return;
+    host_state_native(&a, "game:probe@0.1.0",
+        h->arg[1] == 'b' ? NREACH_BARE_PATH : NREACH_PATH);
+    a.cfg.spawns = 8;
+    a.cfg.persistent = 64;
+    a.cfg.settings = TEST_PROBES[at];
+    a.cfg.setting_count = TEST_PROBE_COUNTS[at];
+    host_load(h, &a);
+    host_run_frames_unsaid(h->w, 1);
+    host_close(h);
+}
