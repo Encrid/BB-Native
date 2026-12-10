@@ -6,7 +6,6 @@
 #ifndef BRIDGE_NATIVE_ASK_H
     #define BRIDGE_NATIVE_ASK_H
 
-    #include <assert.h>
     #include <string.h>
 
     #include "bridge_native_describe.h"
@@ -32,7 +31,8 @@ static inline uint32_t bridge_native_copy_description(const bridge_api_t *api,
         l.name = bridge_native_put(api, a->name, a->name_len);
     a->out = bridge_native_take(api, a->room);
     l.out = a->out;
-    assert(a->out != 0 && (!a->name_len || l.name != 0));
+    if (a->out == 0 || (a->name_len && l.name == 0))
+        bridge_native_fail(api, BRIDGE_NATIVE_CHECK_SCRATCH);
     size = api->describe(api, bridge_native_put(api, &l, sizeof(l)));
     if (size && size <= a->room)
         memcpy(a->to, api->private_base + a->out, size);

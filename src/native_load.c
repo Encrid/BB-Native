@@ -44,4 +44,5 @@ void native_fill_api(bridge_api_t *api)
     api->detach = native_detach;
     api->alloc = native_alloc;
     api->describe = describe;
+    api->fail = native_fail;
 }

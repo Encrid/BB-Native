@@ -1,7 +1,7 @@
 # include/bridge_native_value.h
 
 This header reads the value of a component of a table for 1 entity, by its id.
-It also tells if a text is in the arena that a module can read.
+It also tells if a text is in the arena that a module can read, and attaches a value.
 `include/bridge_native.h` includes it.
 
 ## The value of 1 entity
@@ -24,6 +24,13 @@ It gives false for an id whose generation is stale, and for an id whose index is
 It gives true when `at` is at least `arena_lo` and at most `arena_hi`, and `len` is at most `arena_hi` less `at`. So a text of 0 bytes at `arena_hi` is in it.
 It gives false for each other text, also when `at` plus `len` would wrap. Thus a module can test a text that it read from a component before it copies the bytes.
 
+## A value attached
+
+`bridge_native_attach(api, id, slot, value)` lends the bytes of a value, then calls `attach` with the slot and that offset.
+The value is a `bridge_native_bytes_t`: its `bytes` and its `len`.
+A `len` that is not the size of the type fails `BRIDGE_NATIVE_CHECK_SIZE`, as the attach of BB-Wasm traps: `docs/extern/bridge_native_api.h.md`, *A failed check*.
+A slot past the last type reaches `attach`, and Bridge refuses it.
+
 ## Functions
 
 | Function | Result |
@@ -31,3 +38,4 @@ It gives false for each other text, also when `at` plus `len` would wrap. Thus a
 | `bridge_native_find_value` | Gives where the value of a component of a table is, for 1 entity, in the shared memory, or 0. |
 | `bridge_native_is_alive` | Tells if an id names a live entity, as *An entity that is alive* tells. |
 | `bridge_native_in_arena` | Tells if a text is in the shared arena that the module can read, as *A text in the arena* tells. |
+| `bridge_native_attach` | Lends the bytes of a value and attaches it, as *A value attached* tells. |

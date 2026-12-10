@@ -1,36 +1,89 @@
 # include/bridge_native_api.h
 
 This header gives the table the backend hands a module, and the scratch arena the entries use.
-`bridge_api_t` holds the nine entry pointers and the start of each of the two memories.
+`bridge_api_t` holds the ten entry pointers and the start of each of the two memories.
 
 ## The table and the arena
 
 `BRIDGE_NATIVE` declares a module's exported function, named with a `bridge_` prefix and handed the table.
 `BRIDGE_NATIVE_STATE` places a struct of a given type into the arena.
+`bridge_native_bytes_t` holds the `bytes` and the `len` of a value, which `bridge_native_attach` lends: `docs/extern/bridge_native_value.h.md`.
 Every pointer argument of an entry is an offset into that arena, which Bridge reads and bounds-checks.
 
 ## The entries
 
-`bridge_api` holds eleven pointers: nine entries and two memory bases.
-The entries are `spawn` and `destroy`, `attach` and `detach`, `declare`, `add_system`, `observe`, `alloc` and `describe`.
+`bridge_api` holds twelve pointers: ten entries and two memory bases.
+The entries are `spawn` and `destroy`, `attach` and `detach`, `declare`, `add_system`, `observe`, `alloc`, `describe` and `fail`.
 The bases are `shared_base`, the shared block, and `private_base`, the module's own.
-`describe` comes after the two bases. Thus a module built against an older table keeps the offset of each pointer that it knows.
+`describe` and `fail` come after the two bases. Thus a module built against an older table keeps the offset of each pointer that it knows.
+
+## A failed check
+
+Each helper of the SDK checks what it reads and what it writes, in each build: `NDEBUG` takes no check away.
+A failed check calls `bridge_native_fail`, which calls the entry `fail` with an item of `enum bridge_native_check`. `fail` never returns.
+
+- On the thread of the call, the backend jumps back into `call` with `longjmp`. Nothing of the function runs after the check, as after a trap of BB-Wasm.
+- On another thread, for example a thread that the module started, `fail` keeps the check and ends that thread. The call fails when its function returns.
+
+`call` then gives -1, with `the module failed a check: ` and the name of the check: `docs/intern/native_check.c.md`.
+Bridge fails the system or the observer, as for a call that did not return. The host goes on.
+A function that a check stopped frees nothing and unlocks nothing that it held, as after a trap.
+
+| Check | What failed |
+| --- | --- |
+| `BRIDGE_NATIVE_CHECK_SLOT` | A slot past the last type. |
+| `BRIDGE_NATIVE_CHECK_WRITE` | A write of a type that the module cannot write. |
+| `BRIDGE_NATIVE_CHECK_FIELD` | A field past the size of the type. |
+| `BRIDGE_NATIVE_CHECK_TABLE` | A table past the last table. |
+| `BRIDGE_NATIVE_CHECK_COLUMN` | A table without the type. |
+| `BRIDGE_NATIVE_CHECK_ROW` | A row past the rows of the table. |
+| `BRIDGE_NATIVE_CHECK_ID` | An id that is not alive: 0, past the entity index, or of another generation. |
+| `BRIDGE_NATIVE_CHECK_KEPT` | An entity without the type, or a world without the singleton. |
+| `BRIDGE_NATIVE_CHECK_TOGGLE` | A type that is not a toggle, for a toggle bit. |
+| `BRIDGE_NATIVE_CHECK_OWNED` | A copy into the shared memory outside the owned ranges. |
+| `BRIDGE_NATIVE_CHECK_ARENA` | A copy from the shared memory outside the shared arena. |
+| `BRIDGE_NATIVE_CHECK_SCRATCH` | A scratch arena too small for a description. |
+| `BRIDGE_NATIVE_CHECK_SIZE` | An attach of a value whose size is not the size of the type. |
+| `BRIDGE_NATIVE_CHECK_QUERY` | A query past the last query. |
+| `BRIDGE_NATIVE_CHECK_SPAN` | A span past the spans of the query. |
+| `BRIDGE_NATIVE_CHECK_OBSERVER` | An observer past the last observer. |
+| `BRIDGE_NATIVE_CHECK_TRIGGER` | A trigger past the triggers of the observer. |
+| `BRIDGE_NATIVE_CHECK_START` | An export of another table than the one that started: `docs/extern/bridge_module.h.md`. |
+
+`BRIDGE_NATIVE_CHECKS` counts the checks, 0 included. `fail` names a number past them as an unknown check.
+
+The counts of queries and of observers come from the header: the observer slots follow the query slots, and `column_base` follows the observer slots.
+Bridge writes them so, in `block_write_header`.
+
+### The cost
+
+The checks cost little, since `fail` never returns: the compiler keeps the reads of the header out of a loop.
+`bridge_native_resolve` is always inlined. In a loop of 20 million accesses to one cell, built with `-O2` on an x86_64 Windows machine, against the code with no checks:
+
+| Access | Without checks | With checks |
+| --- | --- | --- |
+| `BRIDGE_GET` of a table | 1.0 ns | 1.6 ns |
+| `BRIDGE_SET` of a table | 1.9 ns | 3.0 ns |
+| `BRIDGE_GET_ID` of a sparse set | 0.9 ns | 2.1 ns |
+| `BRIDGE_SET_ID` of a sparse set | 3.5 ns | 3.8 ns |
+
+The check of the generation of the id is part of the cost of `BRIDGE_GET_ID`.
 
 ## Functions
 
 | Function | Result |
 | --- | --- |
+| `bridge_native_fail` | Calls `fail` with a check, and never returns. |
 | `bridge_native_get_header` | Gives the header at the start of the private memory. |
 | `bridge_native_get_free` | Gives where the free arena starts: the used bytes, rounded up to a multiple of 8. |
 | `bridge_native_lend` | Copies bytes above the used arena without counting them, for a value an entry copies during the call, and gives their offset. Gives zero when they do not fit. |
 | `bridge_native_put` | Lends the bytes, then counts them as used, and gives their offset. Gives zero when they do not fit. |
-| `bridge_native_attach` | Lends the bytes of a value, then calls `attach` with the slot and that offset. The value is a `bridge_native_bytes_t`: its `bytes` and its `len`. |
 
 With a length of 0, `bridge_native_lend` copies nothing and gives the offset of the free arena. So `bytes` can then be a null pointer.
 It calls no `memcpy` then, since `memcpy` with a null pointer is undefined also for 0 bytes: ISO/IEC 9899:2024, 7.26.1.
 
 A lent value stays good only until the next put, since the put writes at the same free place.
-So `bridge_native_attach` lends inside its body. C evaluates each argument of a call before the body runs, so a put in the argument `slot` comes before the lend.
+So `bridge_native_attach` of `docs/extern/bridge_native_value.h.md` lends inside its body. C evaluates each argument of a call before the body runs, so a put in the argument `slot` comes before the lend.
 The rule, from https://en.cppreference.com/w/c/language/eval_order, follows.
 "There is a sequence point after the evaluation of all function arguments and of the function designator, and before the actual function call".
 

@@ -49,10 +49,12 @@ static inline uint64_t *bridge_native_get_bits(const bridge_api_t *api,
 static inline const bridge_list_t *bridge_native_get_list(
     const bridge_api_t *api, uint32_t observer)
 {
-    const uint8_t *lists = api->private_base
-        + bridge_native_get_header(api)->observers;
+    const bridge_header_t *h = bridge_native_get_header(api);
 
-    return ((const bridge_list_t *)lists + observer);
+    if (observer >= (h->column_base - h->observers) / sizeof(bridge_list_t))
+        bridge_native_fail(api, BRIDGE_NATIVE_CHECK_OBSERVER);
+    return ((const bridge_list_t *)(api->private_base + h->observers)
+        + observer);
 }
 
 #endif

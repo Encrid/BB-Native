@@ -5,11 +5,16 @@ This file keeps the ABI entries a module defines, finds a module's exported func
 
 ## Defining and finding
 
-`NATIVE_ENTRY_NAMES` gives the names of the nine entries, in the order of `enum native_entry`. `define_func` matches the name against it and keeps its pointer in the instance.
+`NATIVE_ENTRY_NAMES` gives the names of the nine entries that Bridge defines, in the order of `enum native_entry`. `define_func` matches the name against it and keeps its pointer in the instance.
 An unknown name, or another namespace, is refused by name.
 `instance_get_func` looks up the symbol `bridge_` and the name, because one process has a flat symbol namespace.
-`call` records the calling thread, runs the function, and gives the status it returned.
-Nothing catches a fault, so a native module that faults ends the process.
+
+## Calling
+
+`call` records the calling thread and a jump point, runs the function, and gives the status it returned.
+A failed check of the SDK jumps back to that point: `docs/intern/native_check.c.md`. `call` then gives -1 with the name of the check.
+`call` keeps the jump point, and the failed check, of a call around it, and gives them back when it returns.
+Nothing catches a fault of the processor, so a native module that faults ends the process.
 
 ## Functions
 
@@ -17,4 +22,4 @@ Nothing catches a fault, so a native module that faults ends the process.
 | --- | --- |
 | `define_func` | Keeps the pointer that answers an ABI entry. Refuses an entry the native SDK does not have. |
 | `instance_get_func` | Finds an exported function once, and remembers it in a handle from `native_allocate`. Refuses when the symbol is missing. |
-| `call` | Runs an exported function and gives its status. A call made from inside a call returns to it. |
+| `call` | Runs an exported function and gives its status, or -1 after a failed check. A call made from inside a call returns to it. |

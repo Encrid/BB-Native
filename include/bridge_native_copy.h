@@ -6,7 +6,6 @@
 #ifndef BRIDGE_NATIVE_COPY_H
     #define BRIDGE_NATIVE_COPY_H
 
-    #include <assert.h>
     #include <string.h>
 
     #include "bridge_native_given.h"

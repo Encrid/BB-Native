@@ -21,10 +21,9 @@ Bridge never runs two exports of one module at the same time, and it calls `init
 Thus the variable is set before each read, and no two threads write it.
 
 The macros reach the table through `bridge_native_get_self()`, as `BRIDGE_NATIVE_SELF`.
-With `NDEBUG` not defined, an `assert` stops the module in two cases:
-
-- A macro runs before `init` or `reload` set the table, for example from an export that `BRIDGE_NATIVE` defines.
-- An export of `BRIDGE_FUNC` gets a table that is not the table of `init` or of `reload`.
+An export of `BRIDGE_FUNC` that gets a table that is not the table of `init` or of `reload` fails the check `BRIDGE_NATIVE_CHECK_START`.
+For example, `init` came from `BRIDGE_NATIVE` and set no table. `docs/extern/bridge_native_api.h.md`, *A failed check*, tells what a failed check does.
+A macro in an export of `BRIDGE_NATIVE` that runs before any `init` of `BRIDGE_FUNC` reads a null table. No table is at hand there to fail with.
 
 ## The macros
 
@@ -45,6 +44,8 @@ With `NDEBUG` not defined, an `assert` stops the module in two cases:
 | `BRIDGE_LOCATION_TABLE(at)`, `BRIDGE_LOCATION_ROW(at)` | Give the high 32 bits and the low 32 bits of a location. |
 | `BRIDGE_GET(T, field, slot, a, b)` | Reads a field of a cell through `bridge_native_resolve`. |
 | `BRIDGE_SET(T, field, slot, a, b, value)` | Writes a field of a cell through `bridge_native_resolve`. |
+| `BRIDGE_GET_ID(T, field, slot, id)` | Reads a field of the cell of an id, in a sparse set, a direct-indexed type or a singleton. |
+| `BRIDGE_SET_ID(T, field, slot, id, value)` | Writes a field of the cell of an id. |
 | `BRIDGE_HAS(slot, id)` | Calls `bridge_native_has`. |
 | `BRIDGE_IS_ON(slot, table, row)`, `BRIDGE_SET_TOGGLE(slot, table, row, on)` | Call `bridge_native_is_on` and `bridge_native_set_toggle`. |
 | `BRIDGE_COPY_GIVEN(copy)`, `BRIDGE_FIND_GIVEN(copy, key)`, `BRIDGE_GIVEN_AT(copy, at)` | Call the functions of `include/bridge_native_copy.h`. |
@@ -54,8 +55,11 @@ With `NDEBUG` not defined, an `assert` stops the module in two cases:
 | `BRIDGE_LOG(level, text, a0, a1)` | Calls `bridge_native_log`. `text` is a string literal. |
 
 `BRIDGE_GET` and `BRIDGE_SET` take the field of a scalar type only. `BRIDGE_NATIVE_SCALAR` refuses another type at the build, as the accessors of BB-Wasm do.
-`BRIDGE_NATIVE_FIELD` gives the typed pointer to the field.
-A cell is a table and a row, or an id and 0: `BRIDGE_NATIVE_AT(a, b)` packs the two.
+`BRIDGE_NATIVE_FIELD` gives the typed pointer to the field, from the packed cell.
+
+In a table or a toggle, a cell is a table and a row, and `BRIDGE_NATIVE_AT(a, b)` packs the two for `BRIDGE_GET` and `BRIDGE_SET`.
+In a sparse set or a direct-indexed type, a cell is the whole id, with its generation: `BRIDGE_GET_ID` and `BRIDGE_SET_ID` take it.
+A stale id then fails the check `BRIDGE_NATIVE_CHECK_ID`, as the accessors of BB-Wasm trap. A singleton takes any id.
 
 ## Functions
 

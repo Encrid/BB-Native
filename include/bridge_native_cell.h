@@ -6,8 +6,6 @@
 #ifndef BRIDGE_NATIVE_CELL_H
     #define BRIDGE_NATIVE_CELL_H
 
-    #include <assert.h>
-
     #include "bridge_native_kept.h"
     #include "bridge_native_value.h"
 
@@ -39,7 +37,8 @@ static inline uint32_t bridge_native_get_table_rows(const bridge_api_t *api,
 {
     const bridge_header_t *h = bridge_native_get_header(api);
 
-    assert(table < h->tables);
+    if (table >= h->tables)
+        bridge_native_fail(api, BRIDGE_NATIVE_CHECK_TABLE);
     return (bridge_native_get_shared(api, h->rows, table));
 }
 
@@ -57,9 +56,11 @@ static inline uint32_t bridge_native_get_column(const bridge_api_t *api,
     const bridge_header_t *h = bridge_native_get_header(api);
     uint32_t base;
 
-    assert(table < h->tables);
+    if (table >= h->tables)
+        bridge_native_fail(api, BRIDGE_NATIVE_CHECK_TABLE);
     base = bridge_native_get_own(api, h->column_base, table * h->types + slot);
-    assert(base != 0);
+    if (!base)
+        bridge_native_fail(api, BRIDGE_NATIVE_CHECK_COLUMN);
     return (base);
 }
 

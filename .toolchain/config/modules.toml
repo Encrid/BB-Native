@@ -23,8 +23,11 @@ path = true
 [[modules]]
 name = "nforeign"
 sources = ["tests/modules/nforeign.c", "tests/modules/nidle.c"]
-defines = ["ELSEWHERE=1"]
-variants = [{ name = "nforeign_here", defines = ["ELSEWHERE=0"] }]
+defines = ["ELSEWHERE=1", "FAIL=0"]
+variants = [
+    { name = "nforeign_here", defines = ["ELSEWHERE=0", "FAIL=0"] },
+    { name = "nforeign_fail", defines = ["ELSEWHERE=1", "FAIL=1"] },
+]
 path = true
 
 [[modules]]
@@ -195,6 +198,11 @@ sources = ["tests/modules/twin_reach.c"]
 path = true
 
 [[modules]]
+name = "twin_check"
+sources = ["tests/modules/twin_check.c"]
+path = true
+
+[[modules]]
 name = "nsplit"
 sources = ["tests/modules/nsplit.c", "tests/modules/nsplit_tell.c"]
 defines = ["TOLD=1"]
@@ -204,7 +212,7 @@ path = true
 [[modules]]
 name = "nunstarted"
 sources = ["tests/modules/nunstarted.c"]
-flags = ["{hidden}", "{system_defines}", "-UNDEBUG"]
+flags = ["{hidden}", "{system_defines}"]
 defines = ["START=0"]
 variants = [{ name = "nstarted", defines = ["START=1"] }]
 path = true

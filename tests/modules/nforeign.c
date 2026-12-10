@@ -12,6 +12,9 @@ static uint64_t from_elsewhere;
 
 static void spawn_elsewhere(void)
 {
+#if FAIL
+    (void)bridge_native_get_table_rows(kept, 1u << 20);
+#endif
     from_elsewhere = kept->spawn(kept);
 }
 
