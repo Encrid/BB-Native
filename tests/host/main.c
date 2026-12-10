@@ -590,6 +590,8 @@ static const host_case_t TEST_CASES[] = {
         test_run_check, "72", test_set },
     { "check-74",
         test_run_check, "74", test_set },
+    { "check-75",
+        test_run_check, "75", test_set },
     { "sort-each-key",
         test_run_sort, "0", test_set },
     { "sort-4096-times-in-a-call",

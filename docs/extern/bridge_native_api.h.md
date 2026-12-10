@@ -84,6 +84,12 @@ The backend refuses a header of another size than `bridge_header_t` of the Bridg
 - `the header has <size> bytes, and this backend knows only a header of 136`
 
 So a backend built for another Bridge fails the load, and never reads a field that it does not know: `docs/intern/native_instance.c.md`.
+Each function of this header reads the header through `private_base`, so an instance needs a private memory. The backend refuses an instance without one:
+
+- `the instance has no private memory, so it has no header`
+
+Bridge publishes the types of a module after its `init`, so the header of the first `init` holds no type.
+A read or a write of a cell in that `init` fails the check `BRIDGE_NATIVE_CHECK_SLOT`, and fails the load. A module gives first values through `BRIDGE_ATTACH`.
 Each release of BB-Native names the version of Bridge and the size of the header that it needs.
 
 ## Functions
