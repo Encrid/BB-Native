@@ -58,7 +58,7 @@ BRIDGE_FUNC(look)
     uint64_t at = BRIDGE_LOCATION(made);
     uint32_t owned;
 
-    if (!tell_has())
+    if (tell_has() < 1000)
         return (0);
     BRIDGE_LOG(BRIDGE_LOG_INFO, "nreach cells",
         BRIDGE_GET(marked_t, by, dir, made, 0),

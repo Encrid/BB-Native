@@ -246,3 +246,32 @@ void test_reload_builds(host_t *h)
     reload_build(h, content, same ? NBUILD_PATH : NBUILD3_PATH, 3);
     host_close(h);
 }
+
+static void state_side(bridge_artifact_t *a, const char *identity,
+    const char *path)
+{
+    host_state_native(a, identity, path);
+    a->cfg.reloadable = BRIDGE_TRUE;
+    a->cfg.hot_reload = BRIDGE_TRUE;
+}
+
+void test_reload_side(host_t *h)
+{
+    bool group = !strcmp(h->arg, "group");
+    bridge_artifact_t a[2];
+
+    if (host_open(h))
+        return;
+    state_side(&a[0], "test:side@0.1.0", NSIDE_PATH);
+    state_side(&a[1], "test:build@0.1.0", NBUILD_PATH);
+    host_load(h, &a[0]);
+    if (group)
+        host_load(h, &a[1]);
+    host_run_frames_unsaid(h->w, 2);
+    state_side(&a[0], "test:side@0.1.0",
+        !strcmp(h->arg, "fail") ? NSIDE_FAIL_PATH : NSIDE2_PATH);
+    state_side(&a[1], "test:build@0.1.0", NBUILD2_PATH);
+    printf("reload: %d\n", bridge_reload(h->w, a, group ? 2u : 1u));
+    host_run_frames_unsaid(h->w, 1);
+    host_close(h);
+}

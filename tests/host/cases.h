@@ -44,6 +44,7 @@ void test_state_limit(host_t *h);
 void test_load_path(host_t *h);
 void test_hand_setting(host_t *h);
 void test_reload_builds(host_t *h);
+void test_reload_side(host_t *h);
 void test_clear_copies(host_t *h);
 void test_run_imports(host_t *h);
 void test_run_mover_alone(host_t *h);

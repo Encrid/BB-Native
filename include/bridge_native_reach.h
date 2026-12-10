@@ -14,7 +14,6 @@ static inline bool bridge_native_has(const bridge_api_t *api, uint32_t slot,
     uint64_t id)
 {
     const bridge_header_t *h = bridge_native_get_header(api);
-    uint32_t index = (uint32_t)id;
     uint32_t kind;
     uint32_t base;
 
@@ -24,13 +23,13 @@ static inline bool bridge_native_has(const bridge_api_t *api, uint32_t slot,
     base = bridge_native_get_own(api, h->kept, slot);
     if (kind == BRIDGE_SINGLETON)
         return (base != 0);
-    if (index >= h->entities)
+    if (!bridge_native_is_live(api, id))
         return (false);
+    if (kind == BRIDGE_TABLE || kind == BRIDGE_TOGGLE)
+        return (bridge_native_find_value(api, id, slot) != 0);
     if (kind == BRIDGE_SPARSE_SET)
-        return (bridge_native_get_shared(api, base, index) != 0);
-    if (kind == BRIDGE_DIRECT_INDEXED)
-        return (bridge_native_is_present(api, base, index));
-    return (false);
+        return (bridge_native_get_shared(api, base, (uint32_t)id) != 0);
+    return (bridge_native_is_present(api, base, (uint32_t)id));
 }
 
 static inline uint64_t *bridge_native_get_toggle_word(const bridge_api_t *api,
