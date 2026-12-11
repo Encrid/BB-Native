@@ -119,15 +119,17 @@ static int seek(const backend_api_t *api, backend_t *be, const char *mode)
     backend_err_t err = {};
     backend_source_t source = { .path = NCOVER_PATH };
     backend_module_t *m = api->module_compile(be, &source, &err);
-    backend_entry_t find = { "bridge", "find", find_stub, nullptr, nullptr };
+    backend_entry_t find = { "bridge", strstr(mode, "queued") ? "queued"
+        : "find", find_stub, nullptr, nullptr };
     backend_instance_t *i = m ? lent_create(api, m, &err) : nullptr;
     backend_func_t *f = nullptr;
     int32_t status = -2;
 
-    if (i && !strcmp(mode, "find-set"))
+    if (i && strstr(mode, "-set"))
         (void)api->define_func(i, &find, &err);
     if (i)
-        f = api->instance_get_func(i, "seek", &err);
+        f = api->instance_get_func(i, strstr(mode, "queued") ? "queue"
+            : "seek", &err);
     if (f && api->call(f, &status, &err))
         printf("%s: %s\n", mode, err.text);
     else

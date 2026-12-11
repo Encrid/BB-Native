@@ -71,6 +71,11 @@ BRIDGE_NATIVE(seek)
     return ((int)api->find(api, 0));
 }
 
+BRIDGE_NATIVE(queue)
+{
+    return ((int)api->queued(api, 0, 0));
+}
+
 BRIDGE_NATIVE(late)
 {
     return (first && first != api ? (int)first->spawn(first) : -1);

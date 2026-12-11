@@ -43,14 +43,14 @@ void look_tell(const bridge_api_t *api, const bridge_description_t *d)
 
 void look_short(const bridge_api_t *api)
 {
-    bridge_lookup_t l = { bridge_native_put(api, "kind:body_t", 11), 11, 0,
-        0, 0 };
+    bridge_lookup_t l = { sizeof(bridge_lookup_t),
+        bridge_native_put(api, "kind:body_t", 11), 11, 0, 0, 0 };
     uint32_t size;
     uint32_t wrote = 0;
 
     l.out = bridge_native_take(api, 0);
     size = api->describe(api, BRIDGE_NATIVE_STATE(api, bridge_lookup_t,
-        l.name, 11, 0, l.out, 0));
+        sizeof(bridge_lookup_t), l.name, 11, 0, l.out, 0));
     l.out = bridge_native_take(api, size);
     memset(api->private_base + l.out, 0xab, size);
     l.out_len = size ? size - SHORT : 0;
@@ -64,7 +64,7 @@ void look_edges(const bridge_api_t *api)
 {
     bridge_header_t *h = bridge_native_get_header(api);
     uint32_t used = h->scratch_used;
-    bridge_lookup_t l = { 0, 0, 0, 0, 0 };
+    bridge_lookup_t l = { sizeof(bridge_lookup_t), 0, 0, 0, 0, 0 };
     uint32_t far;
 
     h->scratch_used = h->scratch_len + EDGE;
