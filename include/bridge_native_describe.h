@@ -41,7 +41,8 @@ static inline const bridge_description_t *bridge_native_describe(
     const bridge_api_t *api, const char *name, uint32_t name_len,
     uint32_t index)
 {
-    bridge_lookup_t l = { 0, name_len, index, 0, 0 };
+    bridge_lookup_t l = { sizeof(bridge_lookup_t), 0, name_len, index, 0,
+        0 };
     uint32_t size;
 
     if (name_len)
