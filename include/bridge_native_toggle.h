@@ -23,15 +23,15 @@ static inline uint32_t bridge_native_get_toggle_column(const bridge_api_t *api,
 }
 
 static inline uint64_t *bridge_native_get_toggle_word(const bridge_api_t *api,
-    const bridge_native_cell_t *c)
+    const bridge_native_cell_t *c, uint32_t *column)
 {
     uint32_t table = (uint32_t)(c->ab >> 32);
     uint32_t row = (uint32_t)c->ab;
-    uint32_t base = bridge_native_get_toggle_column(api, c);
 
+    *column = bridge_native_get_toggle_column(api, c);
     if (row >= bridge_native_get_table_rows(api, table))
         bridge_native_fail(api, BRIDGE_NATIVE_CHECK_ROW);
-    return (bridge_native_get_bits(api, base) + (row >> 6));
+    return (bridge_native_get_bits(api, *column) + (row >> 6));
 }
 
 static inline bool bridge_native_is_on(const bridge_api_t *api, uint32_t slot,
@@ -39,20 +39,25 @@ static inline bool bridge_native_is_on(const bridge_api_t *api, uint32_t slot,
 {
     const bridge_native_cell_t c = { BRIDGE_NATIVE_AT(table, row), slot, 0, 0,
         false };
+    uint32_t column;
 
-    return ((*bridge_native_get_toggle_word(api, &c) >> (row & 63u)) & 1u);
+    return ((*bridge_native_get_toggle_word(api, &c, &column) >> (row & 63u))
+        & 1u);
 }
 
 static inline void bridge_native_set_toggle(const bridge_api_t *api,
     const bridge_native_cell_t *c, bool on)
 {
-    uint64_t *word = bridge_native_get_toggle_word(api, c);
+    uint32_t column;
+    uint64_t *word = bridge_native_get_toggle_word(api, c, &column);
     uint64_t bit = (uint64_t)1 << ((uint32_t)c->ab & 63u);
+    bool was = (*word & bit) != 0;
+    uint32_t *count = (uint32_t *)(api->shared_base + column - 12u);
 
-    if (on)
-        *word |= bit;
-    else
-        *word &= ~bit;
+    if (was == on)
+        return;
+    *word ^= bit;
+    *count += on ? 1u : UINT32_MAX;
 }
 
 static inline uint32_t bridge_native_next_on(const bridge_api_t *api,
