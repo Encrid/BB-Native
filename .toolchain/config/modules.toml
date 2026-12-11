@@ -208,6 +208,11 @@ sources = ["tests/modules/twin_sort.c"]
 path = true
 
 [[modules]]
+name = "twin_walk"
+sources = ["tests/modules/twin_walk.c"]
+path = true
+
+[[modules]]
 name = "nsplit"
 sources = ["tests/modules/nsplit.c", "tests/modules/nsplit_tell.c"]
 defines = ["TOLD=1"]

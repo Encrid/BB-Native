@@ -596,6 +596,12 @@ static const host_case_t TEST_CASES[] = {
         test_run_sort, "0", test_set },
     { "sort-4096-times-in-a-call",
         test_run_sort, "4096", test_set },
+    { "walk-0",
+        test_run_walk, "0", test_set },
+    { "walk-1",
+        test_run_walk, "1", test_set },
+    { "walk-2",
+        test_run_walk, "2", test_set },
     { "split-a-told-of-2",
         test_run_split, NSPLIT2_PATH, test_set },
 };

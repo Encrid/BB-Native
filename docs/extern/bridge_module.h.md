@@ -50,6 +50,7 @@ A macro in an export of `BRIDGE_NATIVE` that runs before any `init` of `BRIDGE_F
 | `BRIDGE_SET_ID(T, field, slot, id, value)` | Writes a field of the cell of an id. |
 | `BRIDGE_HAS(slot, id)` | Calls `bridge_native_has`. |
 | `BRIDGE_IS_ON(slot, table, row)`, `BRIDGE_SET_TOGGLE(slot, table, row, on)` | Call `bridge_native_is_on` and `bridge_native_set_toggle`. |
+| `BRIDGE_NEXT_ON(slot, table, row)` | Calls `bridge_native_next_on`: `docs/extern/bridge_native_toggle.h.md`, *A walk of a toggle*. |
 | `BRIDGE_COPY_GIVEN(copy)`, `BRIDGE_FIND_GIVEN(copy, key)`, `BRIDGE_GIVEN_AT(copy, at)` | Call the functions of `include/bridge_native_copy.h`. |
 | `BRIDGE_COPY_DESCRIPTION(ask)`, `BRIDGE_DESCRIBED_AT(ask, at)` | Call the functions of `include/bridge_native_ask.h`. |
 | `BRIDGE_ALLOC(len)` | Calls the entry `alloc`. |
