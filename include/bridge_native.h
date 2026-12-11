@@ -17,6 +17,7 @@
     #include "bridge_native_log.h"
     #include "bridge_native_reach.h"
     #include "bridge_native_shared.h"
+    #include "bridge_native_toggle.h"
     #include "bridge_native_value.h"
 
     #define BRIDGE_NATIVE_TEXT_BYTES(text) \

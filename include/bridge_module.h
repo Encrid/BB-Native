@@ -120,6 +120,8 @@ static inline const bridge_api_t *bridge_native_get_self(void)
     #define BRIDGE_SET_TOGGLE(slot, table, row, on) \
         bridge_native_set_toggle(BRIDGE_NATIVE_SELF, &(bridge_native_cell_t){ \
             BRIDGE_NATIVE_AT(table, row), slot, 0, 0, true }, on)
+    #define BRIDGE_NEXT_ON(slot, table, row) \
+        bridge_native_next_on(BRIDGE_NATIVE_SELF, slot, table, row)
 
     #define BRIDGE_COPY_GIVEN(copy) \
         bridge_native_copy_given(BRIDGE_NATIVE_SELF, copy)
