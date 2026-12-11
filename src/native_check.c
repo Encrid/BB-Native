@@ -31,7 +31,8 @@ static const char *const NATIVE_CHECK_NAMES[BRIDGE_NATIVE_CHECKS] = {
     "a scratch arena too small for the sort",
     "a sorted id outside the sorted ids",
     "a type that the terms of the system that runs do not reach",
-    "the entry find is not set"
+    "the entry find is not set",
+    "the entry queued is not set"
 };
 
 void native_fail(const bridge_api_t *api, uint32_t check)

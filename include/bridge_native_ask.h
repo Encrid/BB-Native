@@ -57,6 +57,23 @@ static inline uint32_t bridge_native_find(const bridge_api_t *api,
     return (slot);
 }
 
+static inline uint32_t bridge_native_copy_queued(const bridge_api_t *api,
+    void *to, uint32_t room)
+{
+    bridge_header_t *h = bridge_native_get_header(api);
+    uint32_t used = h->scratch_used;
+    uint32_t out = bridge_native_take(api, room);
+    uint32_t size;
+
+    if (out == 0)
+        bridge_native_fail(api, BRIDGE_NATIVE_CHECK_SCRATCH);
+    size = api->queued(api, out, room);
+    if (size && size <= room)
+        memcpy(to, api->private_base + out, size);
+    h->scratch_used = used;
+    return (size);
+}
+
 static inline const void *bridge_native_get_described(const bridge_ask_t *a,
     uint32_t at)
 {

@@ -2,7 +2,7 @@
 
 This file fills the entry table a module reads, and gives three of its entries.
 `declare`, `add_system` and `observe` each take an offset into the scratch arena and reach `native_enter`.
-`docs/intern/native_ask.c.md` gives `describe` and `find`.
+`docs/intern/native_ask.c.md` gives `describe`, `find` and `queued`.
 `docs/intern/native_inside.h.md`, *The invariant*, describes `native_enter`.
 
 ## Functions

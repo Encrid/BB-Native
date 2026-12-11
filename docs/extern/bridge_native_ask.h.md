@@ -1,6 +1,6 @@
 # include/bridge_native_ask.h
 
-This header copies the description of a type into a room of the module, and finds the slot of a type.
+This header copies the description of a type and the queue of the module into a room, and finds the slot of a type.
 BB-Wasm copies it the same way. Thus a module reads a description with the same code on each backend.
 
 ## The question
@@ -30,6 +30,15 @@ A Bridge without the entry leaves `find` unset. A call then fails `BRIDGE_NATIVE
 
 It puts the name and the lookup in the scratch arena, then puts `scratch_used` back. A scratch arena with no room for the name fails `BRIDGE_NATIVE_CHECK_SCRATCH`.
 
+## The queue of the module
+
+`bridge_native_copy_queued(api, to, room)` copies the changes that the module queued since the last barrier into `to`, through the entry `queued`.
+It takes `room` bytes of the scratch arena for the copy, then puts `scratch_used` back. A scratch arena with no such room fails `BRIDGE_NATIVE_CHECK_SCRATCH`.
+
+It gives how many bytes the changes take, and copies them only when they fit in `room`. Each change begins with a `bridge_change_t` of Bridge.
+`BRIDGE_QUEUED(to, room)` calls it. A `room` of 0 asks only for the size.
+A Bridge without the entry leaves `queued` unset. A call then fails `BRIDGE_NATIVE_CHECK_QUEUED`, as for `find`.
+
 ## Functions
 
 | Function | Result |
@@ -37,3 +46,4 @@ It puts the name and the lookup in the scratch arena, then puts `scratch_used` b
 | `bridge_native_copy_description` | Copies the description of a type, and gives its size. |
 | `bridge_native_get_described` | Gives the address in the room of an offset. |
 | `bridge_native_find` | Gives the slot of a type by its name or index, or `UINT32_MAX`. |
+| `bridge_native_copy_queued` | Copies the queue of the module, and gives its size. |

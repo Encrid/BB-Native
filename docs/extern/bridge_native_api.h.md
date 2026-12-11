@@ -12,10 +12,10 @@ Every pointer argument of an entry is an offset into that arena, which Bridge re
 
 ## The entries
 
-`bridge_api` holds thirteen pointers: eleven entries and two memory bases.
-The entries are `spawn` and `destroy`, `attach` and `detach`, `declare`, `add_system`, `observe`, `alloc`, `describe`, `find` and `fail`.
+`bridge_api` holds fourteen pointers: twelve entries and two memory bases.
+The entries are `spawn` and `destroy`, `attach` and `detach`, `declare`, `add_system`, `observe`, `alloc`, `describe`, `find`, `queued` and `fail`.
 The bases are `shared_base`, the shared block, and `private_base`, the module's own.
-`describe`, `find` and `fail` come after the two bases. Thus a module built against an older table keeps the offset of each pointer that it knows.
+`describe`, `find`, `queued` and `fail` come after the two bases. Thus a module built against an older table keeps the offset of each pointer that it knows.
 
 ## A failed check
 
@@ -57,6 +57,7 @@ This is the contract of a trap of BB-Wasm, which ends the call at the same place
 | `BRIDGE_NATIVE_CHECK_SORTED` | A sorted id past the count, or a list outside the scratch arena: `docs/extern/bridge_native_sort.h.md`. |
 | `BRIDGE_NATIVE_CHECK_ACCESS` | A read or a write past the row of access of the system that runs: `docs/extern/bridge_native_resolve.h.md`. |
 | `BRIDGE_NATIVE_CHECK_FIND` | A call of `find` that Bridge did not set: `docs/extern/bridge_native_ask.h.md`. |
+| `BRIDGE_NATIVE_CHECK_QUEUED` | A call of `queued` that Bridge did not set: `docs/extern/bridge_native_ask.h.md`, *The queue of the module*. |
 
 `BRIDGE_NATIVE_CHECKS` counts the checks, 0 included. `fail` names a number past them as an unknown check.
 

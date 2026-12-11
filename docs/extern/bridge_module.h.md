@@ -32,7 +32,7 @@ A macro in an export of `BRIDGE_NATIVE` that runs before any `init` of `BRIDGE_F
 | Macro | What it does on BB-Native |
 | --- | --- |
 | `BRIDGE_DECLARE`, `BRIDGE_COMPONENT`, `BRIDGE_DECLARE_TAG` | Call the macros of `include/bridge_native.h` with the table. |
-| `BRIDGE_ADD_SYSTEM`, `BRIDGE_OBSERVER` | The same. |
+| `BRIDGE_ADD_SYSTEM`, `BRIDGE_ADD_SYSTEM_AS`, `BRIDGE_OBSERVER` | The same. |
 | `BRIDGE_SPANS(query)`, `BRIDGE_SPAN_TABLE(query, i)` | Read the spans of a query through `bridge_native_get_query`. |
 | `BRIDGE_ROWS(table)` | Calls `bridge_native_get_table_rows`. |
 | `BRIDGE_TRIGGERS(observer)` | Reads the count of the list of an observer. |
@@ -54,6 +54,7 @@ A macro in an export of `BRIDGE_NATIVE` that runs before any `init` of `BRIDGE_F
 | `BRIDGE_COPY_GIVEN(copy)`, `BRIDGE_FIND_GIVEN(copy, key)`, `BRIDGE_GIVEN_AT(copy, at)` | Call the functions of `include/bridge_native_copy.h`. |
 | `BRIDGE_COPY_DESCRIPTION(ask)`, `BRIDGE_DESCRIBED_AT(ask, at)` | Call the functions of `include/bridge_native_ask.h`. |
 | `BRIDGE_FIND(name)`, `BRIDGE_FIND_INDEX(index)` | Call `bridge_native_find`: `docs/extern/bridge_native_ask.h.md`, *A slot by its name*. |
+| `BRIDGE_QUEUED(to, room)` | Calls `bridge_native_copy_queued`: `docs/extern/bridge_native_ask.h.md`, *The queue of the module*. |
 | `BRIDGE_ALLOC(len)` | Calls the entry `alloc`. |
 | `BRIDGE_COPY_TO_SHARED(at, from, len)`, `BRIDGE_COPY_FROM_SHARED(to, at, len)` | Call the functions of `include/bridge_native_shared.h`. |
 | `BRIDGE_LOG(level, text, a0, a1)` | Calls `bridge_native_log`. `text` is a string literal. |
