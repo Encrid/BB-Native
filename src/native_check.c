@@ -21,7 +21,7 @@ static const char *const NATIVE_CHECK_NAMES[BRIDGE_NATIVE_CHECKS] = {
     "a type that is not a toggle",
     "a copy into the shared memory outside the owned ranges",
     "a copy from the shared memory outside the shared arena",
-    "a scratch arena too small for the description",
+    "a scratch arena too small for describe",
     "a value whose size is not the size of the type",
     "a query past the last query",
     "a span past the spans of the query",
@@ -31,7 +31,10 @@ static const char *const NATIVE_CHECK_NAMES[BRIDGE_NATIVE_CHECKS] = {
     "a scratch arena too small for the sort",
     "a sorted id outside the sorted ids",
     "a type that the terms of the system that runs do not reach",
-    "the entry find is not set"
+    "the entry find is not set",
+    "the entry queued is not set",
+    "a scratch arena too small for find",
+    "a scratch arena too small for queued"
 };
 
 void native_fail(const bridge_api_t *api, uint32_t check)

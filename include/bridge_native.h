@@ -32,6 +32,7 @@
     #define BRIDGE_NATIVE_DECLARE(api, kind, name, T, on_unload, storage, \
         on_destroy) \
         (api)->declare(api, BRIDGE_NATIVE_STATE(api, bridge_declaration_t, \
+            sizeof(bridge_declaration_t), \
             bridge_native_put(api, name, BRIDGE_NATIVE_TEXT_BYTES(name)), \
             BRIDGE_NATIVE_TEXT_BYTES(name), \
             kind, sizeof(T), alignof(T), \
@@ -46,14 +47,20 @@
     #define BRIDGE_NATIVE_DECLARE_TAG(api, name, on_unload, storage, \
         on_destroy) \
         (api)->declare(api, BRIDGE_NATIVE_STATE(api, bridge_declaration_t, \
+            sizeof(bridge_declaration_t), \
             bridge_native_put(api, name, BRIDGE_NATIVE_TEXT_BYTES(name)), \
             BRIDGE_NATIVE_TEXT_BYTES(name), \
             BRIDGE_TAG, 0, 1, 0, 0, on_unload, storage, on_destroy))
 
     #define BRIDGE_NATIVE_ADD_SYSTEM(api, name, phase, terms, count, changes, \
         change_count, before, before_count) \
+        BRIDGE_NATIVE_ADD_SYSTEM_AS(api, name, phase, terms, count, changes, \
+            change_count, before, before_count, BRIDGE_IDLE_RUN, \
+            BRIDGE_RUN_SHARED)
+    #define BRIDGE_NATIVE_ADD_SYSTEM_AS(api, name, phase, terms, count, \
+        changes, change_count, before, before_count, idle, run) \
         (api)->add_system(api, BRIDGE_NATIVE_STATE(api, \
-            bridge_system_statement_t, \
+            bridge_system_statement_t, sizeof(bridge_system_statement_t), \
             bridge_native_put(api, name, BRIDGE_NATIVE_TEXT_BYTES(name)), \
             BRIDGE_NATIVE_TEXT_BYTES(name), \
             bridge_native_put(api, phase, BRIDGE_NATIVE_TEXT_BYTES(phase)), \
@@ -61,11 +68,12 @@
             bridge_native_put(api, terms, (count) * sizeof(bridge_term_t)), \
             count, BRIDGE_NATIVE_PUT_SLOTS(api, changes, change_count), \
             change_count, BRIDGE_NATIVE_PUT_SLOTS(api, before, before_count), \
-            before_count))
+            before_count, idle, run))
     #define BRIDGE_NATIVE_OBSERVER(api, name, events, terms, count, changes, \
         change_count, before, before_count) \
         (api)->observe(api, BRIDGE_NATIVE_STATE(api, \
             bridge_observer_statement_t, \
+            sizeof(bridge_observer_statement_t), \
             bridge_native_put(api, name, BRIDGE_NATIVE_TEXT_BYTES(name)), \
             BRIDGE_NATIVE_TEXT_BYTES(name), \
             events, \

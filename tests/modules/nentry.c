@@ -30,7 +30,8 @@ void nentry_add(const bridge_api_t *api, uint32_t marked)
 {
     bridge_term_t terms[1] = {{ marked, BRIDGE_READ, BRIDGE_AND, 0 }};
     bridge_native_entry_t entry = { .name = "entry",
-        .phase = PHASE_LOST ? "nowhere" : "update" };
+        .phase = PHASE_LOST ? "nowhere" : "update", .idle = BRIDGE_IDLE_RUN,
+        .run = BRIDGE_RUN_SHARED };
     bridge_native_entry_t heard = { .name = "heard", .phase = nullptr,
         .events = OBSERVE_WRONG ? BRIDGE_ON_LEAVE : BRIDGE_ON_ENTER,
         .terms = terms, .term_count = 1 };

@@ -20,6 +20,8 @@ typedef struct {
     uint32_t change_count;
     const uint32_t *before;
     uint32_t before_count;
+    enum bridge_idle idle;
+    enum bridge_run run;
 } bridge_native_entry_t;
 
 static inline uint32_t bridge_native_put_slots(const bridge_api_t *api,
@@ -51,13 +53,14 @@ static inline uint32_t bridge_native_add_entry(const bridge_api_t *api,
 
     if (!e->phase)
         return (api->observe(api, BRIDGE_NATIVE_STATE(api,
-            bridge_observer_statement_t, name, name_len, e->events, terms,
-            e->term_count, changes, e->change_count, before,
-            e->before_count)));
+            bridge_observer_statement_t, sizeof(bridge_observer_statement_t),
+            name, name_len, e->events, terms, e->term_count, changes,
+            e->change_count, before, e->before_count)));
     return (api->add_system(api, BRIDGE_NATIVE_STATE(api,
-        bridge_system_statement_t, name, name_len,
-        bridge_native_put(api, e->phase, phase_len), phase_len, terms,
-        e->term_count, changes, e->change_count, before, e->before_count)));
+        bridge_system_statement_t, sizeof(bridge_system_statement_t), name,
+        name_len, bridge_native_put(api, e->phase, phase_len), phase_len,
+        terms, e->term_count, changes, e->change_count, before,
+        e->before_count, e->idle, e->run)));
 }
 
 #endif
