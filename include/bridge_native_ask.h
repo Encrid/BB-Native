@@ -51,7 +51,7 @@ static inline uint32_t bridge_native_find(const bridge_api_t *api,
     if (name_len)
         l.name = bridge_native_put(api, name, name_len);
     if (name_len && l.name == 0)
-        bridge_native_fail(api, BRIDGE_NATIVE_CHECK_SCRATCH);
+        bridge_native_fail(api, BRIDGE_NATIVE_CHECK_SCRATCH_FIND);
     slot = api->find(api, bridge_native_put(api, &l, sizeof(l)));
     h->scratch_used = used;
     return (slot);
@@ -66,7 +66,7 @@ static inline uint32_t bridge_native_copy_queued(const bridge_api_t *api,
     uint32_t size;
 
     if (out == 0)
-        bridge_native_fail(api, BRIDGE_NATIVE_CHECK_SCRATCH);
+        bridge_native_fail(api, BRIDGE_NATIVE_CHECK_SCRATCH_QUEUED);
     size = api->queued(api, out, room);
     if (size && size <= room)
         memcpy(to, api->private_base + out, size);

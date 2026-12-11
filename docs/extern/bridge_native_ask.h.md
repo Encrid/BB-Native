@@ -28,12 +28,12 @@ It gives the slot, or `UINT32_MAX` (`BRIDGE_NO_SLOT` of Bridge) when the module 
 `BRIDGE_FIND(name)` takes the name as `BRIDGE_COMPONENT` does, and `BRIDGE_FIND_INDEX(index)` takes the index of the order of the names.
 A Bridge without the entry leaves `find` unset. A call then fails `BRIDGE_NATIVE_CHECK_FIND`, since 0 is a slot, and BB-Wasm fails the load of a module that imports it.
 
-It puts the name and the lookup in the scratch arena, then puts `scratch_used` back. A scratch arena with no room for the name fails `BRIDGE_NATIVE_CHECK_SCRATCH`.
+It puts the name and the lookup in the scratch arena, then puts `scratch_used` back. A scratch arena with no room for the name fails `BRIDGE_NATIVE_CHECK_SCRATCH_FIND`.
 
 ## The queue of the module
 
 `bridge_native_copy_queued(api, to, room)` copies the changes that the module queued since the last barrier into `to`, through the entry `queued`.
-It takes `room` bytes of the scratch arena for the copy, then puts `scratch_used` back. A scratch arena with no such room fails `BRIDGE_NATIVE_CHECK_SCRATCH`.
+It takes `room` bytes of the scratch arena for the copy, then puts `scratch_used` back. A scratch arena with no such room fails `BRIDGE_NATIVE_CHECK_SCRATCH_QUEUED`.
 
 It gives how many bytes the changes take, and copies them only when they fit in `room`. Each change begins with a `bridge_change_t` of Bridge.
 `BRIDGE_QUEUED(to, room)` calls it. A `room` of 0 asks only for the size.

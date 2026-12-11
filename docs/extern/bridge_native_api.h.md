@@ -46,7 +46,7 @@ This is the contract of a trap of BB-Wasm, which ends the call at the same place
 | `BRIDGE_NATIVE_CHECK_TOGGLE` | A type that is not a toggle, for a toggle bit. |
 | `BRIDGE_NATIVE_CHECK_OWNED` | A copy into the shared memory outside the owned ranges. |
 | `BRIDGE_NATIVE_CHECK_ARENA` | A copy from the shared memory outside the shared arena. |
-| `BRIDGE_NATIVE_CHECK_SCRATCH` | A scratch arena too small for a description. |
+| `BRIDGE_NATIVE_CHECK_SCRATCH` | A scratch arena too small for `describe`. |
 | `BRIDGE_NATIVE_CHECK_SIZE` | An attach of a value whose size is not the size of the type. |
 | `BRIDGE_NATIVE_CHECK_QUERY` | A query past the last query. |
 | `BRIDGE_NATIVE_CHECK_SPAN` | A span past the spans of the query. |
@@ -58,6 +58,8 @@ This is the contract of a trap of BB-Wasm, which ends the call at the same place
 | `BRIDGE_NATIVE_CHECK_ACCESS` | A read or a write past the row of access of the system that runs: `docs/extern/bridge_native_resolve.h.md`. |
 | `BRIDGE_NATIVE_CHECK_FIND` | A call of `find` that Bridge did not set: `docs/extern/bridge_native_ask.h.md`. |
 | `BRIDGE_NATIVE_CHECK_QUEUED` | A call of `queued` that Bridge did not set: `docs/extern/bridge_native_ask.h.md`, *The queue of the module*. |
+| `BRIDGE_NATIVE_CHECK_SCRATCH_FIND` | A scratch arena too small for `find`: `docs/extern/bridge_native_ask.h.md`. |
+| `BRIDGE_NATIVE_CHECK_SCRATCH_QUEUED` | A scratch arena too small for `queued`: `docs/extern/bridge_native_ask.h.md`, *The queue of the module*. |
 
 `BRIDGE_NATIVE_CHECKS` counts the checks, 0 included. `fail` names a number past them as an unknown check.
 
