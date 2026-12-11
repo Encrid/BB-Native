@@ -78,7 +78,9 @@ BRIDGE_FUNC(look)
 
 static void declare_all(void)
 {
-    bridge_term_t terms[1] = {{ 0, BRIDGE_READ, BRIDGE_AND, 0 }};
+    bridge_term_t terms[3] = {{ 0, BRIDGE_READ, BRIDGE_AND, 0 },
+        { 0, BRIDGE_READ, BRIDGE_OPTIONAL, 0 },
+        { 0, BRIDGE_READ, BRIDGE_OPTIONAL, 0 }};
 
     spot = BRIDGE_COMPONENT("game:Spot", position_t, BRIDGE_DELETE,
         BRIDGE_TABLE, BRIDGE_ON_DESTROY_REMOVE);
@@ -89,7 +91,9 @@ static void declare_all(void)
     dir = BRIDGE_COMPONENT("game:Dir", marked_t, BRIDGE_DELETE,
         BRIDGE_DIRECT_INDEXED, BRIDGE_ON_DESTROY_REMOVE);
     terms[0].slot = spot;
-    BRIDGE_ADD_SYSTEM("look", "update", terms, 1, nullptr, 0, nullptr, 0);
+    terms[1].slot = lit;
+    terms[2].slot = dir;
+    BRIDGE_ADD_SYSTEM("look", "update", terms, 3, nullptr, 0, nullptr, 0);
 }
 
 BRIDGE_FUNC(init)

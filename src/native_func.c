@@ -17,7 +17,8 @@ static const char *const NATIVE_ENTRY_NAMES[NATIVE_ENTRIES] = {
     "attach",
     "detach",
     "alloc",
-    "describe"
+    "describe",
+    "find"
 };
 
 BACKEND_EXPORT int define_func(backend_instance_t *i,

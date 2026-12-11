@@ -40,6 +40,23 @@ static inline uint32_t bridge_native_copy_description(const bridge_api_t *api,
     return (size);
 }
 
+static inline uint32_t bridge_native_find(const bridge_api_t *api,
+    const char *name, uint32_t name_len, uint32_t index)
+{
+    bridge_header_t *h = bridge_native_get_header(api);
+    uint32_t used = h->scratch_used;
+    bridge_lookup_t l = { 0, name_len, index, 0, 0 };
+    uint32_t slot;
+
+    if (name_len)
+        l.name = bridge_native_put(api, name, name_len);
+    if (name_len && l.name == 0)
+        bridge_native_fail(api, BRIDGE_NATIVE_CHECK_SCRATCH);
+    slot = api->find(api, bridge_native_put(api, &l, sizeof(l)));
+    h->scratch_used = used;
+    return (slot);
+}
+
 static inline const void *bridge_native_get_described(const bridge_ask_t *a,
     uint32_t at)
 {

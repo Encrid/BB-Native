@@ -2,7 +2,7 @@
 
 This header reads the settings that Bridge gives a module before `init` and before `reload`.
 `include/bridge_native.h` includes it.
-The list and its layout are in the header `bridge_abi.h` of Bridge: https://github.com/Encrid/Bridge/blob/v0.11.0/docs/extern/bridge_abi.h.md#the-settings.
+The list and its layout are in the header `bridge_abi.h` of Bridge: https://github.com/Encrid/Bridge/blob/v0.12.0/docs/extern/bridge_abi.h.md#the-settings.
 
 ## The settings
 

@@ -35,6 +35,7 @@ enum native_entry : uint32_t {
     NATIVE_DETACH,
     NATIVE_ALLOC,
     NATIVE_DESCRIBE,
+    NATIVE_FIND,
     NATIVE_ENTRIES
 };
 
@@ -134,5 +135,8 @@ void native_attach(const bridge_api_t *api, uint64_t id, uint32_t slot,
     uint32_t ptr);
 void native_detach(const bridge_api_t *api, uint64_t id, uint32_t slot);
 uint32_t native_alloc(const bridge_api_t *api, uint32_t len);
+
+uint32_t native_describe(const bridge_api_t *api, uint32_t at);
+uint32_t native_find(const bridge_api_t *api, uint32_t at);
 
 #endif

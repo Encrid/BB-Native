@@ -46,6 +46,10 @@ enum bridge_native_check : uint32_t {
     BRIDGE_NATIVE_CHECK_OBSERVER,
     BRIDGE_NATIVE_CHECK_TRIGGER,
     BRIDGE_NATIVE_CHECK_START,
+    BRIDGE_NATIVE_CHECK_SORT,
+    BRIDGE_NATIVE_CHECK_SORTED,
+    BRIDGE_NATIVE_CHECK_ACCESS,
+    BRIDGE_NATIVE_CHECK_FIND,
     BRIDGE_NATIVE_CHECKS
 };
 
@@ -62,6 +66,7 @@ struct bridge_api {
     uint8_t *shared_base;
     uint8_t *private_base;
     uint32_t (*describe)(const bridge_api_t *api, uint32_t at);
+    uint32_t (*find)(const bridge_api_t *api, uint32_t at);
     void (*fail)(const bridge_api_t *api, uint32_t check);
 };
 

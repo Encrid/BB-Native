@@ -3,10 +3,32 @@
 **
 ** Under the GNU Affero General Public License, version 3 only: see license.
 */
+#include <stddef.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "native_inside.h"
+
+static bool native_knows_header(const uint8_t *private_base,
+    backend_err_t *err)
+{
+    uint32_t size = 0;
+
+    if (private_base)
+        memcpy(&size, private_base + offsetof(bridge_header_t, size),
+            sizeof(size));
+    if (size == sizeof(bridge_header_t))
+        return (true);
+    if (!private_base)
+        snprintf(err->text, sizeof(err->text), "the instance has no private "
+            "memory, so it has no header");
+    else
+        snprintf(err->text, sizeof(err->text), "the header has %u bytes, "
+            "and this backend knows only a header of %u", size,
+            (uint32_t)sizeof(bridge_header_t));
+    return (false);
+}
 
 BACKEND_EXPORT backend_instance_t *instance_create(backend_module_t *m,
     const backend_memory_import_t *memories, uint32_t count,
@@ -27,7 +49,10 @@ BACKEND_EXPORT backend_instance_t *instance_create(backend_module_t *m,
             i->api.private_base = (uint8_t *)memories[k].memory;
         k++;
     }
-    return (i);
+    if (native_knows_header(i->api.private_base, err))
+        return (i);
+    free(i);
+    return (nullptr);
 }
 
 BACKEND_EXPORT void instance_destroy(backend_instance_t *i)

@@ -203,6 +203,26 @@ sources = ["tests/modules/twin_check.c"]
 path = true
 
 [[modules]]
+name = "twin_sort"
+sources = ["tests/modules/twin_sort.c"]
+path = true
+
+[[modules]]
+name = "twin_walk"
+sources = ["tests/modules/twin_walk.c"]
+path = true
+
+[[modules]]
+name = "twin_hold"
+sources = ["tests/modules/twin_hold.c"]
+path = true
+
+[[modules]]
+name = "twin_find"
+sources = ["tests/modules/twin_find.c"]
+path = true
+
+[[modules]]
 name = "nsplit"
 sources = ["tests/modules/nsplit.c", "tests/modules/nsplit_tell.c"]
 defines = ["TOLD=1"]

@@ -8,6 +8,7 @@
 
 
     #include "bridge_native.h"
+    #include "bridge_native_sort.h"
 
     #define BRIDGE_MODULE_NATIVE
 
@@ -119,6 +120,8 @@ static inline const bridge_api_t *bridge_native_get_self(void)
     #define BRIDGE_SET_TOGGLE(slot, table, row, on) \
         bridge_native_set_toggle(BRIDGE_NATIVE_SELF, &(bridge_native_cell_t){ \
             BRIDGE_NATIVE_AT(table, row), slot, 0, 0, true }, on)
+    #define BRIDGE_NEXT_ON(slot, table, row) \
+        bridge_native_next_on(BRIDGE_NATIVE_SELF, slot, table, row)
 
     #define BRIDGE_COPY_GIVEN(copy) \
         bridge_native_copy_given(BRIDGE_NATIVE_SELF, copy)
@@ -128,6 +131,11 @@ static inline const bridge_api_t *bridge_native_get_self(void)
     #define BRIDGE_COPY_DESCRIPTION(ask) \
         bridge_native_copy_description(BRIDGE_NATIVE_SELF, ask)
     #define BRIDGE_DESCRIBED_AT(ask, at) bridge_native_get_described(ask, at)
+    #define BRIDGE_FIND(name) \
+        bridge_native_find(BRIDGE_NATIVE_SELF, name, \
+            BRIDGE_NATIVE_TEXT_BYTES(name), 0)
+    #define BRIDGE_FIND_INDEX(index) \
+        bridge_native_find(BRIDGE_NATIVE_SELF, nullptr, 0, index)
 
     #define BRIDGE_ALLOC(len) BRIDGE_NATIVE_SELF->alloc(BRIDGE_NATIVE_SELF, len)
     #define BRIDGE_COPY_TO_SHARED(at, from, len) \
@@ -138,5 +146,15 @@ static inline const bridge_api_t *bridge_native_get_self(void)
     #define BRIDGE_LOG(level, text, a0, a1) \
         bridge_native_log(BRIDGE_NATIVE_SELF, level, &(bridge_line_t){ text, \
             BRIDGE_NATIVE_TEXT_BYTES(text), a0, a1 })
+
+    #define BRIDGE_SORT(query, T, field, slot) \
+        bridge_native_sort(BRIDGE_NATIVE_SELF, query, &(bridge_sort_key_t){ \
+            slot, (uint32_t)offsetof(T, field), \
+            (uint32_t)sizeof(((T *)0)->field), \
+            BRIDGE_SORT_KIND(((T *)0)->field) }, nullptr)
+    #define BRIDGE_SORT_BY(query, compare) \
+        bridge_native_sort(BRIDGE_NATIVE_SELF, query, nullptr, compare)
+    #define BRIDGE_SORTED_ID(sorted, i) \
+        bridge_native_get_sorted(BRIDGE_NATIVE_SELF, sorted, i)
 
 #endif
