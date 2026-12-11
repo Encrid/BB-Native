@@ -65,6 +65,7 @@ struct bridge_api {
     uint8_t *shared_base;
     uint8_t *private_base;
     uint32_t (*describe)(const bridge_api_t *api, uint32_t at);
+    uint32_t (*find)(const bridge_api_t *api, uint32_t at);
     void (*fail)(const bridge_api_t *api, uint32_t check);
 };
 
