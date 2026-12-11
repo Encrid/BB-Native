@@ -30,9 +30,12 @@ The last three parameters fill the fields of `bridge_declaration_t` with the sam
 | Macro | Parameters |
 | --- | --- |
 | `BRIDGE_NATIVE_ADD_SYSTEM` | `api`, `name`, `phase`, `terms`, `count`, `changes`, `change_count`, `before`, `before_count` |
+| `BRIDGE_NATIVE_ADD_SYSTEM_AS` | The same, then `idle` and `run` |
 | `BRIDGE_NATIVE_OBSERVER` | `api`, `name`, `events`, `terms`, `count`, `changes`, `change_count`, `before`, `before_count` |
 
 They fill every field of the statement.
+
+`BRIDGE_NATIVE_ADD_SYSTEM` states `BRIDGE_IDLE_RUN` and `BRIDGE_RUN_SHARED`. `BRIDGE_NATIVE_ADD_SYSTEM_AS` takes them: an item of `enum bridge_idle` and one of `enum bridge_run`.
 `before` holds the slots of the systems of the module that run before this one, and `before_count` tells how many. For an observer, they are observers.
 `BRIDGE_NATIVE_PUT_SLOTS(api, slots, count)` calls `bridge_native_put_slots`: `docs/extern/bridge_native_entry.h.md`.
 The two macros stage their changes and `before` with it.

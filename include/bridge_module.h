@@ -59,6 +59,10 @@ static inline const bridge_api_t *bridge_native_get_self(void)
         change_count, before, before_count) \
         BRIDGE_NATIVE_ADD_SYSTEM(BRIDGE_NATIVE_SELF, name, phase, terms, \
             count, changes, change_count, before, before_count)
+    #define BRIDGE_ADD_SYSTEM_AS(name, phase, terms, count, changes, \
+        change_count, before, before_count, idle, run) \
+        BRIDGE_NATIVE_ADD_SYSTEM_AS(BRIDGE_NATIVE_SELF, name, phase, terms, \
+            count, changes, change_count, before, before_count, idle, run)
     #define BRIDGE_OBSERVER(name, events, terms, count, changes, \
         change_count, before, before_count) \
         BRIDGE_NATIVE_OBSERVER(BRIDGE_NATIVE_SELF, name, events, terms, \
@@ -136,6 +140,8 @@ static inline const bridge_api_t *bridge_native_get_self(void)
             BRIDGE_NATIVE_TEXT_BYTES(name), 0)
     #define BRIDGE_FIND_INDEX(index) \
         bridge_native_find(BRIDGE_NATIVE_SELF, nullptr, 0, index)
+    #define BRIDGE_QUEUED(to, room) \
+        bridge_native_copy_queued(BRIDGE_NATIVE_SELF, to, room)
 
     #define BRIDGE_ALLOC(len) BRIDGE_NATIVE_SELF->alloc(BRIDGE_NATIVE_SELF, len)
     #define BRIDGE_COPY_TO_SHARED(at, from, len) \
