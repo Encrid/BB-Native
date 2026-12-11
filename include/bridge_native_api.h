@@ -53,6 +53,11 @@ enum bridge_native_check : uint32_t {
     BRIDGE_NATIVE_CHECK_QUEUED,
     BRIDGE_NATIVE_CHECK_SCRATCH_FIND,
     BRIDGE_NATIVE_CHECK_SCRATCH_QUEUED,
+    BRIDGE_NATIVE_CHECK_HOLDERS,
+    BRIDGE_NATIVE_CHECK_CLONE,
+    BRIDGE_NATIVE_CHECK_SCRATCH_HOLDERS,
+    BRIDGE_NATIVE_CHECK_SCRATCH_CLONE,
+    BRIDGE_NATIVE_CHECK_LISTED,
     BRIDGE_NATIVE_CHECKS
 };
 
@@ -71,6 +76,8 @@ struct bridge_api {
     uint32_t (*describe)(const bridge_api_t *api, uint32_t at);
     uint32_t (*find)(const bridge_api_t *api, uint32_t at);
     uint32_t (*queued)(const bridge_api_t *api, uint32_t out, uint32_t len);
+    uint32_t (*holders)(const bridge_api_t *api, uint32_t at);
+    uint32_t (*clone)(const bridge_api_t *api, uint32_t at);
     void (*fail)(const bridge_api_t *api, uint32_t check);
 };
 
