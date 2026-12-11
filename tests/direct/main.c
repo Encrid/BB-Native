@@ -107,6 +107,47 @@ static int header(const backend_api_t *api, backend_t *be, const char *mode)
     return (!m);
 }
 
+static int find_stub([[maybe_unused]] void *ud,
+    [[maybe_unused]] const uint64_t *args, uint64_t *result)
+{
+    *result = 7;
+    return (0);
+}
+
+static int seek(const backend_api_t *api, backend_t *be, const char *mode)
+{
+    backend_err_t err = {};
+    backend_source_t source = { .path = NCOVER_PATH };
+    backend_module_t *m = api->module_compile(be, &source, &err);
+    backend_entry_t find = { "bridge", "find", find_stub, nullptr, nullptr };
+    backend_instance_t *i = m ? lent_create(api, m, &err) : nullptr;
+    backend_func_t *f = nullptr;
+    int32_t status = -2;
+
+    if (i && !strcmp(mode, "find-set"))
+        (void)api->define_func(i, &find, &err);
+    if (i)
+        f = api->instance_get_func(i, "seek", &err);
+    if (f && api->call(f, &status, &err))
+        printf("%s: %s\n", mode, err.text);
+    else
+        printf("%s: found %d\n", mode, status);
+    if (i)
+        api->instance_destroy(i);
+    if (m)
+        api->module_destroy(m);
+    return (!m);
+}
+
+static int pick(const backend_api_t *api, backend_t *be, const char *mode)
+{
+    if (!strncmp(mode, "enter-", 6))
+        return (enter(api, be, mode));
+    if (!strncmp(mode, "find-", 5))
+        return (seek(api, be, mode));
+    return (header(api, be, mode));
+}
+
 static int refuse_entry(const backend_api_t *api, backend_module_t *m,
     const char *name)
 {
@@ -183,9 +224,8 @@ static int run(int argc, char **argv)
         return (printf("FAIL: %s\n", err.text), 1);
     be = api.backend_create(&copies, 1, &err);
     if (argc > 1 && (!strncmp(argv[1], "enter-", 6)
-        || !strncmp(argv[1], "header-", 7))) {
-        failed = argv[1][1] == 'n' ? enter(&api, be, argv[1])
-            : header(&api, be, argv[1]);
+        || !strncmp(argv[1], "header-", 7) || !strncmp(argv[1], "find-", 5))) {
+        failed = pick(&api, be, argv[1]);
         api.backend_destroy(be);
         backend_close(lib);
         return (failed);
