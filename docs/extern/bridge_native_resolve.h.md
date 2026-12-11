@@ -6,7 +6,12 @@ It does the steps of the accessors of BB-Wasm. Each check that traps there fails
 ## The address of a cell
 
 `bridge_native_resolve(api, c)` gives the address of the field that `c` names. It is always inlined, for the cost.
-`bridge_native_check_cell(api, c)` checks the slot, the write, and that the field fits the stride of the slot. It gives the failed check, or 0.
+`bridge_native_check_cell(api, c)` checks the slot, the write, the access of the system that runs, and that the field fits the stride of the slot. It gives the failed check, or 0.
+
+While a system or an observer runs, `access` of the header points at its row of access: a byte for each slot.
+A read needs `BRIDGE_READ` or more there, and a write needs `BRIDGE_WRITE`. Else the check `BRIDGE_NATIVE_CHECK_ACCESS` fails.
+While no system runs, `access` is 0, and only the grant counts. BB-Wasm traps at the same place.
+
 For a slot in a table or a toggle, `bridge_native_resolve_row(api, c, stride)` reads the column of the table, and checks the row.
 For each other slot, `bridge_native_resolve_kept(api, c, kind, stride)` gives the offset, or 0:
 
@@ -23,5 +28,5 @@ An offset of 0 fails `BRIDGE_NATIVE_CHECK_KEPT`.
 | --- | --- |
 | `bridge_native_resolve_kept` | Gives the offset of a field of a slot that no table keeps, or 0. |
 | `bridge_native_resolve_row` | Gives the offset of a field of a row. |
-| `bridge_native_check_cell` | Gives the check that the slot, the write or the field fails, or 0. |
+| `bridge_native_check_cell` | Gives the check that the slot, the write, the access or the field fails, or 0. |
 | `bridge_native_resolve` | Gives the address of a field of a cell. |

@@ -3,6 +3,8 @@
 A module includes this header to use the module API of Bridge.
 BB-Wasm has a header with the same name and the same macros. Thus one module source builds for each backend.
 The include path picks the backend. This header pulls in `include/bridge_native.h` and maps each macro onto the table of the module.
+
+This header pulls in the sort too: `docs/extern/bridge_native_sort.h.md`.
 `BRIDGE_MODULE_NATIVE` is defined, so a module can test which backend it builds for.
 
 ## The table of the module
@@ -48,11 +50,16 @@ A macro in an export of `BRIDGE_NATIVE` that runs before any `init` of `BRIDGE_F
 | `BRIDGE_SET_ID(T, field, slot, id, value)` | Writes a field of the cell of an id. |
 | `BRIDGE_HAS(slot, id)` | Calls `bridge_native_has`. |
 | `BRIDGE_IS_ON(slot, table, row)`, `BRIDGE_SET_TOGGLE(slot, table, row, on)` | Call `bridge_native_is_on` and `bridge_native_set_toggle`. |
+| `BRIDGE_NEXT_ON(slot, table, row)` | Calls `bridge_native_next_on`: `docs/extern/bridge_native_toggle.h.md`, *A walk of a toggle*. |
 | `BRIDGE_COPY_GIVEN(copy)`, `BRIDGE_FIND_GIVEN(copy, key)`, `BRIDGE_GIVEN_AT(copy, at)` | Call the functions of `include/bridge_native_copy.h`. |
 | `BRIDGE_COPY_DESCRIPTION(ask)`, `BRIDGE_DESCRIBED_AT(ask, at)` | Call the functions of `include/bridge_native_ask.h`. |
+| `BRIDGE_FIND(name)`, `BRIDGE_FIND_INDEX(index)` | Call `bridge_native_find`: `docs/extern/bridge_native_ask.h.md`, *A slot by its name*. |
 | `BRIDGE_ALLOC(len)` | Calls the entry `alloc`. |
 | `BRIDGE_COPY_TO_SHARED(at, from, len)`, `BRIDGE_COPY_FROM_SHARED(to, at, len)` | Call the functions of `include/bridge_native_shared.h`. |
 | `BRIDGE_LOG(level, text, a0, a1)` | Calls `bridge_native_log`. `text` is a string literal. |
+| `BRIDGE_SORT(query, T, field, slot)` | Sorts the rows of a query by a field of a scalar type: `include/bridge_native_sort.h`. |
+| `BRIDGE_SORT_BY(query, compare)` | Sorts the rows of a query by a function of the module. |
+| `BRIDGE_SORTED_ID(sorted, i)` | Calls `bridge_native_get_sorted`. |
 
 `BRIDGE_GET` and `BRIDGE_SET` take the field of a scalar type only. `BRIDGE_NATIVE_SCALAR` refuses another type at the build, as the accessors of BB-Wasm do.
 `BRIDGE_NATIVE_FIELD` gives the typed pointer to the field, from the packed cell.

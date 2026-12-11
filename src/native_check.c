@@ -27,7 +27,11 @@ static const char *const NATIVE_CHECK_NAMES[BRIDGE_NATIVE_CHECKS] = {
     "a span past the spans of the query",
     "an observer past the last observer",
     "a trigger past the triggers of the observer",
-    "a function of another instance than the one that started"
+    "a function of another instance than the one that started",
+    "a scratch arena too small for the sort",
+    "a sorted id outside the sorted ids",
+    "a type that the terms of the system that runs do not reach",
+    "the entry find is not set"
 };
 
 void native_fail(const bridge_api_t *api, uint32_t check)

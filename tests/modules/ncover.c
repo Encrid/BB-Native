@@ -55,15 +55,20 @@ BRIDGE_NATIVE(init)
 {
     uint64_t a = 0;
 
-    if (api->private_base) {
+    if (api->shared_base) {
         cover_arena(api);
         cover_log(api);
     }
     a = api->spawn(api);
-    if (api->private_base)
+    if (api->shared_base)
         return (0);
     first = first ? first : api;
     return ((int)(a * 16u + api->spawn(api)));
+}
+
+BRIDGE_NATIVE(seek)
+{
+    return ((int)api->find(api, 0));
 }
 
 BRIDGE_NATIVE(late)
