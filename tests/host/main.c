@@ -630,6 +630,12 @@ static const host_case_t TEST_CASES[] = {
         test_run_sched, "112", test_set },
     { "sched-113",
         test_run_sched, "113", test_set },
+    { "query-10",
+        test_run_query, "10", test_set },
+    { "query-20",
+        test_run_query, "20", test_set },
+    { "query-11",
+        test_run_query, "11", test_set },
     { "split-a-told-of-2",
         test_run_split, NSPLIT2_PATH, test_set },
 };

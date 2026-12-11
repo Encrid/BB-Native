@@ -33,7 +33,7 @@ The last three parameters fill the fields of `bridge_declaration_t` with the sam
 | `BRIDGE_NATIVE_ADD_SYSTEM_AS` | The same, then `idle` and `run` |
 | `BRIDGE_NATIVE_OBSERVER` | `api`, `name`, `events`, `terms`, `count`, `changes`, `change_count`, `before`, `before_count` |
 
-They fill every field of the statement.
+They fill every field of the statement. `struct_size` is the size of the statement, so Bridge reads the layout that the module was built with.
 
 `BRIDGE_NATIVE_ADD_SYSTEM` states `BRIDGE_IDLE_RUN` and `BRIDGE_RUN_SHARED`. `BRIDGE_NATIVE_ADD_SYSTEM_AS` takes them: an item of `enum bridge_idle` and one of `enum bridge_run`.
 `before` holds the slots of the systems of the module that run before this one, and `before_count` tells how many. For an observer, they are observers.
