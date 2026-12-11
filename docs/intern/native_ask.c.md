@@ -8,4 +8,4 @@ Each takes an offset into the scratch arena and reaches `native_enter`: `docs/in
 | Function | Result |
 | --- | --- |
 | `native_describe` | Reaches the module's `describe` entry with the offset. |
-| `native_find` | Reaches the module's `find` entry with the offset. |
+| `native_find` | Reaches the module's `find` entry with the offset, and fails `BRIDGE_NATIVE_CHECK_FIND` when Bridge did not set it. |

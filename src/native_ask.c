@@ -16,5 +16,7 @@ uint32_t native_find(const bridge_api_t *api, uint32_t at)
 {
     uint64_t args[1] = { at };
 
+    if (!native_get_instance(api)->fns[NATIVE_FIND])
+        native_fail(api, BRIDGE_NATIVE_CHECK_FIND);
     return ((uint32_t)native_enter(api, NATIVE_FIND, args));
 }

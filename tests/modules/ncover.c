@@ -66,6 +66,11 @@ BRIDGE_NATIVE(init)
     return ((int)(a * 16u + api->spawn(api)));
 }
 
+BRIDGE_NATIVE(seek)
+{
+    return ((int)api->find(api, 0));
+}
+
 BRIDGE_NATIVE(late)
 {
     return (first && first != api ? (int)first->spawn(first) : -1);

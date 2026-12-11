@@ -306,6 +306,8 @@ rows = [
     { name = "instance_create-a-header-of-another-size-refused", in = "header-200", claims = { line = ["header-200: the header has 200 bytes, and this backend knows only a header of 136"] }, false = "header-136" },
     { name = "instance_create-a-header-of-136-bytes-made", in = "header-136", claims = { line = ["header-136: made"] }, false = "header-200" },
     { name = "instance_create-no-private-memory-refused", in = "header-none", claims = { line = ["header-none: the instance has no private memory, so it has no header"] }, false = "header-136" },
+    { name = "bridge_api_t-find-unset-fails-the-call", in = "find-unset", claims = { line = ["find-unset: the module failed a check: the entry find is not set"] }, false = "find-set" },
+    { name = "bridge_api_t-find-set-gives-what-the-entry-gives", in = "find-set", claims = { line = ["find-set: found 7"] }, false = "find-unset" },
 ]
 
 [[case]]
