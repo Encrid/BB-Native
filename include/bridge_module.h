@@ -131,6 +131,11 @@ static inline const bridge_api_t *bridge_native_get_self(void)
     #define BRIDGE_COPY_DESCRIPTION(ask) \
         bridge_native_copy_description(BRIDGE_NATIVE_SELF, ask)
     #define BRIDGE_DESCRIBED_AT(ask, at) bridge_native_get_described(ask, at)
+    #define BRIDGE_FIND(name) \
+        bridge_native_find(BRIDGE_NATIVE_SELF, name, \
+            BRIDGE_NATIVE_TEXT_BYTES(name), 0)
+    #define BRIDGE_FIND_INDEX(index) \
+        bridge_native_find(BRIDGE_NATIVE_SELF, nullptr, 0, index)
 
     #define BRIDGE_ALLOC(len) BRIDGE_NATIVE_SELF->alloc(BRIDGE_NATIVE_SELF, len)
     #define BRIDGE_COPY_TO_SHARED(at, from, len) \

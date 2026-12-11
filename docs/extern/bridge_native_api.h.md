@@ -12,10 +12,10 @@ Every pointer argument of an entry is an offset into that arena, which Bridge re
 
 ## The entries
 
-`bridge_api` holds twelve pointers: ten entries and two memory bases.
-The entries are `spawn` and `destroy`, `attach` and `detach`, `declare`, `add_system`, `observe`, `alloc`, `describe` and `fail`.
+`bridge_api` holds thirteen pointers: eleven entries and two memory bases.
+The entries are `spawn` and `destroy`, `attach` and `detach`, `declare`, `add_system`, `observe`, `alloc`, `describe`, `find` and `fail`.
 The bases are `shared_base`, the shared block, and `private_base`, the module's own.
-`describe` and `fail` come after the two bases. Thus a module built against an older table keeps the offset of each pointer that it knows.
+`describe`, `find` and `fail` come after the two bases. Thus a module built against an older table keeps the offset of each pointer that it knows.
 
 ## A failed check
 

@@ -53,6 +53,7 @@ A macro in an export of `BRIDGE_NATIVE` that runs before any `init` of `BRIDGE_F
 | `BRIDGE_NEXT_ON(slot, table, row)` | Calls `bridge_native_next_on`: `docs/extern/bridge_native_toggle.h.md`, *A walk of a toggle*. |
 | `BRIDGE_COPY_GIVEN(copy)`, `BRIDGE_FIND_GIVEN(copy, key)`, `BRIDGE_GIVEN_AT(copy, at)` | Call the functions of `include/bridge_native_copy.h`. |
 | `BRIDGE_COPY_DESCRIPTION(ask)`, `BRIDGE_DESCRIBED_AT(ask, at)` | Call the functions of `include/bridge_native_ask.h`. |
+| `BRIDGE_FIND(name)`, `BRIDGE_FIND_INDEX(index)` | Call `bridge_native_find`: `docs/extern/bridge_native_ask.h.md`, *A slot by its name*. |
 | `BRIDGE_ALLOC(len)` | Calls the entry `alloc`. |
 | `BRIDGE_COPY_TO_SHARED(at, from, len)`, `BRIDGE_COPY_FROM_SHARED(to, at, len)` | Call the functions of `include/bridge_native_shared.h`. |
 | `BRIDGE_LOG(level, text, a0, a1)` | Calls `bridge_native_log`. `text` is a string literal. |
