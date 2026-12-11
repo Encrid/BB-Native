@@ -17,7 +17,7 @@ It gives `nullptr` in these cases:
 - No type has the name, or the index is past the last type.
 - The scratch arena has no room for the name, for the lookup, or for the description.
 
-To walk each type, call it with the index 0, 1 and on, until it gives `nullptr`.
+To walk each type, call it with the index 0, 1 and on, until it gives `nullptr`. The lookup states its size in `struct_size`.
 Each call takes room in the scratch arena. A module that walks many types can put `scratch_used` back after it reads a description.
 
 `bridge_native_get_private(api, at)` gives the address of an offset into the private memory.

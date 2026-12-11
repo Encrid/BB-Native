@@ -21,6 +21,8 @@ A scratch arena with no room for the name or for the room fails `BRIDGE_NATIVE_C
 It copies the description only if it fits the room. Then it puts `scratch_used` back, so the call keeps no room of the scratch arena.
 The offsets of the description are offsets of the private memory. `bridge_native_get_described(a, at)` gives the address in the room of such an offset.
 
+The lookup states its size in `struct_size`, as each lookup of this header does.
+
 ## A slot by its name
 
 `bridge_native_find(api, name, name_len, index)` asks the entry `find` for the slot of a type, by its name, or by its index when `name_len` is 0.
@@ -28,7 +30,7 @@ It gives the slot, or `UINT32_MAX` (`BRIDGE_NO_SLOT` of Bridge) when the module 
 `BRIDGE_FIND(name)` takes the name as `BRIDGE_COMPONENT` does, and `BRIDGE_FIND_INDEX(index)` takes the index of the order of the names.
 A Bridge without the entry leaves `find` unset. A call then fails `BRIDGE_NATIVE_CHECK_FIND`, since 0 is a slot, and BB-Wasm fails the load of a module that imports it.
 
-It puts the name and the lookup in the scratch arena, then puts `scratch_used` back. A scratch arena with no room for the name fails `BRIDGE_NATIVE_CHECK_SCRATCH_FIND`.
+It puts the name and the lookup in the scratch arena, then puts `scratch_used` back. A scratch arena with no room for the name fails `BRIDGE_NATIVE_CHECK_SCRATCH_FIND`. The lookup states its size in `struct_size`.
 
 ## The queue of the module
 
