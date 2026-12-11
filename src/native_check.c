@@ -34,7 +34,12 @@ static const char *const NATIVE_CHECK_NAMES[BRIDGE_NATIVE_CHECKS] = {
     "the entry find is not set",
     "the entry queued is not set",
     "a scratch arena too small for find",
-    "a scratch arena too small for queued"
+    "a scratch arena too small for queued",
+    "the entry holders is not set",
+    "the entry clone is not set",
+    "a scratch arena too small for holders",
+    "a scratch arena too small for clone",
+    "a listed id past the list of the query"
 };
 
 void native_fail(const bridge_api_t *api, uint32_t check)

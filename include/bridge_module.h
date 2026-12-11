@@ -73,6 +73,9 @@ static inline const bridge_api_t *bridge_native_get_self(void)
     #define BRIDGE_SPAN_TABLE(query, i) \
         (*bridge_native_get_span(BRIDGE_NATIVE_SELF, \
             bridge_native_get_query(BRIDGE_NATIVE_SELF, query), i))
+    #define BRIDGE_LISTED(query, i) \
+        bridge_native_get_listed(BRIDGE_NATIVE_SELF, \
+            bridge_native_get_query(BRIDGE_NATIVE_SELF, query), i)
     #define BRIDGE_ROWS(table) \
         bridge_native_get_table_rows(BRIDGE_NATIVE_SELF, table)
     #define BRIDGE_TRIGGERS(observer) \
@@ -142,6 +145,10 @@ static inline const bridge_api_t *bridge_native_get_self(void)
         bridge_native_find(BRIDGE_NATIVE_SELF, nullptr, 0, index)
     #define BRIDGE_QUEUED(to, room) \
         bridge_native_copy_queued(BRIDGE_NATIVE_SELF, to, room)
+    #define BRIDGE_HOLDERS(ask) \
+        bridge_native_copy_holders(BRIDGE_NATIVE_SELF, ask)
+    #define BRIDGE_CLONE(from, to, count) \
+        bridge_native_clone(BRIDGE_NATIVE_SELF, from, to, count)
 
     #define BRIDGE_ALLOC(len) BRIDGE_NATIVE_SELF->alloc(BRIDGE_NATIVE_SELF, len)
     #define BRIDGE_COPY_TO_SHARED(at, from, len) \

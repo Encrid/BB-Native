@@ -8,6 +8,7 @@
 
     #include "bridge_native_api.h"
     #include "bridge_native_ask.h"
+    #include "bridge_native_refs.h"
     #include "bridge_native_copy.h"
     #include "bridge_native_describe.h"
     #include "bridge_native_entry.h"
@@ -102,6 +103,17 @@ static inline const uint32_t *bridge_native_get_span(const bridge_api_t *api,
         bridge_native_fail(api, BRIDGE_NATIVE_CHECK_SPAN);
     return ((const uint32_t *)(api->private_base + q->at
         + i * BRIDGE_SPAN_SIZE));
+}
+
+static inline uint64_t bridge_native_get_listed(const bridge_api_t *api,
+    const bridge_query_t *q, uint32_t i)
+{
+    uint64_t id;
+
+    if (i >= q->spans)
+        bridge_native_fail(api, BRIDGE_NATIVE_CHECK_LISTED);
+    memcpy(&id, api->private_base + q->at + i * 8u, 8);
+    return (id);
 }
 
 static inline uint32_t bridge_native_get_rows(const bridge_api_t *api,
