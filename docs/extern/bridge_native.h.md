@@ -25,9 +25,15 @@ It pulls in the reader of the entity index: `docs/extern/bridge_native_locate.h.
 | `BRIDGE_NATIVE_DECLARE` | `api`, `kind`, `name`, `T`, `on_unload`, `storage`, `on_destroy` |
 | `BRIDGE_NATIVE_COMPONENT` | `api`, `name`, `T`, `on_unload`, `storage`, `on_destroy`. The kind is `BRIDGE_STRUCT`. |
 | `BRIDGE_NATIVE_DECLARE_TAG` | `api`, `name`, `on_unload`, `storage`, `on_destroy`. The kind is `BRIDGE_TAG`. |
+| `BRIDGE_NATIVE_DECLARE_AS`, `BRIDGE_NATIVE_DECLARE_TAG_AS` | The parameters of `BRIDGE_NATIVE_DECLARE` or `BRIDGE_NATIVE_DECLARE_TAG`, then `on_clone`. |
 
 `T` is a type with the descriptor `T##_desc`.
-The last three parameters fill the fields of `bridge_declaration_t` with the same names.
+The parameters `on_unload`, `storage`, `on_destroy` and `on_clone` fill the fields of `bridge_declaration_t` with the same names.
+
+`on_clone` tells whether `clone` copies the component to each copy.
+The three macros with no `on_clone` state `BRIDGE_ON_CLONE_COPY`.
+`BRIDGE_NATIVE_DECLARE_NO_COPY`, `BRIDGE_NATIVE_COMPONENT_NO_COPY` and `BRIDGE_NATIVE_DECLARE_TAG_NO_COPY` take the same parameters, and state `BRIDGE_ON_CLONE_SKIP`.
+A copy does not get such a component, and the source keeps it. A prefab is such a tag.
 
 `BRIDGE_NATIVE_ADD_SYSTEM` and `BRIDGE_NATIVE_OBSERVER` register a system and an observer, with their terms, their changes and their order.
 
