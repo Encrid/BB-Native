@@ -94,7 +94,7 @@ path = true
 name = "nlayout0"
 sources = ["tests/modules/nlayout/*.c"]
 defines = ["V=0", "KEPT=1"]
-variants = [{ name = "nlayout1", defines = ["V=1", "KEPT=1"] }, { name = "nlayout2", defines = ["V=2", "KEPT=1"] }, { name = "nlayout3", defines = ["V=3", "KEPT=1"] }, { name = "nlayout4", defines = ["V=4", "KEPT=1"] }, { name = "nlayout5", defines = ["V=5", "KEPT=1"] }, { name = "nlayout6", defines = ["V=6", "KEPT=1"] }, { name = "nlayout7", defines = ["V=7", "KEPT=1"] }, { name = "nlayout8", defines = ["V=8", "KEPT=1"] }, { name = "nlayout9", defines = ["V=9", "KEPT=1"] }, { name = "nlayout10", defines = ["V=10", "KEPT=1"] }, { name = "nlayout11", defines = ["V=11", "KEPT=1"] }, { name = "nlayout12", defines = ["V=12", "KEPT=1"] }, { name = "nlayout13", defines = ["V=13", "KEPT=1"] }, { name = "nlayout14", defines = ["V=14", "KEPT=1"] }]
+variants = [{ name = "nlayout1", defines = ["V=1", "KEPT=1"] }, { name = "nlayout2", defines = ["V=2", "KEPT=1"] }, { name = "nlayout3", defines = ["V=3", "KEPT=1"] }, { name = "nlayout4", defines = ["V=4", "KEPT=1"] }, { name = "nlayout5", defines = ["V=5", "KEPT=1"] }, { name = "nlayout6", defines = ["V=6", "KEPT=1"] }, { name = "nlayout7", defines = ["V=7", "KEPT=1"] }, { name = "nlayout8", defines = ["V=8", "KEPT=1"] }, { name = "nlayout9", defines = ["V=9", "KEPT=1"] }, { name = "nlayout10", defines = ["V=10", "KEPT=1"] }, { name = "nlayout11", defines = ["V=11", "KEPT=1"] }, { name = "nlayout12", defines = ["V=12", "KEPT=1"] }, { name = "nlayout13", defines = ["V=13", "KEPT=1"] }, { name = "nlayout14", defines = ["V=14", "KEPT=1"] }, { name = "nlayout15", defines = ["V=15", "KEPT=1"] }, { name = "nlayout_other", defines = ["V=0", "KEPT=1", "OTHER"] }]
 path = true
 
 [[modules]]

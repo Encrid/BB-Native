@@ -15,6 +15,13 @@ BRIDGE_NATIVE(init)
     int none = 0;
     bridge_term_t one[1] = {{ 0, BRIDGE_READ, ASKED, 0 }};
 
+#if defined(OTHER)
+    (void)BRIDGE_NATIVE_COMPONENT(api, "st:Y", y_t, BRIDGE_DELETE,
+        BRIDGE_TABLE, BRIDGE_ON_DESTROY_REMOVE);
+    (void)none;
+    (void)one;
+    return (0);
+#endif
     BRIDGE_NATIVE_DECLARE(api, BRIDGE_ENUM, "st:switch_t", switch_t,
         BRIDGE_STRIP, BRIDGE_TABLE, BRIDGE_ON_DESTROY_REMOVE);
 #if V == 13
