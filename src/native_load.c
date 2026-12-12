@@ -39,5 +39,7 @@ void native_fill_api(bridge_api_t *api)
     api->describe = native_describe;
     api->find = native_find;
     api->queued = native_queued;
+    api->holders = native_holders;
+    api->clone = native_clone;
     api->fail = native_fail;
 }

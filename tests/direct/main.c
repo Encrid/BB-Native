@@ -114,22 +114,30 @@ static int find_stub([[maybe_unused]] void *ud,
     return (0);
 }
 
+static const char *const SEEK_ENTRIES[4][2] = {
+    { "queued", "queue" },
+    { "holders", "hold" },
+    { "clone", "copy" },
+    { "find", "seek" }
+};
+
 static int seek(const backend_api_t *api, backend_t *be, const char *mode)
 {
     backend_err_t err = {};
     backend_source_t source = { .path = NCOVER_PATH };
     backend_module_t *m = api->module_compile(be, &source, &err);
-    backend_entry_t find = { "bridge", strstr(mode, "queued") ? "queued"
-        : "find", find_stub, nullptr, nullptr };
+    uint32_t k = 0;
     backend_instance_t *i = m ? lent_create(api, m, &err) : nullptr;
     backend_func_t *f = nullptr;
     int32_t status = -2;
 
+    while (k < 3 && !strstr(mode, SEEK_ENTRIES[k][0]))
+        k++;
     if (i && strstr(mode, "-set"))
-        (void)api->define_func(i, &find, &err);
+        (void)api->define_func(i, &(backend_entry_t){ "bridge",
+            SEEK_ENTRIES[k][0], find_stub, nullptr, nullptr }, &err);
     if (i)
-        f = api->instance_get_func(i, strstr(mode, "queued") ? "queue"
-            : "seek", &err);
+        f = api->instance_get_func(i, SEEK_ENTRIES[k][1], &err);
     if (f && api->call(f, &status, &err))
         printf("%s: %s\n", mode, err.text);
     else

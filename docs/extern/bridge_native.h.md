@@ -7,6 +7,7 @@ It pulls in the reader of the description of a type: `docs/extern/bridge_native_
 It pulls in the reader of the settings of the module: `docs/extern/bridge_native_given.h.md`.
 
 It pulls in the copies of the settings and of a description: `docs/extern/bridge_native_copy.h.md` and `docs/extern/bridge_native_ask.h.md`.
+It pulls in the holders and the clone too: `docs/extern/bridge_native_refs.h.md`.
 It pulls in the readers of the cells: `docs/extern/bridge_native_reach.h.md` and `docs/extern/bridge_native_shared.h.md`.
 It pulls in the reader of the entity index: `docs/extern/bridge_native_locate.h.md`.
 `include/bridge_module.h` builds the module API of Bridge on this header: `docs/extern/bridge_module.h.md`.
@@ -67,6 +68,7 @@ An attach takes `BRIDGE_CHANGE_BYTES` of the size of its value from `changes_lef
 | --- | --- |
 | `bridge_native_get_query` | Gives a query's spans, as the last barrier left them. A query past the last fails `BRIDGE_NATIVE_CHECK_QUERY`. |
 | `bridge_native_get_span` | Gives span `i` of a query, from the private base. An `i` past the count of spans fails `BRIDGE_NATIVE_CHECK_SPAN`. |
+| `bridge_native_get_listed` | Gives id `i` of the list of a system with a target term, from the private base. Its count is the count of spans. An `i` past it fails `BRIDGE_NATIVE_CHECK_LISTED`. |
 | `bridge_native_get_rows` | Gives the row count of the table of a span, from the table directory in the shared memory. |
 | `bridge_native_get_block` | Gives the ids of the rows of the table of a span, from the shared memory: the id of row `r` is entry `r`. |
 

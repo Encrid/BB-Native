@@ -233,6 +233,11 @@ sources = ["tests/modules/twin_query.c"]
 path = true
 
 [[modules]]
+name = "twin_ref"
+sources = ["tests/modules/twin_ref.c"]
+path = true
+
+[[modules]]
 name = "nsplit"
 sources = ["tests/modules/nsplit.c", "tests/modules/nsplit_tell.c"]
 defines = ["TOLD=1"]
