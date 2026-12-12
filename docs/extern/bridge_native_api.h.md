@@ -6,6 +6,7 @@ This header gives the table the backend hands a module, and the scratch arena th
 ## The table and the arena
 
 `BRIDGE_NATIVE` declares a module's exported function, named with a `bridge_` prefix and handed the table.
+`BRIDGE_NATIVE_EXPORT` makes a function an export of the library: `[[gnu::dllexport]]` on Windows, and `[[gnu::visibility("default")]]` on the other systems. `BRIDGE_NATIVE` and `BRIDGE_FUNC` use it.
 `BRIDGE_NATIVE_STATE` places a struct of a given type into the arena.
 `bridge_native_bytes_t` holds the `bytes` and the `len` of a value, which `bridge_native_attach` lends: `docs/extern/bridge_native_value.h.md`.
 Every pointer argument of an entry is an offset into that arena, which Bridge reads and bounds-checks.
