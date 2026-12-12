@@ -16,7 +16,8 @@ void host_init(host_t *h, int argc, char **argv)
     bridge_budget_t budget = { .entities = 4096, .tables = 64, .types = 64,
         .systems = 128, .terms = 8, .modules = 8, .persistent = 4096,
         .columns = 1 << 20, .sparse_sets = BRIDGE_NONE,
-        .direct_indexed = BRIDGE_NONE, .references = BRIDGE_NONE };
+        .direct_indexed = BRIDGE_NONE, .references = BRIDGE_NONE, .heap = 4096,
+        .messages = 1024 };
 
     *h = (host_t){ .what = argc > 1 ? argv[1] : "" };
     copies[0] = (bridge_setting_t){ "copies", BRIDGE_STRING, {},

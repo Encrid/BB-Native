@@ -36,6 +36,12 @@ A macro in an export of `BRIDGE_NATIVE` that runs before any `init` of `BRIDGE_F
 | `BRIDGE_SPANS(query)`, `BRIDGE_SPAN_TABLE(query, i)` | Read the spans of a query through `bridge_native_get_query`. |
 | `BRIDGE_LISTED(query, i)` | Reads the id at `i` that the barrier listed for a system with a target term, through `bridge_native_get_listed`. `BRIDGE_SPANS(query)` counts the list. |
 | `BRIDGE_ROWS(table)` | Calls `bridge_native_get_table_rows`. |
+| `BRIDGE_LIST_COUNT(T, list, slot, a, b)`, `BRIDGE_LIST_ROOM(T, list, slot, a, b)` | Call `bridge_native_list_count` and `bridge_native_list_room`: `docs/extern/bridge_native_list_item.h.md`. |
+| `BRIDGE_LIST_GET(T, list, slot, a, b, i)`, `BRIDGE_LIST_SET(T, list, slot, a, b, i, value)` | Read or write item `i` of a list field through `bridge_native_list_item`. An item is a value, a struct too. |
+| `BRIDGE_NATIVE_LIST`, `BRIDGE_NATIVE_ITEM` | Build the cell of the head of a list field, 8 bytes, and the address of an item for the macros above. |
+| `BRIDGE_LIST_PUT(list, from, count)` | Sets the head of `list` in a value to `count` items of `from`, through `bridge_native_put_items`. |
+| `BRIDGE_TEXT_PUT(text, bytes, len)`, `BRIDGE_TEXT_COPY(T, text, slot, a, b, to, room)` | Call `bridge_native_put_text` and `bridge_native_text_copy`. |
+| `BRIDGE_RESIZE(T, list, slot, id, room)` | Calls `bridge_native_resize`: `docs/extern/bridge_native_items.h.md`, *Another room*. |
 | `BRIDGE_TRIGGERS(observer)` | Reads the count of the list of an observer. |
 | `BRIDGE_TRIGGER_ID(observer, i)`, `BRIDGE_TRIGGER_EVENTS(observer, i)` | Read a trigger through `bridge_native_get_trigger`. |
 | `BRIDGE_SPAWN()`, `BRIDGE_DESTROY(id)`, `BRIDGE_DETACH(id, slot)` | Call the entries `spawn`, `destroy` and `detach`. |

@@ -39,6 +39,7 @@ enum native_entry : uint32_t {
     NATIVE_QUEUED,
     NATIVE_HOLDERS,
     NATIVE_CLONE,
+    NATIVE_RESIZE,
     NATIVE_ENTRIES
 };
 
@@ -144,5 +145,6 @@ uint32_t native_find(const bridge_api_t *api, uint32_t at);
 uint32_t native_queued(const bridge_api_t *api, uint32_t out, uint32_t len);
 uint32_t native_holders(const bridge_api_t *api, uint32_t at);
 uint32_t native_clone(const bridge_api_t *api, uint32_t at);
+void native_resize(const bridge_api_t *api, uint32_t at);
 
 #endif

@@ -39,12 +39,12 @@ static inline uint32_t bridge_native_find_value(const bridge_api_t *api,
 }
 
 static inline bool bridge_native_in_arena(const bridge_api_t *api,
-    bridge_text_t text)
+    uint32_t at, uint32_t len)
 {
     const bridge_header_t *h = bridge_native_get_header(api);
 
-    return (text.at >= h->arena_lo && text.at <= h->arena_hi
-        && text.len <= h->arena_hi - text.at);
+    return (at >= h->arena_lo && at <= h->arena_hi
+        && len <= h->arena_hi - at);
 }
 
 static inline void bridge_native_attach(const bridge_api_t *api, uint64_t id,
