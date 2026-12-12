@@ -67,13 +67,17 @@ static inline uint32_t bridge_native_next_on(const bridge_api_t *api,
         false };
     uint32_t base = bridge_native_get_toggle_column(api, &c);
     uint32_t rows = bridge_native_get_table_rows(api, table);
-    uint32_t count = bridge_native_get_shared(api, base - 12u, 0);
-    const uint64_t *bits = bridge_native_get_bits(api, base);
+    uint32_t count;
+    const uint64_t *bits;
 
-    if (row >= rows || count == 0)
+    if (row >= rows)
+        return (rows);
+    count = bridge_native_get_shared(api, base - 12u, 0);
+    if (count == 0)
         return (rows);
     if (count == rows)
         return (row);
+    bits = bridge_native_get_bits(api, base);
     while (row < rows && !(bits[row >> 6] >> (row & 63u)))
         row = (row | 63u) + 1u;
     if (row < rows)
