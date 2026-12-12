@@ -254,6 +254,11 @@ sources = ["tests/modules/twin_leave.c"]
 path = true
 
 [[modules]]
+name = "twin_kept"
+sources = ["tests/modules/twin_kept.c"]
+path = true
+
+[[modules]]
 name = "twin_clone"
 sources = ["tests/modules/twin_clone.c"]
 path = true
