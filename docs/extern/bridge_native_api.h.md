@@ -12,10 +12,10 @@ Every pointer argument of an entry is an offset into that arena, which Bridge re
 
 ## The entries
 
-`bridge_api` holds fourteen pointers: twelve entries and two memory bases.
-The entries are `spawn` and `destroy`, `attach` and `detach`, `declare`, `add_system`, `observe`, `alloc`, `describe`, `find`, `queued` and `fail`.
+`bridge_api` holds sixteen pointers: fourteen entries and two memory bases.
+The entries are `spawn` and `destroy`, `attach` and `detach`, `declare`, `add_system`, `observe`, `alloc`, `describe`, `find`, `queued`, `holders`, `clone` and `fail`.
 The bases are `shared_base`, the shared block, and `private_base`, the module's own.
-`describe`, `find`, `queued` and `fail` come after the two bases. Thus a module built against an older table keeps the offset of each pointer that it knows.
+`describe`, `find`, `queued`, `holders`, `clone` and `fail` come after the two bases. Thus a module built against an older table keeps the offset of each pointer that it knows.
 
 ## A failed check
 
@@ -60,6 +60,11 @@ This is the contract of a trap of BB-Wasm, which ends the call at the same place
 | `BRIDGE_NATIVE_CHECK_QUEUED` | A call of `queued` that Bridge did not set: `docs/extern/bridge_native_ask.h.md`, *The queue of the module*. |
 | `BRIDGE_NATIVE_CHECK_SCRATCH_FIND` | A scratch arena too small for `find`: `docs/extern/bridge_native_ask.h.md`. |
 | `BRIDGE_NATIVE_CHECK_SCRATCH_QUEUED` | A scratch arena too small for `queued`: `docs/extern/bridge_native_ask.h.md`, *The queue of the module*. |
+| `BRIDGE_NATIVE_CHECK_HOLDERS` | A call of `holders` that Bridge did not set: `docs/extern/bridge_native_refs.h.md`, *The holders of a target*. |
+| `BRIDGE_NATIVE_CHECK_CLONE` | A call of `clone` that Bridge did not set: `docs/extern/bridge_native_refs.h.md`, *A clone*. |
+| `BRIDGE_NATIVE_CHECK_SCRATCH_HOLDERS` | A scratch arena too small for `holders`: `docs/extern/bridge_native_refs.h.md`, *The holders of a target*. |
+| `BRIDGE_NATIVE_CHECK_SCRATCH_CLONE` | A scratch arena too small for `clone`: `docs/extern/bridge_native_refs.h.md`, *A clone*. |
+| `BRIDGE_NATIVE_CHECK_LISTED` | A listed id past the list of a query: `docs/extern/bridge_native.h.md`. |
 
 `BRIDGE_NATIVE_CHECKS` counts the checks, 0 included. `fail` names a number past them as an unknown check.
 

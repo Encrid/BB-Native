@@ -76,6 +76,16 @@ BRIDGE_NATIVE(queue)
     return ((int)api->queued(api, 0, 0));
 }
 
+BRIDGE_NATIVE(hold)
+{
+    return ((int)api->holders(api, 0));
+}
+
+BRIDGE_NATIVE(copy)
+{
+    return ((int)api->clone(api, 0));
+}
+
 BRIDGE_NATIVE(late)
 {
     return (first && first != api ? (int)first->spawn(first) : -1);
