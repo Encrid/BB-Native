@@ -56,6 +56,7 @@ void test_load_no_init(host_t *h);
 void test_load_keep(host_t *h);
 void test_say(host_t *h);
 void test_describe(host_t *h);
+void test_run_layout(host_t *h);
 
 void test_give_settings(host_t *h);
 
