@@ -684,6 +684,12 @@ static const host_case_t TEST_CASES[] = {
         test_run_leave, "13", test_set },
     { "leave-14",
         test_run_leave, "14", test_set },
+    { "clone-10",
+        test_run_clone, "10", test_set },
+    { "clone-11",
+        test_run_clone, "11", test_set },
+    { "clone-12",
+        test_run_clone, "12", test_set },
     { "split-a-told-of-2",
         test_run_split, NSPLIT2_PATH, test_set },
 };

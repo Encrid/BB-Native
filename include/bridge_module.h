@@ -55,6 +55,16 @@ static inline const bridge_api_t *bridge_native_get_self(void)
     #define BRIDGE_DECLARE_TAG(name, on_unload, storage, on_destroy) \
         BRIDGE_NATIVE_DECLARE_TAG(BRIDGE_NATIVE_SELF, name, on_unload, \
             storage, on_destroy)
+    #define BRIDGE_DECLARE_NO_COPY(kind, name, T, on_unload, storage, \
+        on_destroy) \
+        BRIDGE_NATIVE_DECLARE_NO_COPY(BRIDGE_NATIVE_SELF, kind, name, T, \
+            on_unload, storage, on_destroy)
+    #define BRIDGE_COMPONENT_NO_COPY(name, T, on_unload, storage, on_destroy) \
+        BRIDGE_NATIVE_COMPONENT_NO_COPY(BRIDGE_NATIVE_SELF, name, T, \
+            on_unload, storage, on_destroy)
+    #define BRIDGE_DECLARE_TAG_NO_COPY(name, on_unload, storage, on_destroy) \
+        BRIDGE_NATIVE_DECLARE_TAG_NO_COPY(BRIDGE_NATIVE_SELF, name, \
+            on_unload, storage, on_destroy)
     #define BRIDGE_ADD_SYSTEM(name, phase, terms, count, changes, \
         change_count, before, before_count) \
         BRIDGE_NATIVE_ADD_SYSTEM(BRIDGE_NATIVE_SELF, name, phase, terms, \

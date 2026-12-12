@@ -31,7 +31,8 @@ A macro in an export of `BRIDGE_NATIVE` that runs before any `init` of `BRIDGE_F
 
 | Macro | What it does on BB-Native |
 | --- | --- |
-| `BRIDGE_DECLARE`, `BRIDGE_COMPONENT`, `BRIDGE_DECLARE_TAG` | Call the macros of `include/bridge_native.h` with the table. |
+| `BRIDGE_DECLARE`, `BRIDGE_COMPONENT`, `BRIDGE_DECLARE_TAG` | Call the macros of `include/bridge_native.h` with the table. They state `BRIDGE_ON_CLONE_COPY`. |
+| `BRIDGE_DECLARE_NO_COPY`, `BRIDGE_COMPONENT_NO_COPY`, `BRIDGE_DECLARE_TAG_NO_COPY` | The same, with `BRIDGE_ON_CLONE_SKIP`: a copy of `clone` does not get the component. |
 | `BRIDGE_ADD_SYSTEM`, `BRIDGE_ADD_SYSTEM_AS`, `BRIDGE_OBSERVER` | The same. |
 | `BRIDGE_SPANS(query)`, `BRIDGE_SPAN_TABLE(query, i)` | Read the spans of a query through `bridge_native_get_query`. |
 | `BRIDGE_LISTED(query, i)` | Reads the id at `i` that the barrier listed for a system with a target term, through `bridge_native_get_listed`. `BRIDGE_SPANS(query)` counts the list. |

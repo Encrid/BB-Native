@@ -34,8 +34,8 @@
         bridge_native_attach(api, id, slot, \
             (bridge_native_bytes_t){ &(value), sizeof(value) })
 
-    #define BRIDGE_NATIVE_DECLARE(api, kind, name, T, on_unload, storage, \
-        on_destroy) \
+    #define BRIDGE_NATIVE_DECLARE_AS(api, kind, name, T, on_unload, storage, \
+        on_destroy, on_clone) \
         (api)->declare(api, BRIDGE_NATIVE_STATE(api, bridge_declaration_t, \
             sizeof(bridge_declaration_t), \
             bridge_native_put(api, name, BRIDGE_NATIVE_TEXT_BYTES(name)), \
@@ -43,19 +43,40 @@
             kind, sizeof(T), alignof(T), \
             bridge_native_put(api, T##_desc, \
                 BRIDGE_NATIVE_TEXT_BYTES(T##_desc)), \
-            BRIDGE_NATIVE_TEXT_BYTES(T##_desc), on_unload, storage, on_destroy))
+            BRIDGE_NATIVE_TEXT_BYTES(T##_desc), on_unload, storage, \
+            on_destroy, on_clone))
+    #define BRIDGE_NATIVE_DECLARE(api, kind, name, T, on_unload, storage, \
+        on_destroy) \
+        BRIDGE_NATIVE_DECLARE_AS(api, kind, name, T, on_unload, storage, \
+            on_destroy, BRIDGE_ON_CLONE_COPY)
+    #define BRIDGE_NATIVE_DECLARE_NO_COPY(api, kind, name, T, on_unload, \
+        storage, on_destroy) \
+        BRIDGE_NATIVE_DECLARE_AS(api, kind, name, T, on_unload, storage, \
+            on_destroy, BRIDGE_ON_CLONE_SKIP)
     #define BRIDGE_NATIVE_COMPONENT(api, name, T, on_unload, storage, \
         on_destroy) \
         BRIDGE_NATIVE_DECLARE(api, BRIDGE_STRUCT, name, T, on_unload, \
             storage, on_destroy)
-
-    #define BRIDGE_NATIVE_DECLARE_TAG(api, name, on_unload, storage, \
+    #define BRIDGE_NATIVE_COMPONENT_NO_COPY(api, name, T, on_unload, storage, \
         on_destroy) \
+        BRIDGE_NATIVE_DECLARE_NO_COPY(api, BRIDGE_STRUCT, name, T, on_unload, \
+            storage, on_destroy)
+
+    #define BRIDGE_NATIVE_DECLARE_TAG_AS(api, name, on_unload, storage, \
+        on_destroy, on_clone) \
         (api)->declare(api, BRIDGE_NATIVE_STATE(api, bridge_declaration_t, \
             sizeof(bridge_declaration_t), \
             bridge_native_put(api, name, BRIDGE_NATIVE_TEXT_BYTES(name)), \
             BRIDGE_NATIVE_TEXT_BYTES(name), \
-            BRIDGE_TAG, 0, 1, 0, 0, on_unload, storage, on_destroy))
+            BRIDGE_TAG, 0, 1, 0, 0, on_unload, storage, on_destroy, on_clone))
+    #define BRIDGE_NATIVE_DECLARE_TAG(api, name, on_unload, storage, \
+        on_destroy) \
+        BRIDGE_NATIVE_DECLARE_TAG_AS(api, name, on_unload, storage, \
+            on_destroy, BRIDGE_ON_CLONE_COPY)
+    #define BRIDGE_NATIVE_DECLARE_TAG_NO_COPY(api, name, on_unload, storage, \
+        on_destroy) \
+        BRIDGE_NATIVE_DECLARE_TAG_AS(api, name, on_unload, storage, \
+            on_destroy, BRIDGE_ON_CLONE_SKIP)
 
     #define BRIDGE_NATIVE_ADD_SYSTEM(api, name, phase, terms, count, changes, \
         change_count, before, before_count) \
