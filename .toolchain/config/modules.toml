@@ -258,6 +258,13 @@ sources = ["tests/modules/twin_clone.c"]
 path = true
 
 [[modules]]
+name = "twin_edge"
+sources = ["tests/modules/twin_edge.c"]
+defines = ["EDGE=0"]
+variants = [{ name = "twin_edge_was", defines = ["EDGE=1"] }, { name = "twin_edge_bee", defines = ["EDGE=2"] }]
+path = true
+
+[[modules]]
 name = "nsplit"
 sources = ["tests/modules/nsplit.c", "tests/modules/nsplit_tell.c"]
 defines = ["TOLD=1"]
