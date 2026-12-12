@@ -71,6 +71,7 @@ This is the contract of a trap of BB-Wasm, which ends the call at the same place
 | `BRIDGE_NATIVE_CHECK_HEAP` | A list whose block lies outside the heap: `docs/extern/bridge_native_list.h.md`. |
 | `BRIDGE_NATIVE_CHECK_SEND` | A call of `send` that Bridge did not set: `docs/extern/bridge_native_message.h.md`. |
 | `BRIDGE_NATIVE_CHECK_MESSAGE` | A message past the messages of an observer: `docs/extern/bridge_native_message.h.md`. |
+| `BRIDGE_NATIVE_CHECK_REMOVED` | A removed value of a trigger with none, or of a term past the terms: `docs/extern/bridge_native_removed.h.md`. |
 | `BRIDGE_NATIVE_CHECK_LISTED` | A listed id past the list of a query: `docs/extern/bridge_native.h.md`. |
 
 `BRIDGE_NATIVE_CHECKS` counts the checks, 0 included. `fail` names a number past them as an unknown check.

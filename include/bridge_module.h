@@ -85,6 +85,17 @@ static inline const bridge_api_t *bridge_native_get_self(void)
     #define BRIDGE_TRIGGER_EVENTS(observer, i) \
         (bridge_native_get_trigger(BRIDGE_NATIVE_SELF, observer, i)->events)
 
+    #define BRIDGE_TRIGGER_REMOVED(observer, i) \
+        (bridge_native_get_trigger(BRIDGE_NATIVE_SELF, observer, i)->removed \
+            != 0)
+    #define BRIDGE_REMOVED_HAS(observer, i, terms, count, k) \
+        bridge_native_removed_has(BRIDGE_NATIVE_SELF, \
+            &(bridge_native_removed_t){ observer, i, terms, count }, k)
+    #define BRIDGE_REMOVED_GET(T, observer, i, terms, count, k) \
+        (*(const T *)bridge_native_removed_value(BRIDGE_NATIVE_SELF, \
+            &(bridge_native_removed_t){ observer, i, terms, count }, k, \
+            sizeof(T)))
+
     #define BRIDGE_SPAWN() BRIDGE_NATIVE_SELF->spawn(BRIDGE_NATIVE_SELF)
     #define BRIDGE_DESTROY(id) \
         BRIDGE_NATIVE_SELF->destroy(BRIDGE_NATIVE_SELF, id)

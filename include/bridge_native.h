@@ -12,6 +12,7 @@
     #include "bridge_native_items.h"
     #include "bridge_native_list_item.h"
     #include "bridge_native_message.h"
+    #include "bridge_native_removed.h"
     #include "bridge_native_copy.h"
     #include "bridge_native_describe.h"
     #include "bridge_native_entry.h"
