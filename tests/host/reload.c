@@ -156,7 +156,7 @@ void test_sweep_links(host_t *h)
     snprintf(module, sizeof(module), "%s/nimports.module", folder);
     fill_sweep(folder, !strcmp(h->arg, "sweep"));
     do {
-        sweep_refuse("os_file_link", ++at);
+        test_sweep("os_file_link", ++at);
         if (host_open(h))
             return;
         host_state_native(&a, "test:imports@0.1.0", module);
@@ -164,7 +164,7 @@ void test_sweep_links(host_t *h)
         host_run_frames_unsaid(h->w, 1);
         (void)bridge_destroy(h->w);
     } while (sweep_is_refused());
-    sweep_plan("");
+    test_sweep("os_file_link", 0);
     printf("links: %u refused, %u loads of %u\n", at - 1, loaded, at);
 }
 
