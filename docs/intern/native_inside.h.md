@@ -1,7 +1,7 @@
 # src/native_inside.h
 
 This private header is shared by the files of the native backend.
-It numbers the thirteen ABI entries, declares the backend structs, and holds `native_enter`.
+It numbers the fifteen ABI entries, declares the backend structs, and holds `native_enter`.
 The header `bridge_backend.h` of Bridge lists what Bridge asks a backend for.
 
 ## The entries and the structs
@@ -39,3 +39,4 @@ Once an entry refuses, every later entry answers zero until the call returns, an
 | `native_copy_open` and `native_copy_remove` | Declared here, given by `docs/intern/native_copy.c.md`. |
 | `native_spawn` and the phase entries | Declared here, given by `docs/intern/native_phase.c.md`. |
 | `native_describe`, `native_find`, `native_queued`, `native_holders` and `native_clone` | Declared here, given by `docs/intern/native_ask.c.md`. |
+| `native_resize` and `native_send` | Declared here, given by `docs/intern/native_resize.c.md` and `docs/intern/native_send.c.md`. |

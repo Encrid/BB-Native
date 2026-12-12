@@ -55,6 +55,16 @@ static inline const bridge_api_t *bridge_native_get_self(void)
     #define BRIDGE_DECLARE_TAG(name, on_unload, storage, on_destroy) \
         BRIDGE_NATIVE_DECLARE_TAG(BRIDGE_NATIVE_SELF, name, on_unload, \
             storage, on_destroy)
+    #define BRIDGE_DECLARE_NO_COPY(kind, name, T, on_unload, storage, \
+        on_destroy) \
+        BRIDGE_NATIVE_DECLARE_NO_COPY(BRIDGE_NATIVE_SELF, kind, name, T, \
+            on_unload, storage, on_destroy)
+    #define BRIDGE_COMPONENT_NO_COPY(name, T, on_unload, storage, on_destroy) \
+        BRIDGE_NATIVE_COMPONENT_NO_COPY(BRIDGE_NATIVE_SELF, name, T, \
+            on_unload, storage, on_destroy)
+    #define BRIDGE_DECLARE_TAG_NO_COPY(name, on_unload, storage, on_destroy) \
+        BRIDGE_NATIVE_DECLARE_TAG_NO_COPY(BRIDGE_NATIVE_SELF, name, \
+            on_unload, storage, on_destroy)
     #define BRIDGE_ADD_SYSTEM(name, phase, terms, count, changes, \
         change_count, before, before_count) \
         BRIDGE_NATIVE_ADD_SYSTEM(BRIDGE_NATIVE_SELF, name, phase, terms, \
@@ -85,11 +95,32 @@ static inline const bridge_api_t *bridge_native_get_self(void)
     #define BRIDGE_TRIGGER_EVENTS(observer, i) \
         (bridge_native_get_trigger(BRIDGE_NATIVE_SELF, observer, i)->events)
 
+    #define BRIDGE_TRIGGER_REMOVED(observer, i) \
+        (bridge_native_get_trigger(BRIDGE_NATIVE_SELF, observer, i)->removed \
+            != 0)
+    #define BRIDGE_REMOVED_HAS(observer, i, terms, count, k) \
+        bridge_native_removed_has(BRIDGE_NATIVE_SELF, \
+            &(bridge_native_removed_t){ observer, i, terms, count }, k)
+    #define BRIDGE_REMOVED_GET(T, observer, i, terms, count, k) \
+        (*(const T *)bridge_native_removed_value(BRIDGE_NATIVE_SELF, \
+            &(bridge_native_removed_t){ observer, i, terms, count }, k, \
+            sizeof(T)))
+
     #define BRIDGE_SPAWN() BRIDGE_NATIVE_SELF->spawn(BRIDGE_NATIVE_SELF)
     #define BRIDGE_DESTROY(id) \
         BRIDGE_NATIVE_SELF->destroy(BRIDGE_NATIVE_SELF, id)
     #define BRIDGE_ATTACH(id, slot, value) \
         BRIDGE_NATIVE_ATTACH(BRIDGE_NATIVE_SELF, id, slot, value)
+    #define BRIDGE_SEND(slot, value) \
+        bridge_native_send(BRIDGE_NATIVE_SELF, slot, \
+            (bridge_native_bytes_t){ &(value), sizeof(value) })
+    #define BRIDGE_SEND_ZEROED(slot) \
+        BRIDGE_NATIVE_SELF->send(BRIDGE_NATIVE_SELF, slot, BRIDGE_ZEROED)
+    #define BRIDGE_MESSAGES(observer) \
+        (bridge_native_get_list(BRIDGE_NATIVE_SELF, observer)->count)
+    #define BRIDGE_MESSAGE_GET(T, observer, i) \
+        (*(const T *)bridge_native_get_message(BRIDGE_NATIVE_SELF, observer, \
+            i, sizeof(T)))
     #define BRIDGE_ATTACH_ZEROED(id, slot) \
         BRIDGE_NATIVE_SELF->attach(BRIDGE_NATIVE_SELF, id, slot, BRIDGE_ZEROED)
     #define BRIDGE_DETACH(id, slot) \
@@ -112,6 +143,37 @@ static inline const bridge_api_t *bridge_native_get_self(void)
             &(bridge_native_cell_t){ ab, slot, \
             (uint32_t)offsetof(T, field), (uint32_t)sizeof(((T *)0)->field) \
             * BRIDGE_NATIVE_SCALAR(((T *)0)->field), store }))
+    #define BRIDGE_NATIVE_LIST(T, list, slot, ab, store) \
+        (&(bridge_native_cell_t){ ab, slot, (uint32_t)offsetof(T, list), \
+            (uint32_t)sizeof(bridge_items_t), store })
+    #define BRIDGE_NATIVE_ITEM(T, list, slot, ab, i, store) \
+        ((typeof(((T *)0)->list.items[0]) *)bridge_native_list_item( \
+            BRIDGE_NATIVE_SELF, BRIDGE_NATIVE_LIST(T, list, slot, ab, store), \
+            i))
+    #define BRIDGE_LIST_COUNT(T, list, slot, a, b) \
+        bridge_native_list_count(BRIDGE_NATIVE_SELF, \
+            BRIDGE_NATIVE_LIST(T, list, slot, BRIDGE_NATIVE_AT(a, b), false))
+    #define BRIDGE_LIST_ROOM(T, list, slot, a, b) \
+        bridge_native_list_room(BRIDGE_NATIVE_SELF, \
+            BRIDGE_NATIVE_LIST(T, list, slot, BRIDGE_NATIVE_AT(a, b), false))
+    #define BRIDGE_LIST_GET(T, list, slot, a, b, i) \
+        (*BRIDGE_NATIVE_ITEM(T, list, slot, BRIDGE_NATIVE_AT(a, b), i, false))
+    #define BRIDGE_LIST_SET(T, list, slot, a, b, i, value) \
+        (*BRIDGE_NATIVE_ITEM(T, list, slot, BRIDGE_NATIVE_AT(a, b), i, true) \
+            = (value))
+    #define BRIDGE_LIST_PUT(list, from, count) \
+        ((list).head = bridge_native_put_items(BRIDGE_NATIVE_SELF, from, \
+            count, (uint32_t)sizeof((list).items[0])))
+    #define BRIDGE_TEXT_PUT(text, bytes, len) \
+        ((text) = bridge_native_put_text(BRIDGE_NATIVE_SELF, bytes, len))
+    #define BRIDGE_TEXT_COPY(T, text, slot, a, b, to, room) \
+        bridge_native_text_copy(BRIDGE_NATIVE_SELF, &(bridge_native_cell_t){ \
+            BRIDGE_NATIVE_AT(a, b), slot, (uint32_t)offsetof(T, text), \
+            (uint32_t)sizeof(bridge_text_t), false }, to, room)
+    #define BRIDGE_RESIZE(T, list, slot, id, room) \
+        bridge_native_resize(BRIDGE_NATIVE_SELF, &(bridge_resize_t){ \
+            sizeof(bridge_resize_t), slot, id, (uint32_t)offsetof(T, list), \
+            room })
     #define BRIDGE_GET(T, field, slot, a, b) \
         (*BRIDGE_NATIVE_FIELD(T, field, slot, BRIDGE_NATIVE_AT(a, b), false))
     #define BRIDGE_SET(T, field, slot, a, b, value) \
