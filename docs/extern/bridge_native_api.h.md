@@ -1,7 +1,7 @@
 # include/bridge_native_api.h
 
 This header gives the table the backend hands a module, and the scratch arena the entries use.
-`bridge_api_t` holds the ten entry pointers and the start of each of the two memories.
+`bridge_api_t` holds the entry pointers and the start of each of the two memories.
 
 ## The table and the arena
 
@@ -12,10 +12,10 @@ Every pointer argument of an entry is an offset into that arena, which Bridge re
 
 ## The entries
 
-`bridge_api` holds sixteen pointers: fourteen entries and two memory bases.
-The entries are `spawn` and `destroy`, `attach` and `detach`, `declare`, `add_system`, `observe`, `alloc`, `describe`, `find`, `queued`, `holders`, `clone` and `fail`.
+`bridge_api` holds seventeen pointers: fifteen entries and two memory bases.
+The entries are `spawn` and `destroy`, `attach` and `detach`, `declare`, `add_system`, `observe`, `alloc`, `describe`, `find`, `queued`, `holders`, `clone`, `resize` and `fail`.
 The bases are `shared_base`, the shared block, and `private_base`, the module's own.
-`describe`, `find`, `queued`, `holders`, `clone` and `fail` come after the two bases. Thus a module built against an older table keeps the offset of each pointer that it knows.
+`describe`, `find`, `queued`, `holders`, `clone`, `resize` and `fail` come after the two bases. Thus a module built against an older table keeps the offset of each pointer that it knows.
 
 ## A failed check
 
@@ -64,6 +64,11 @@ This is the contract of a trap of BB-Wasm, which ends the call at the same place
 | `BRIDGE_NATIVE_CHECK_CLONE` | A call of `clone` that Bridge did not set: `docs/extern/bridge_native_refs.h.md`, *A clone*. |
 | `BRIDGE_NATIVE_CHECK_SCRATCH_HOLDERS` | A scratch arena too small for `holders`: `docs/extern/bridge_native_refs.h.md`, *The holders of a target*. |
 | `BRIDGE_NATIVE_CHECK_SCRATCH_CLONE` | A scratch arena too small for `clone`: `docs/extern/bridge_native_refs.h.md`, *A clone*. |
+| `BRIDGE_NATIVE_CHECK_RESIZE` | A call of `resize` that Bridge did not set: `docs/extern/bridge_native_items.h.md`, *Another room*. |
+| `BRIDGE_NATIVE_CHECK_LIST` | An item past the room of a list: `docs/extern/bridge_native_list_item.h.md`. |
+| `BRIDGE_NATIVE_CHECK_SCRATCH_LIST` | A scratch arena too small for the items of an attach: `docs/extern/bridge_native_items.h.md`. |
+| `BRIDGE_NATIVE_CHECK_NO_LIST` | A field that is no list of its type: `docs/extern/bridge_native_list.h.md`. |
+| `BRIDGE_NATIVE_CHECK_HEAP` | A list whose block lies outside the heap: `docs/extern/bridge_native_list.h.md`. |
 | `BRIDGE_NATIVE_CHECK_LISTED` | A listed id past the list of a query: `docs/extern/bridge_native.h.md`. |
 
 `BRIDGE_NATIVE_CHECKS` counts the checks, 0 included. `fail` names a number past them as an unknown check.
@@ -88,9 +93,9 @@ The check of the generation of the id is part of the cost of `BRIDGE_GET_ID`.
 ## The size of the header
 
 Bridge writes `size` of the header before the backend makes an instance.
-The backend refuses a header of another size than `bridge_header_t` of the Bridge that it was built with, 136 bytes, with one line:
+The backend refuses a header of another size than `bridge_header_t` of the Bridge that it was built with, 148 bytes, with one line:
 
-- `the header has <size> bytes, and this backend knows only a header of 136`
+- `the header has <size> bytes, and this backend knows only a header of 148`
 
 So a backend built for another Bridge fails the load, and never reads a field that it does not know: `docs/intern/native_instance.c.md`.
 Each function of this header reads the header through `private_base`, so an instance needs a private memory. The backend refuses an instance without one:

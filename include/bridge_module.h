@@ -112,6 +112,37 @@ static inline const bridge_api_t *bridge_native_get_self(void)
             &(bridge_native_cell_t){ ab, slot, \
             (uint32_t)offsetof(T, field), (uint32_t)sizeof(((T *)0)->field) \
             * BRIDGE_NATIVE_SCALAR(((T *)0)->field), store }))
+    #define BRIDGE_NATIVE_LIST(T, list, slot, ab, store) \
+        (&(bridge_native_cell_t){ ab, slot, (uint32_t)offsetof(T, list), \
+            (uint32_t)sizeof(bridge_items_t), store })
+    #define BRIDGE_NATIVE_ITEM(T, list, slot, ab, i, store) \
+        ((typeof(((T *)0)->list.items[0]) *)bridge_native_list_item( \
+            BRIDGE_NATIVE_SELF, BRIDGE_NATIVE_LIST(T, list, slot, ab, store), \
+            i))
+    #define BRIDGE_LIST_COUNT(T, list, slot, a, b) \
+        bridge_native_list_count(BRIDGE_NATIVE_SELF, \
+            BRIDGE_NATIVE_LIST(T, list, slot, BRIDGE_NATIVE_AT(a, b), false))
+    #define BRIDGE_LIST_ROOM(T, list, slot, a, b) \
+        bridge_native_list_room(BRIDGE_NATIVE_SELF, \
+            BRIDGE_NATIVE_LIST(T, list, slot, BRIDGE_NATIVE_AT(a, b), false))
+    #define BRIDGE_LIST_GET(T, list, slot, a, b, i) \
+        (*BRIDGE_NATIVE_ITEM(T, list, slot, BRIDGE_NATIVE_AT(a, b), i, false))
+    #define BRIDGE_LIST_SET(T, list, slot, a, b, i, value) \
+        (*BRIDGE_NATIVE_ITEM(T, list, slot, BRIDGE_NATIVE_AT(a, b), i, true) \
+            = (value))
+    #define BRIDGE_LIST_PUT(list, from, count) \
+        ((list).head = bridge_native_put_items(BRIDGE_NATIVE_SELF, from, \
+            count, (uint32_t)sizeof((list).items[0])))
+    #define BRIDGE_TEXT_PUT(text, bytes, len) \
+        ((text) = bridge_native_put_text(BRIDGE_NATIVE_SELF, bytes, len))
+    #define BRIDGE_TEXT_COPY(T, text, slot, a, b, to, room) \
+        bridge_native_text_copy(BRIDGE_NATIVE_SELF, &(bridge_native_cell_t){ \
+            BRIDGE_NATIVE_AT(a, b), slot, (uint32_t)offsetof(T, text), \
+            (uint32_t)sizeof(bridge_text_t), false }, to, room)
+    #define BRIDGE_RESIZE(T, list, slot, id, room) \
+        bridge_native_resize(BRIDGE_NATIVE_SELF, &(bridge_resize_t){ \
+            sizeof(bridge_resize_t), slot, id, (uint32_t)offsetof(T, list), \
+            room })
     #define BRIDGE_GET(T, field, slot, a, b) \
         (*BRIDGE_NATIVE_FIELD(T, field, slot, BRIDGE_NATIVE_AT(a, b), false))
     #define BRIDGE_SET(T, field, slot, a, b, value) \
