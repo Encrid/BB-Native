@@ -9,9 +9,7 @@
 static uint32_t probe(const bridge_api_t *api, uint32_t at, uint32_t len,
     uint32_t bit)
 {
-    bridge_text_t text = { at, len + WIDER };
-
-    return (bridge_native_in_arena(api, text) ? 1u << bit : 0u);
+    return (bridge_native_in_arena(api, at, len + WIDER) ? 1u << bit : 0u);
 }
 
 BRIDGE_NATIVE(init)

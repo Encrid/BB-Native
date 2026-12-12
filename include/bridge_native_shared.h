@@ -40,7 +40,7 @@ static inline void bridge_native_copy_to_shared(const bridge_api_t *api,
 static inline void bridge_native_copy_from_shared(const bridge_api_t *api,
     void *to, uint32_t at, uint32_t len)
 {
-    if (!bridge_native_in_arena(api, (bridge_text_t){ at, len }))
+    if (!bridge_native_in_arena(api, at, len))
         bridge_native_fail(api, BRIDGE_NATIVE_CHECK_ARENA);
     if (len)
         memcpy(to, api->shared_base + at, len);

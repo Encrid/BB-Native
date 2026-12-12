@@ -26,7 +26,7 @@ static void tell_fields(const bridge_api_t *api,
 
 void look_tell(const bridge_api_t *api, const bridge_description_t *d)
 {
-    const bridge_declaration_t *dc = &d->declaration;
+    const bridge_declared_t *dc = &d->declaration;
     const bridge_constant_t *k = bridge_native_get_private(api,
         d->constants);
 

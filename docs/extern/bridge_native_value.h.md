@@ -20,9 +20,9 @@ It gives false for an id whose generation is stale, and for an id whose index is
 
 ## A text in the arena
 
-`bridge_native_in_arena(api, text)` tells if the bytes of a `bridge_text_t` are all in the shared arena that the module can read: https://github.com/Encrid/Bridge/blob/v0.9.0/docs/extern/bridge_abi.h.md#bridge_header_t.
-It gives true when `at` is at least `arena_lo` and at most `arena_hi`, and `len` is at most `arena_hi` less `at`. So a text of 0 bytes at `arena_hi` is in it.
-It gives false for each other text, also when `at` plus `len` would wrap. Thus a module can test a text that it read from a component before it copies the bytes.
+`bridge_native_in_arena(api, at, len)` tells if `len` bytes at `at` are all in the shared arena that the module can read: https://github.com/Encrid/Bridge/blob/v0.9.0/docs/extern/bridge_abi.h.md#bridge_header_t.
+It gives true when `at` is at least `arena_lo` and at most `arena_hi`, and `len` is at most `arena_hi` less `at`. So 0 bytes at `arena_hi` are in it.
+It gives false for each other range, also when `at` plus `len` would wrap. A string of a component lies in the heap, not in the arena: `docs/extern/bridge_native_list.h.md`.
 
 ## A value attached
 
@@ -37,5 +37,5 @@ A slot past the last type reaches `attach`, and Bridge refuses it.
 | --- | --- |
 | `bridge_native_find_value` | Gives where the value of a component of a table is, for 1 entity, in the shared memory, or 0. |
 | `bridge_native_is_alive` | Tells if an id names a live entity, as *An entity that is alive* tells. |
-| `bridge_native_in_arena` | Tells if a text is in the shared arena that the module can read, as *A text in the arena* tells. |
+| `bridge_native_in_arena` | Tells if a range is in the shared arena that the module can read, as *A text in the arena* tells. |
 | `bridge_native_attach` | Lends the bytes of a value and attaches it, as *A value attached* tells. |

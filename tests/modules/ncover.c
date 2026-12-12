@@ -86,6 +86,18 @@ BRIDGE_NATIVE(copy)
     return ((int)api->clone(api, 0));
 }
 
+BRIDGE_NATIVE(grow)
+{
+    api->resize(api, 0);
+    return (7);
+}
+
+BRIDGE_NATIVE(post)
+{
+    api->send(api, 0, 0);
+    return (7);
+}
+
 BRIDGE_NATIVE(late)
 {
     return (first && first != api ? (int)first->spawn(first) : -1);
