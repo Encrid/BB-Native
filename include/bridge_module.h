@@ -65,6 +65,22 @@ static inline const bridge_api_t *bridge_native_get_self(void)
     #define BRIDGE_DECLARE_TAG_NO_COPY(name, on_unload, storage, on_destroy) \
         BRIDGE_NATIVE_DECLARE_TAG_NO_COPY(BRIDGE_NATIVE_SELF, name, \
             on_unload, storage, on_destroy)
+    #define BRIDGE_DECLARE_AS(kind, name, T, on_unload, storage, on_destroy, \
+        on_clone) \
+        BRIDGE_NATIVE_DECLARE_AS(BRIDGE_NATIVE_SELF, kind, name, T, \
+            on_unload, storage, on_destroy, on_clone)
+    #define BRIDGE_DECLARE_TAG_AS(name, on_unload, storage, on_destroy, \
+        on_clone) \
+        BRIDGE_NATIVE_DECLARE_TAG_AS(BRIDGE_NATIVE_SELF, name, on_unload, \
+            storage, on_destroy, on_clone)
+    #define BRIDGE_STATE(T, ...) \
+        BRIDGE_NATIVE_STATE(BRIDGE_NATIVE_SELF, T, __VA_ARGS__)
+    #define BRIDGE_PUT_SLOTS(slots, count) \
+        BRIDGE_NATIVE_PUT_SLOTS(BRIDGE_NATIVE_SELF, slots, count)
+    #define BRIDGE_TEXT_BYTES(text) BRIDGE_NATIVE_TEXT_BYTES(text)
+    #define BRIDGE_AT(a, b) BRIDGE_NATIVE_AT(a, b)
+    #define BRIDGE_HAS_ROOM(bytes) \
+        bridge_native_has_room(BRIDGE_NATIVE_SELF, bytes)
     #define BRIDGE_ADD_SYSTEM(name, phase, terms, count, changes, \
         change_count, before, before_count) \
         BRIDGE_NATIVE_ADD_SYSTEM(BRIDGE_NATIVE_SELF, name, phase, terms, \
