@@ -90,6 +90,16 @@ static inline const bridge_api_t *bridge_native_get_self(void)
         BRIDGE_NATIVE_SELF->destroy(BRIDGE_NATIVE_SELF, id)
     #define BRIDGE_ATTACH(id, slot, value) \
         BRIDGE_NATIVE_ATTACH(BRIDGE_NATIVE_SELF, id, slot, value)
+    #define BRIDGE_SEND(slot, value) \
+        bridge_native_send(BRIDGE_NATIVE_SELF, slot, \
+            (bridge_native_bytes_t){ &(value), sizeof(value) })
+    #define BRIDGE_SEND_ZEROED(slot) \
+        BRIDGE_NATIVE_SELF->send(BRIDGE_NATIVE_SELF, slot, BRIDGE_ZEROED)
+    #define BRIDGE_MESSAGES(observer) \
+        (bridge_native_get_list(BRIDGE_NATIVE_SELF, observer)->count)
+    #define BRIDGE_MESSAGE_GET(T, observer, i) \
+        (*(const T *)bridge_native_get_message(BRIDGE_NATIVE_SELF, observer, \
+            i, sizeof(T)))
     #define BRIDGE_ATTACH_ZEROED(id, slot) \
         BRIDGE_NATIVE_SELF->attach(BRIDGE_NATIVE_SELF, id, slot, BRIDGE_ZEROED)
     #define BRIDGE_DETACH(id, slot) \

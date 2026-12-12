@@ -114,11 +114,12 @@ static int find_stub([[maybe_unused]] void *ud,
     return (0);
 }
 
-static const char *const SEEK_ENTRIES[5][2] = {
+static const char *const SEEK_ENTRIES[6][2] = {
     { "queued", "queue" },
     { "holders", "hold" },
     { "clone", "copy" },
     { "resize", "grow" },
+    { "send", "post" },
     { "find", "seek" }
 };
 
@@ -132,7 +133,7 @@ static int seek(const backend_api_t *api, backend_t *be, const char *mode)
     backend_func_t *f = nullptr;
     int32_t status = -2;
 
-    while (k < 4 && !strstr(mode, SEEK_ENTRIES[k][0]))
+    while (k < 5 && !strstr(mode, SEEK_ENTRIES[k][0]))
         k++;
     if (i && strstr(mode, "-set"))
         (void)api->define_func(i, &(backend_entry_t){ "bridge",

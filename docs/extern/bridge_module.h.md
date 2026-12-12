@@ -47,6 +47,8 @@ A macro in an export of `BRIDGE_NATIVE` that runs before any `init` of `BRIDGE_F
 | `BRIDGE_SPAWN()`, `BRIDGE_DESTROY(id)`, `BRIDGE_DETACH(id, slot)` | Call the entries `spawn`, `destroy` and `detach`. |
 | `BRIDGE_ATTACH(id, slot, value)` | Calls `BRIDGE_NATIVE_ATTACH`. `value` is an lvalue. |
 | `BRIDGE_ATTACH_ZEROED(id, slot)` | Calls `attach` with `BRIDGE_ZEROED`. A tag takes only this attach. |
+| `BRIDGE_SEND(slot, value)`, `BRIDGE_SEND_ZEROED(slot)` | Call `bridge_native_send`, or `send` with `BRIDGE_ZEROED`: `docs/extern/bridge_native_message.h.md`. |
+| `BRIDGE_MESSAGES(observer)`, `BRIDGE_MESSAGE_GET(T, observer, i)` | Read the count of the messages of an observer, and value `i` as a `T`, through `bridge_native_get_message`. |
 | `BRIDGE_IS_ALIVE(id)` | Calls `bridge_native_is_live`. |
 | `BRIDGE_ENTITY(table, row)` | Calls `bridge_native_get_entity`. |
 | `BRIDGE_LOCATION(id)` | Calls `bridge_native_get_location`. |

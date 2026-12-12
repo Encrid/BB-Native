@@ -320,6 +320,13 @@ rows = [
     { name = "BRIDGE_LIST_COUNT-a-field-that-is-no-list-fails-the-system", in = "list-15", claims = { matches = ["game:list@0\\.1\\.0/make: system 'make' failed: the module failed a check: a field that is no list of its type.*alive"] }, false = "list-10" },
     { name = "BRIDGE_LIST_GET-a-cell-outside-the-heap-fails-the-system", in = "list-16", claims = { matches = ["game:list@0\\.1\\.0/look: system 'look' failed: the module failed a check: a list whose block lies outside the heap.*alive"] }, false = "list-10" },
     { name = "BRIDGE_LIST-a-type-with-a-list-needs-budget-heap", in = "list-00", claims = { matches = ["module 'game:list@0\\.1\\.0' did not load: type 'game:Bag' holds a list or a string, and \\[budget\\] heap is none.*alive"] }, false = "list-10" },
+    { name = "BRIDGE_SEND-a-value-each-observer-of-the-type-hears", in = "post-10", claims = { matches = ["game:post@0\\.1\\.0/hear: heard 3 706\\s.*game:post@0\\.1\\.0/hear: heard 2 721\\s.*alive"] }, false = "post-00" },
+    { name = "BRIDGE_SEND_ZEROED-a-tag-an-observer-hears", in = "post-10", claims = { matches = ["game:post@0\\.1\\.0/pong: pinged 1 0\\s.*alive"] }, false = "post-00" },
+    { name = "BRIDGE_MESSAGE_GET-each-value-in-the-order-of-the-sends", in = "post-10", claims = { matches = ["game:post@0\\.1\\.0/hear: heard 3 706\\s.*alive"] }, false = "post-12" },
+    { name = "BRIDGE_SEND-a-value-of-another-size-fails-the-system", in = "post-11", claims = { matches = ["game:post@0\\.1\\.0/shoot: system 'shoot' failed: the module failed a check: a value whose size is not the size of the type.*alive"], lacks = ["game:post@0\\.1\\.0/hear: heard 3 706"] }, false = "post-10" },
+    { name = "BRIDGE_MESSAGE_GET-past-the-messages-fails-the-observer", in = "post-12", claims = { matches = ["game:post@0\\.1\\.0/hear: observer 'hear' failed: the module failed a check: a message past the messages of the observer.*alive"] }, false = "post-10" },
+    { name = "BRIDGE_MESSAGE-a-message-type-needs-budget-messages", in = "post-00", claims = { matches = ["module 'game:post@0\\.1\\.0' did not load: type 'game:Hit' is a message, and \\[budget\\] messages is none.*alive"] }, false = "post-10" },
+    { name = "BRIDGE_SEND-a-slot-past-the-types-fails-the-system", in = "post-13", claims = { matches = ["game:post@0\\.1\\.0/shoot: system 'shoot' failed: send names slot 99, which it never declared.*alive"] }, false = "post-10" },
     { name = "bridge_system_statement_t-of-an-older-layout-refuses-the-module", in = "query-11", claims = { matches = ["did not load: add_system: its statement has 48 bytes, and this Bridge reads 52.*alive"] }, false = "query-10" },
     { name = "BRIDGE_SORT-a-scratch-too-small-for-the-sort-fails-the-system", in = "sort-4096-times-in-a-call", claims = { matches = ["game:sort@0\\.1\\.0/order: system 'order' failed: the module failed a check: a scratch arena too small for the sort.*alive"], lacks = ["sort x"] }, false = "BRIDGE_SORT-each-key-sorted-and-ties-by-id" },
     { name = "bridge_native_copy_given-a-list-of-texts-last", in = "probe-0", claims = { matches = ["game:probe@0\\.1\\.0/-: nreach given 72 2.*alive"] }, false = "bridge_native_copy_given-a-list-of-integers-last" },
@@ -368,6 +375,8 @@ rows = [
     { name = "bridge_api_t-clone-set-gives-what-the-entry-gives", in = "find-clone-set", claims = { line = ["find-clone-set: found 7"] }, false = "find-clone-unset" },
     { name = "bridge_api_t-resize-unset-fails-the-call", in = "find-resize-unset", claims = { line = ["find-resize-unset: the module failed a check: the entry resize is not set"] }, false = "find-resize-set" },
     { name = "bridge_api_t-resize-set-reaches-the-entry", in = "find-resize-set", claims = { line = ["find-resize-set: found 7"] }, false = "find-resize-unset" },
+    { name = "bridge_api_t-send-unset-fails-the-call", in = "find-send-unset", claims = { line = ["find-send-unset: the module failed a check: the entry send is not set"] }, false = "find-send-set" },
+    { name = "bridge_api_t-send-set-reaches-the-entry", in = "find-send-set", claims = { line = ["find-send-set: found 7"] }, false = "find-send-unset" },
 ]
 
 [[case]]
