@@ -248,6 +248,11 @@ sources = ["tests/modules/twin_post.c"]
 path = true
 
 [[modules]]
+name = "twin_leave"
+sources = ["tests/modules/twin_leave.c"]
+path = true
+
+[[modules]]
 name = "nsplit"
 sources = ["tests/modules/nsplit.c", "tests/modules/nsplit_tell.c"]
 defines = ["TOLD=1"]

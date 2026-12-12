@@ -43,6 +43,8 @@ A macro in an export of `BRIDGE_NATIVE` that runs before any `init` of `BRIDGE_F
 | `BRIDGE_TEXT_PUT(text, bytes, len)`, `BRIDGE_TEXT_COPY(T, text, slot, a, b, to, room)` | Call `bridge_native_put_text` and `bridge_native_text_copy`. |
 | `BRIDGE_RESIZE(T, list, slot, id, room)` | Calls `bridge_native_resize`: `docs/extern/bridge_native_items.h.md`, *Another room*. |
 | `BRIDGE_TRIGGERS(observer)` | Reads the count of the list of an observer. |
+| `BRIDGE_TRIGGER_REMOVED(observer, i)` | Tells whether trigger `i` carries the values that it removed. |
+| `BRIDGE_REMOVED_HAS(observer, i, terms, count, k)`, `BRIDGE_REMOVED_GET(T, observer, i, terms, count, k)` | Read the bit of term `k`, and its value as a `T`: `docs/extern/bridge_native_removed.h.md`. |
 | `BRIDGE_TRIGGER_ID(observer, i)`, `BRIDGE_TRIGGER_EVENTS(observer, i)` | Read a trigger through `bridge_native_get_trigger`. |
 | `BRIDGE_SPAWN()`, `BRIDGE_DESTROY(id)`, `BRIDGE_DETACH(id, slot)` | Call the entries `spawn`, `destroy` and `detach`. |
 | `BRIDGE_ATTACH(id, slot, value)` | Calls `BRIDGE_NATIVE_ATTACH`. `value` is an lvalue. |

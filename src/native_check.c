@@ -46,7 +46,8 @@ static const char *const NATIVE_CHECK_NAMES[BRIDGE_NATIVE_CHECKS] = {
     "a field that is no list of its type",
     "a list whose block lies outside the heap",
     "the entry send is not set",
-    "a message past the messages of the observer"
+    "a message past the messages of the observer",
+    "a removed value of a trigger with none, or of a term past the terms"
 };
 
 void native_fail(const bridge_api_t *api, uint32_t check)

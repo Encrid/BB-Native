@@ -10,7 +10,7 @@ It pulls in the copies of the settings and of a description: `docs/extern/bridge
 It pulls in the holders and the clone too: `docs/extern/bridge_native_refs.h.md`.
 It pulls in the lists: `docs/extern/bridge_native_list_item.h.md`, which pulls in `docs/extern/bridge_native_list.h.md`, and `docs/extern/bridge_native_items.h.md`.
 
-It pulls in the messages: `docs/extern/bridge_native_message.h.md`.
+It pulls in the messages: `docs/extern/bridge_native_message.h.md`, and the removed values of a trigger: `docs/extern/bridge_native_removed.h.md`.
 It pulls in the readers of the cells: `docs/extern/bridge_native_reach.h.md` and `docs/extern/bridge_native_shared.h.md`.
 It pulls in the reader of the entity index: `docs/extern/bridge_native_locate.h.md`.
 `include/bridge_module.h` builds the module API of Bridge on this header: `docs/extern/bridge_module.h.md`.
