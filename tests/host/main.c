@@ -650,6 +650,14 @@ static const host_case_t TEST_CASES[] = {
         test_run_split, NSPLIT2_PATH, test_set },
 };
 
+void test_sweep(const char *call, unsigned at)
+{
+    if (at)
+        sweep_refuse(call, at);
+    else
+        sweep_plan("");
+}
+
 static int run(int argc, char **argv)
 {
     host_t h;
