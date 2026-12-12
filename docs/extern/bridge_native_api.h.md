@@ -12,10 +12,10 @@ Every pointer argument of an entry is an offset into that arena, which Bridge re
 
 ## The entries
 
-`bridge_api` holds seventeen pointers: fifteen entries and two memory bases.
-The entries are `spawn` and `destroy`, `attach` and `detach`, `declare`, `add_system`, `observe`, `alloc`, `describe`, `find`, `queued`, `holders`, `clone`, `resize` and `fail`.
+`bridge_api` holds eighteen pointers: sixteen entries and two memory bases.
+The entries are `spawn` and `destroy`, `attach` and `detach`, `declare`, `add_system`, `observe`, `alloc`, `describe`, `find`, `queued`, `holders`, `clone`, `resize`, `send` and `fail`.
 The bases are `shared_base`, the shared block, and `private_base`, the module's own.
-`describe`, `find`, `queued`, `holders`, `clone`, `resize` and `fail` come after the two bases. Thus a module built against an older table keeps the offset of each pointer that it knows.
+`describe`, `find`, `queued`, `holders`, `clone`, `resize`, `send` and `fail` come after the two bases. Thus a module built against an older table keeps the offset of each pointer that it knows.
 
 ## A failed check
 
@@ -69,6 +69,8 @@ This is the contract of a trap of BB-Wasm, which ends the call at the same place
 | `BRIDGE_NATIVE_CHECK_SCRATCH_LIST` | A scratch arena too small for the items of an attach: `docs/extern/bridge_native_items.h.md`. |
 | `BRIDGE_NATIVE_CHECK_NO_LIST` | A field that is no list of its type: `docs/extern/bridge_native_list.h.md`. |
 | `BRIDGE_NATIVE_CHECK_HEAP` | A list whose block lies outside the heap: `docs/extern/bridge_native_list.h.md`. |
+| `BRIDGE_NATIVE_CHECK_SEND` | A call of `send` that Bridge did not set: `docs/extern/bridge_native_message.h.md`. |
+| `BRIDGE_NATIVE_CHECK_MESSAGE` | A message past the messages of an observer: `docs/extern/bridge_native_message.h.md`. |
 | `BRIDGE_NATIVE_CHECK_LISTED` | A listed id past the list of a query: `docs/extern/bridge_native.h.md`. |
 
 `BRIDGE_NATIVE_CHECKS` counts the checks, 0 included. `fail` names a number past them as an unknown check.

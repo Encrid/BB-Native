@@ -22,7 +22,8 @@ static const char *const NATIVE_ENTRY_NAMES[NATIVE_ENTRIES] = {
     "queued",
     "holders",
     "clone",
-    "resize"
+    "resize",
+    "send"
 };
 
 BACKEND_EXPORT int define_func(backend_instance_t *i,

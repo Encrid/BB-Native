@@ -42,5 +42,6 @@ void native_fill_api(bridge_api_t *api)
     api->holders = native_holders;
     api->clone = native_clone;
     api->resize = native_resize;
+    api->send = native_send;
     api->fail = native_fail;
 }
