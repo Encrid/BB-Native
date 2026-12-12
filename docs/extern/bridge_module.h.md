@@ -84,6 +84,8 @@ A macro in an export of `BRIDGE_NATIVE` that runs before any `init` of `BRIDGE_F
 `BRIDGE_NATIVE_FIELD` gives the typed pointer to the field, from the packed cell.
 
 In a table or a toggle, a cell is a table and a row, and `BRIDGE_NATIVE_AT(a, b)` packs the two for `BRIDGE_GET` and `BRIDGE_SET`.
+In a sparse set or a direct-indexed type, a cell is the whole id, with its generation: `BRIDGE_GET_ID` and `BRIDGE_SET_ID` take it.
+A stale id then fails the check `BRIDGE_NATIVE_CHECK_ID`, as the accessors of BB-Wasm trap. A singleton takes any id.
 
 ## Forms that differ from BB-Wasm
 
@@ -91,9 +93,7 @@ The two headers have the same macros, with the same parameters. These forms diff
 
 - A module of BB-Native reads the two memories through the pointers `shared_base` and `private_base` of the table. A module of BB-Wasm imports the two memories. A form for this is part of the backend.
 - `BRIDGE_NATIVE_LIST` and `BRIDGE_NATIVE_ITEM` build the cell of a list and the address of an item, for the macros of the lists. `BRIDGE_LIST_ITEM` of BB-Wasm builds a `bridge_wasm_item_t`, since a wasm module cannot hold the address of a cell. Each one is a part of the macros of its own header, and no module calls it.
-- BB-Native defines the macros of the declarations, the systems and the cells in this header. BB-Wasm defines them in `include/bridge_wasm.h`, and its `include/bridge_module.h` includes that header.
-In a sparse set or a direct-indexed type, a cell is the whole id, with its generation: `BRIDGE_GET_ID` and `BRIDGE_SET_ID` take it.
-A stale id then fails the check `BRIDGE_NATIVE_CHECK_ID`, as the accessors of BB-Wasm trap. A singleton takes any id.
+- BB-Native defines the macros of the declarations, the systems and the cells in this header. BB-Wasm defines them in its header `bridge_wasm.h`, which its `bridge_module.h` includes.
 
 ## Functions
 
