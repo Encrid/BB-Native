@@ -49,12 +49,15 @@ void test_clear_copies(host_t *h);
 void test_run_imports(host_t *h);
 void test_run_mover_alone(host_t *h);
 void test_sweep_links(host_t *h);
+void test_sweep(const char *call, unsigned at);
 void test_read_kept(host_t *h);
 void test_keep_bytes(host_t *h);
 void test_load_no_init(host_t *h);
 void test_load_keep(host_t *h);
 void test_say(host_t *h);
 void test_describe(host_t *h);
+void test_run_layout(host_t *h);
+void test_run_kept(host_t *h);
 
 void test_give_settings(host_t *h);
 
@@ -74,5 +77,6 @@ void test_run_list(host_t *h);
 void test_run_post(host_t *h);
 void test_run_leave(host_t *h);
 void test_run_clone(host_t *h);
+void test_run_edge(host_t *h);
 
 #endif
