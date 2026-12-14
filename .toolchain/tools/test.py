@@ -609,10 +609,15 @@ def groups_of(config, values, folder):
                                           and all(system in systems for system in case['systems'])):
                 die('%s: the case %s states systems %s, and each must be the system of a target: %s'
                     % (path, case['name'], case['systems'], ' '.join(sorted(systems))))
+            if 'targets' in case and not (isinstance(case['targets'], list) and case['targets']
+                                          and all(target in config['targets'] for target in case['targets'])):
+                die('%s: the case %s states targets %s, and each must be a target: %s'
+                    % (path, case['name'], case['targets'], ' '.join(sorted(config['targets']))))
         if config.get('test', {}).get('tables'):
             ruled(path, cases)
         group = Path(path).relative_to(folder).with_suffix('').as_posix()
-        mine = [case for case in cases if values.get('system') in case.get('systems', [values.get('system')])]
+        mine = [case for case in cases if values.get('system') in case.get('systems', [values.get('system')])
+                and values['target'] in case.get('targets', [values['target']])]
         if len(mine) < len(cases):
             print('%s: %d cases for another system: %s' % (group, len(cases) - len(mine),
                                                            ', '.join(case['name'] for case in cases if case not in mine)))

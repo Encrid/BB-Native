@@ -16,7 +16,13 @@ Thus each image opens a copy at a new path, and the file of the host is never op
 
 ## The folder of a generation
 
-`make_generation` makes the folder `<copies>/<generation>`. The generation is a count of the backend, 1 more for each image.
+`make_generation` makes the folder `<copies>/<generation>`. The generation is one atomic count of the process, 1 more for each image.
+
+All the backends of the process share the count.
+Thus no path of a copy repeats in a process, also with two backends on one folder.
+On macOS, an image that has thread-local variables never unloads. An open of its path again would give the old image with its old state.
+A path that does not repeat gives a new image each time: `docs/extern/bridge_native_self.h.md`.
+
 If the folder cannot be made, it refuses with the path of the folder: `readme.md`, *Messages*.
 The copy goes into it under the name of the file of the source.
 `native_give_beside` links the rest of that folder beside it: `docs/intern/native_siblings.c.md`.

@@ -10,6 +10,7 @@
 
 #include "bridge_abi.h"
 #include "bridge_backend.h"
+#include "direct.h"
 #include "rows.h"
 
 static int calls;
@@ -90,7 +91,7 @@ static int header(const backend_api_t *api, backend_t *be, const char *mode)
     backend_err_t err = {};
     backend_source_t source = { .path = NCOVER_PATH };
     backend_module_t *m = api->module_compile(be, &source, &err);
-    alignas(8) uint8_t own[sizeof(bridge_header_t)] = {};
+    alignas(8) uint8_t own[BRIDGE_HEADER_SPLIT] = {};
     uint32_t size = (uint32_t)atoi(mode + 7);
     backend_memory_import_t memory = { "bridge", BRIDGE_PRIVATE,
         (backend_memory_t *)own };
@@ -157,7 +158,27 @@ static int pick(const backend_api_t *api, backend_t *be, const char *mode)
         return (enter(api, be, mode));
     if (!strncmp(mode, "find-", 5))
         return (seek(api, be, mode));
+    if (!strncmp(mode, "slice-", 6))
+        return (direct_slice(api, be, mode));
+    if (!strncmp(mode, "unload-", 7))
+        return (direct_unload(mode));
+    if (!strncmp(mode, "key-", 4))
+        return (direct_key(api, be, mode));
+    if (!strncmp(mode, "copies-", 7))
+        return (direct_copies(mode));
     return (header(api, be, mode));
+}
+
+static const char *const PICKED[] = {
+    "enter-", "header-", "find-", "slice-", "unload-", "key-", "copies-"
+};
+
+static bool picked(int argc, char **argv)
+{
+    for (size_t k = 0; argc > 1 && k < sizeof(PICKED) / sizeof(*PICKED); k++)
+        if (!strncmp(argv[1], PICKED[k], strlen(PICKED[k])))
+            return (true);
+    return (false);
 }
 
 static int refuse_entry(const backend_api_t *api, backend_module_t *m,
@@ -235,8 +256,9 @@ static int run(int argc, char **argv)
     if (!lib)
         return (printf("FAIL: %s\n", err.text), 1);
     be = api.backend_create(&copies, 1, &err);
-    if (argc > 1 && (!strncmp(argv[1], "enter-", 6)
-        || !strncmp(argv[1], "header-", 7) || !strncmp(argv[1], "find-", 5))) {
+    if (!be)
+        return (printf("FAIL: %s\n", err.text), backend_close(lib), 1);
+    if (picked(argc, argv)) {
         failed = pick(&api, be, argv[1]);
         api.backend_destroy(be);
         backend_close(lib);

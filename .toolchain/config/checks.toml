@@ -19,6 +19,21 @@ path = "include/bridge_module.h"
 why = "init and reload set the table of the module once, and each export of the module reads it."
 
 [[style.exception]]
+rule = "G4"
+path = "include/bridge_native_self.h"
+why = "Each call of BRIDGE_FUNC sets the table of its thread, and the macros of the module read it."
+
+[[style.exception]]
+rule = "H3"
+path = "include/bridge_native_self.h"
+why = "BRIDGE_NATIVE_SELF_STATE defines the variables of the table of each thread, which BRIDGE_MODULE writes at file scope."
+
+[[style.exception]]
+rule = "G4"
+path = "src/native_copy.c"
+why = "One count of the process names the folder of each copy, so no path of a copy repeats, also across backends."
+
+[[style.exception]]
 rule = "V1"
 path = "include/bridge_module.h"
 why = "The probe of BRIDGE_FUNC pastes the name of an export, and the exports init and reload are in lower case."

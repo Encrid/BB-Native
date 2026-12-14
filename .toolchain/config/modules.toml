@@ -259,6 +259,32 @@ sources = ["tests/modules/twin_kept.c"]
 path = true
 
 [[modules]]
+name = "twin_slices"
+sources = ["tests/modules/twin_slices.c"]
+path = true
+
+[[modules]]
+name = "nslices_self"
+sources = ["tests/modules/nslices_self.c"]
+defines = ["PLAIN=0"]
+variants = [{ name = "nslices_plain", defines = ["PLAIN=1"] }]
+path = true
+
+[[modules]]
+name = "nslice_rows"
+sources = ["tests/modules/nslice_rows.c", "tests/modules/nidle.c"]
+defines = ["OLD=0"]
+variants = [{ name = "nslice_rows_old", defines = ["OLD=1"] }]
+path = true
+
+[[modules]]
+name = "nunload"
+sources = ["tests/modules/nunload.c", "tests/modules/nidle.c"]
+defines = ["PINNED=0"]
+variants = [{ name = "nunload_pinned", defines = ["PINNED=1"] }]
+path = true
+
+[[modules]]
 name = "twin_clone"
 sources = ["tests/modules/twin_clone.c"]
 path = true
