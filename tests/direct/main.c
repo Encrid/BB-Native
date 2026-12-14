@@ -10,6 +10,7 @@
 
 #include "bridge_abi.h"
 #include "bridge_backend.h"
+#include "direct.h"
 #include "rows.h"
 
 static int calls;
@@ -157,6 +158,8 @@ static int pick(const backend_api_t *api, backend_t *be, const char *mode)
         return (enter(api, be, mode));
     if (!strncmp(mode, "find-", 5))
         return (seek(api, be, mode));
+    if (!strncmp(mode, "slice-", 6))
+        return (direct_slice(api, be, mode));
     return (header(api, be, mode));
 }
 
@@ -236,7 +239,8 @@ static int run(int argc, char **argv)
         return (printf("FAIL: %s\n", err.text), 1);
     be = api.backend_create(&copies, 1, &err);
     if (argc > 1 && (!strncmp(argv[1], "enter-", 6)
-        || !strncmp(argv[1], "header-", 7) || !strncmp(argv[1], "find-", 5))) {
+        || !strncmp(argv[1], "header-", 7) || !strncmp(argv[1], "find-", 5)
+        || !strncmp(argv[1], "slice-", 6))) {
         failed = pick(&api, be, argv[1]);
         api.backend_destroy(be);
         backend_close(lib);

@@ -271,6 +271,13 @@ variants = [{ name = "nslices_plain", defines = ["PLAIN=1"] }]
 path = true
 
 [[modules]]
+name = "nslice_rows"
+sources = ["tests/modules/nslice_rows.c", "tests/modules/nidle.c"]
+defines = ["OLD=0"]
+variants = [{ name = "nslice_rows_old", defines = ["OLD=1"] }]
+path = true
+
+[[modules]]
 name = "twin_clone"
 sources = ["tests/modules/twin_clone.c"]
 path = true
