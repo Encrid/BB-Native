@@ -238,6 +238,8 @@ static int run(int argc, char **argv)
     if (!lib)
         return (printf("FAIL: %s\n", err.text), 1);
     be = api.backend_create(&copies, 1, &err);
+    if (!be)
+        return (printf("FAIL: %s\n", err.text), backend_close(lib), 1);
     if (argc > 1 && (!strncmp(argv[1], "enter-", 6)
         || !strncmp(argv[1], "header-", 7) || !strncmp(argv[1], "find-", 5)
         || !strncmp(argv[1], "slice-", 6))) {
