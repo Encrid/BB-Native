@@ -9,23 +9,37 @@ This header pulls in the sort too: `docs/extern/bridge_native_sort.h.md`.
 
 ## The table of the module
 
-Each copy of the library of a module holds one variable, `bridge_native_self`: the table that Bridge gave to `init` or to `reload`.
-`BRIDGE_MODULE` defines it. Write it one time at file scope, in one source of the module. The other sources declare it through this header.
+Each copy of the library of a module holds two variables:
+
+| Variable | Content |
+| --- | --- |
+| `bridge_native_self` | The table of the call that runs on this thread. It is `thread_local`. |
+| `bridge_native_started` | True after an `init` or a `reload` of `BRIDGE_FUNC` ran in this copy of the library. |
+
+`BRIDGE_MODULE` defines both. Write it one time at file scope, in one source of the module. The other sources declare them through this header.
 
 `BRIDGE_FUNC(name)` defines the export `bridge_<name>`, which takes the table, and a static function with the body that follows the macro.
 The export calls `bridge_native_start(api, first)`, then the body.
+`bridge_native_start` sets `bridge_native_self` to the table of the call. Thus each call reads its own table, also on another thread.
 
-`first` is true for `init` and for `reload`. Only these two exports set the variable. Each other export only checks that its table is the same.
+`first` is true for `init` and for `reload`. Only these two exports set `bridge_native_started`.
 A probe of the preprocessor gives `first`, and `BRIDGE_NATIVE_STARTS(name)` runs it.
 `BRIDGE_NATIVE_FIRST_init` and `BRIDGE_NATIVE_FIRST_reload` add an argument. `BRIDGE_NATIVE_PICK` and `BRIDGE_NATIVE_SECOND` then pick `true` in place of `false`.
 
-Bridge never runs two exports of one module at the same time, and it calls `init` or `reload` before the other exports.
-Thus the variable is set before each read, and no two threads write it.
+The instances of one library share its globals. The slices of a split system run at once, on the instance of the module and on its workers, and each has its own table.
+A global table would be a race between the slices, so `bridge_native_self` is `thread_local`.
+Bridge calls `init` or `reload` before the other exports, and runs no `init` on a worker. Thus `bridge_native_started` is set before each read, and the slices only read it.
 
 The macros reach the table through `bridge_native_get_self()`, as `BRIDGE_NATIVE_SELF`.
-An export of `BRIDGE_FUNC` that gets a table that is not the table of `init` or of `reload` fails the check `BRIDGE_NATIVE_CHECK_START`.
-For example, `init` came from `BRIDGE_NATIVE` and set no table. `docs/extern/bridge_native_api.h.md`, *A failed check*, tells what a failed check does.
-A macro in an export of `BRIDGE_NATIVE` that runs before any `init` of `BRIDGE_FUNC` reads a null table. No table is at hand there to fail with.
+An export of `BRIDGE_FUNC` that runs before an `init` or a `reload` of `BRIDGE_FUNC` fails the check `BRIDGE_NATIVE_CHECK_START`.
+For example, `init` came from `BRIDGE_NATIVE`. `docs/extern/bridge_native_api.h.md`, *A failed check*, tells what a failed check does.
+A macro in an export of `BRIDGE_NATIVE` reads the table of the last call of `BRIDGE_FUNC` on its thread, or a null table. No table is at hand there to fail with.
+
+## The slice of a split system
+
+A system of `BRIDGE_RUN_SPLIT` runs in slices of each table, and a call walks the rows of its slice only: `docs/extern/bridge_native_slice.h.md`.
+`BRIDGE_SLICE_FIRST(rows)` and `BRIDGE_SLICE_END(rows)` give the first row of the slice and the row past its end, for a table of `rows` rows.
+In a call that does not split, the slice is all the rows: 0 and `rows`.
 
 ## The macros
 
@@ -41,6 +55,8 @@ A macro in an export of `BRIDGE_NATIVE` that runs before any `init` of `BRIDGE_F
 | `BRIDGE_SPANS(query)`, `BRIDGE_SPAN_TABLE(query, i)` | Read the spans of a query through `bridge_native_get_query`. |
 | `BRIDGE_LISTED(query, i)` | Reads the id at `i` that the barrier listed for a system with a target term, through `bridge_native_get_listed`. `BRIDGE_SPANS(query)` counts the list. |
 | `BRIDGE_ROWS(table)` | Calls `bridge_native_get_table_rows`. |
+| `BRIDGE_SLICE_FIRST(rows)` | Calls `bridge_native_slice_first`. |
+| `BRIDGE_SLICE_END(rows)` | Calls `bridge_native_slice_end`. |
 | `BRIDGE_LIST_COUNT(T, list, slot, a, b)`, `BRIDGE_LIST_ROOM(T, list, slot, a, b)` | Call `bridge_native_list_count` and `bridge_native_list_room`: `docs/extern/bridge_native_list_item.h.md`. |
 | `BRIDGE_LIST_GET(T, list, slot, a, b, i)`, `BRIDGE_LIST_SET(T, list, slot, a, b, i, value)` | Read or write item `i` of a list field through `bridge_native_list_item`. An item is a value, a struct too. |
 | `BRIDGE_NATIVE_LIST`, `BRIDGE_NATIVE_ITEM` | Build the cell of the head of a list field, 8 bytes, and the address of an item for the macros above. |

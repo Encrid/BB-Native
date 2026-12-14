@@ -18,15 +18,15 @@ static bool native_knows_header(const uint8_t *private_base,
     if (private_base)
         memcpy(&size, private_base + offsetof(bridge_header_t, size),
             sizeof(size));
-    if (size == sizeof(bridge_header_t))
+    if (size == sizeof(bridge_header_t) || size == BRIDGE_HEADER_SPLIT)
         return (true);
     if (!private_base)
         snprintf(err->text, sizeof(err->text), "the instance has no private "
             "memory, so it has no header");
     else
         snprintf(err->text, sizeof(err->text), "the header has %u bytes, "
-            "and this backend knows only a header of %u", size,
-            (uint32_t)sizeof(bridge_header_t));
+            "and this backend knows only a header of %u or %u", size,
+            (uint32_t)sizeof(bridge_header_t), BRIDGE_HEADER_SPLIT);
     return (false);
 }
 
@@ -65,4 +65,11 @@ BACKEND_EXPORT void instance_destroy(backend_instance_t *i)
         f = i->funcs;
     }
     free(i);
+}
+
+BACKEND_EXPORT int instance_copy([[maybe_unused]] backend_instance_t *to,
+    [[maybe_unused]] const backend_instance_t *from,
+    [[maybe_unused]] backend_err_t *err)
+{
+    return (0);
 }
