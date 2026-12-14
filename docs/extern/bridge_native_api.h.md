@@ -53,7 +53,7 @@ This is the contract of a trap of BB-Wasm, which ends the call at the same place
 | `BRIDGE_NATIVE_CHECK_SPAN` | A span past the spans of the query. |
 | `BRIDGE_NATIVE_CHECK_OBSERVER` | An observer past the last observer. |
 | `BRIDGE_NATIVE_CHECK_TRIGGER` | A trigger past the triggers of the observer. |
-| `BRIDGE_NATIVE_CHECK_START` | An export of another table than the one that started: `docs/extern/bridge_module.h.md`. |
+| `BRIDGE_NATIVE_CHECK_START` | An export of `BRIDGE_FUNC` in a library where no `init` of `BRIDGE_FUNC` ran: `docs/extern/bridge_module.h.md`. |
 | `BRIDGE_NATIVE_CHECK_SORT` | A scratch arena too small for the records of a sort: `docs/extern/bridge_native_sort_key.h.md`. |
 | `BRIDGE_NATIVE_CHECK_SORTED` | A sorted id past the count, or a list outside the scratch arena: `docs/extern/bridge_native_sort.h.md`. |
 | `BRIDGE_NATIVE_CHECK_ACCESS` | A read or a write past the row of access of the system that runs: `docs/extern/bridge_native_resolve.h.md`. |
@@ -73,6 +73,7 @@ This is the contract of a trap of BB-Wasm, which ends the call at the same place
 | `BRIDGE_NATIVE_CHECK_SEND` | A call of `send` that Bridge did not set: `docs/extern/bridge_native_message.h.md`. |
 | `BRIDGE_NATIVE_CHECK_MESSAGE` | A message past the messages of an observer: `docs/extern/bridge_native_message.h.md`. |
 | `BRIDGE_NATIVE_CHECK_REMOVED` | A removed value of a trigger with none, or of a term past the terms: `docs/extern/bridge_native_removed.h.md`. |
+| `BRIDGE_NATIVE_CHECK_KEY` | On macOS, the first call of `BRIDGE_FUNC` in a library found no free thread key for the table of the module: `docs/extern/bridge_module.h.md`. |
 | `BRIDGE_NATIVE_CHECK_LISTED` | A listed id past the list of a query: `docs/extern/bridge_native.h.md`. |
 
 `BRIDGE_NATIVE_CHECKS` counts the checks, 0 included. `fail` names a number past them as an unknown check.
@@ -97,9 +98,10 @@ The check of the generation of the id is part of the cost of `BRIDGE_GET_ID`.
 ## The size of the header
 
 Bridge writes `size` of the header before the backend makes an instance.
-The backend refuses a header of another size than `bridge_header_t` of the Bridge that it was built with, 148 bytes, with one line:
+The backend knows 2 sizes: 148 bytes, the size of `bridge_header_t`, and 152 bytes, `BRIDGE_HEADER_SPLIT` of a split system.
+It refuses a header of another size with one line:
 
-- `the header has <size> bytes, and this backend knows only a header of 148`
+- `the header has <size> bytes, and this backend knows only a header of 148 or 152`
 
 So a backend built for another Bridge fails the load, and never reads a field that it does not know: `docs/intern/native_instance.c.md`.
 Each function of this header reads the header through `private_base`, so an instance needs a private memory. The backend refuses an instance without one:

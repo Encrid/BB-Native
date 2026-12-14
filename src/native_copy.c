@@ -8,13 +8,15 @@
 
 #include "native_inside.h"
 
-static char *make_generation(backend_t *b, backend_err_t *err)
+static atomic_uint_least64_t native_generation;
+
+static char *make_generation(const backend_t *b, backend_err_t *err)
 {
     char name[24];
     char *folder = nullptr;
 
     snprintf(name, sizeof(name), "%llu",
-        (unsigned long long)++b->generation);
+        (unsigned long long)(atomic_fetch_add(&native_generation, 1) + 1));
     folder = native_join(b->copies, name, err);
     if (folder && os_folder_make(folder)) {
         snprintf(err->text, sizeof(err->text),
@@ -32,7 +34,7 @@ static int write_copy(const backend_source_t *source, const char *path)
     return (native_copy_file(source->path, path));
 }
 
-void *native_copy_open(backend_t *b, const backend_source_t *source,
+void *native_copy_open(const backend_t *b, const backend_source_t *source,
     char **copy, backend_err_t *err)
 {
     const char *name = source->path + native_name_at(source->path);

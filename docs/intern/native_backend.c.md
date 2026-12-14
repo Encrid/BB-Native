@@ -5,11 +5,12 @@ The backend has 1 setting, `copies`, the folder of the copies of the modules: `d
 
 ## What the backend guarantees
 
-`backend_get_capabilities` answers `BACKEND_RELOAD | BACKEND_SIDE_BY_SIDE | BACKEND_UNLOAD`.
+`backend_get_capabilities` answers `BACKEND_RELOAD | BACKEND_SIDE_BY_SIDE | BACKEND_UNLOAD | BACKEND_COPY`.
 It keeps no work limit, no timeout, no cap on memory and no cap on elements, because a module runs as code in this process.
 
 Each image opens a copy of its own at a new path: `docs/intern/native_copy.c.md`.
-Thus two instances of one module are two libraries, each with its own globals and its own table: `readme.md`, *The copies*.
+Thus two images of one module are two libraries, each with its own globals: `readme.md`, *The copies*.
+The instances of one image share the globals of its library. `instance_copy` thus copies nothing: `docs/intern/native_instance.c.md`.
 
 ## Functions
 
@@ -17,6 +18,6 @@ Thus two instances of one module are two libraries, each with its own globals an
 | --- | --- |
 | `backend_create` | Gives a new backend from `native_allocate`, with the folder of `native_copies_take`. If that refuses, it destroys the backend, and gives null with the reason in `err`. |
 | `backend_destroy` | Frees the folder of the copies and the backend. |
-| `backend_get_capabilities` | Gives the flags the backend keeps: reload, side by side and unload. |
+| `backend_get_capabilities` | Gives the flags the backend keeps: reload, side by side, unload and copy. |
 | `memory_get_shape` | Asks for no reservation, no guard and no granule. |
 | `memory_adopt` | Gives the block that Bridge reserved as its handle, since the block is already addressable. It allocates nothing, so it never refuses. |
