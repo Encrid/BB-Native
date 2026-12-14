@@ -259,6 +259,18 @@ sources = ["tests/modules/twin_kept.c"]
 path = true
 
 [[modules]]
+name = "twin_slices"
+sources = ["tests/modules/twin_slices.c"]
+path = true
+
+[[modules]]
+name = "nslices_self"
+sources = ["tests/modules/nslices_self.c"]
+defines = ["PLAIN=0"]
+variants = [{ name = "nslices_plain", defines = ["PLAIN=1"] }]
+path = true
+
+[[modules]]
 name = "twin_clone"
 sources = ["tests/modules/twin_clone.c"]
 path = true

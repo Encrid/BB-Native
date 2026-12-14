@@ -90,7 +90,7 @@ static int header(const backend_api_t *api, backend_t *be, const char *mode)
     backend_err_t err = {};
     backend_source_t source = { .path = NCOVER_PATH };
     backend_module_t *m = api->module_compile(be, &source, &err);
-    alignas(8) uint8_t own[sizeof(bridge_header_t)] = {};
+    alignas(8) uint8_t own[BRIDGE_HEADER_SPLIT] = {};
     uint32_t size = (uint32_t)atoi(mode + 7);
     backend_memory_import_t memory = { "bridge", BRIDGE_PRIVATE,
         (backend_memory_t *)own };
