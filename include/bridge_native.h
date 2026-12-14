@@ -22,6 +22,7 @@
     #include "bridge_native_log.h"
     #include "bridge_native_reach.h"
     #include "bridge_native_shared.h"
+    #include "bridge_native_slice.h"
     #include "bridge_native_toggle.h"
     #include "bridge_native_value.h"
 
