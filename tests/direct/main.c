@@ -160,7 +160,25 @@ static int pick(const backend_api_t *api, backend_t *be, const char *mode)
         return (seek(api, be, mode));
     if (!strncmp(mode, "slice-", 6))
         return (direct_slice(api, be, mode));
+    if (!strncmp(mode, "unload-", 7))
+        return (direct_unload(mode));
+    if (!strncmp(mode, "key-", 4))
+        return (direct_key(api, be, mode));
+    if (!strncmp(mode, "copies-", 7))
+        return (direct_copies(mode));
     return (header(api, be, mode));
+}
+
+static const char *const PICKED[] = {
+    "enter-", "header-", "find-", "slice-", "unload-", "key-", "copies-"
+};
+
+static bool picked(int argc, char **argv)
+{
+    for (size_t k = 0; argc > 1 && k < sizeof(PICKED) / sizeof(*PICKED); k++)
+        if (!strncmp(argv[1], PICKED[k], strlen(PICKED[k])))
+            return (true);
+    return (false);
 }
 
 static int refuse_entry(const backend_api_t *api, backend_module_t *m,
@@ -240,9 +258,7 @@ static int run(int argc, char **argv)
     be = api.backend_create(&copies, 1, &err);
     if (!be)
         return (printf("FAIL: %s\n", err.text), backend_close(lib), 1);
-    if (argc > 1 && (!strncmp(argv[1], "enter-", 6)
-        || !strncmp(argv[1], "header-", 7) || !strncmp(argv[1], "find-", 5)
-        || !strncmp(argv[1], "slice-", 6))) {
+    if (picked(argc, argv)) {
         failed = pick(&api, be, argv[1]);
         api.backend_destroy(be);
         backend_close(lib);

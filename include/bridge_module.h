@@ -8,29 +8,24 @@
 
 
     #include "bridge_native.h"
+    #include "bridge_native_self.h"
     #include "bridge_native_sort.h"
 
     #define BRIDGE_MODULE_NATIVE
 
-extern thread_local const bridge_api_t *bridge_native_self;
 extern bool bridge_native_started;
 
 static inline void bridge_native_start(const bridge_api_t *api, bool first)
 {
-    bridge_native_self = api;
+    bridge_native_set_self(api);
     if (first)
         bridge_native_started = true;
     if (!bridge_native_started)
         bridge_native_fail(api, BRIDGE_NATIVE_CHECK_START);
 }
 
-static inline const bridge_api_t *bridge_native_get_self(void)
-{
-    return (bridge_native_self);
-}
-
     #define BRIDGE_MODULE \
-        thread_local const bridge_api_t *bridge_native_self = nullptr; \
+        BRIDGE_NATIVE_SELF_STATE \
         bool bridge_native_started = false
     #define BRIDGE_NATIVE_SELF bridge_native_get_self()
 

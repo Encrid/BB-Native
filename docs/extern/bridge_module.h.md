@@ -9,25 +9,28 @@ This header pulls in the sort too: `docs/extern/bridge_native_sort.h.md`.
 
 ## The table of the module
 
-Each copy of the library of a module holds two variables:
+Each copy of the library of a module holds these variables:
 
 | Variable | Content |
 | --- | --- |
-| `bridge_native_self` | The table of the call that runs on this thread. It is `thread_local`. |
+| `bridge_native_self` | Not on macOS. The table of the call that runs on this thread. It is `thread_local`. |
+| `bridge_native_key` | On macOS only. The thread key that holds the table of the call that runs on this thread. |
+| `bridge_native_once` | On macOS only. It makes the key one time. |
 | `bridge_native_started` | True after an `init` or a `reload` of `BRIDGE_FUNC` ran in this copy of the library. |
 
-`BRIDGE_MODULE` defines both. Write it one time at file scope, in one source of the module. The other sources declare them through this header.
+`BRIDGE_MODULE` defines them. Write it one time at file scope, in one source of the module. The other sources declare them through this header.
+`include/bridge_native_self.h` keeps the table of each thread, and tells why macOS uses a thread key: `docs/extern/bridge_native_self.h.md`.
 
 `BRIDGE_FUNC(name)` defines the export `bridge_<name>`, which takes the table, and a static function with the body that follows the macro.
 The export calls `bridge_native_start(api, first)`, then the body.
-`bridge_native_start` sets `bridge_native_self` to the table of the call. Thus each call reads its own table, also on another thread.
+`bridge_native_start` sets the table of the call with `bridge_native_set_self`. Thus each call reads its own table, also on another thread.
 
 `first` is true for `init` and for `reload`. Only these two exports set `bridge_native_started`.
 A probe of the preprocessor gives `first`, and `BRIDGE_NATIVE_STARTS(name)` runs it.
 `BRIDGE_NATIVE_FIRST_init` and `BRIDGE_NATIVE_FIRST_reload` add an argument. `BRIDGE_NATIVE_PICK` and `BRIDGE_NATIVE_SECOND` then pick `true` in place of `false`.
 
 The instances of one library share its globals. The slices of a split system run at once, on the instance of the module and on its workers, and each has its own table.
-A global table would be a race between the slices, so `bridge_native_self` is `thread_local`.
+A global table would be a race between the slices, so the table is of each thread: `thread_local`, or a thread key on macOS.
 Bridge calls `init` or `reload` before the other exports, and runs no `init` on a worker. Thus `bridge_native_started` is set before each read, and the slices only read it.
 
 The macros reach the table through `bridge_native_get_self()`, as `BRIDGE_NATIVE_SELF`.

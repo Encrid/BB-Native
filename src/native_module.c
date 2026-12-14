@@ -60,6 +60,7 @@ BACKEND_EXPORT uint32_t module_list_imports(
 
 BACKEND_EXPORT void module_destroy(backend_module_t *m)
 {
+    native_drop_key(m->lib);
     os_lib_close(m->lib);
     native_copy_remove(m->copy);
     free(m);
