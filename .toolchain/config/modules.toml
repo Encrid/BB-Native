@@ -278,6 +278,13 @@ variants = [{ name = "nslice_rows_old", defines = ["OLD=1"] }]
 path = true
 
 [[modules]]
+name = "nunload"
+sources = ["tests/modules/nunload.c", "tests/modules/nidle.c"]
+defines = ["PINNED=0"]
+variants = [{ name = "nunload_pinned", defines = ["PINNED=1"] }]
+path = true
+
+[[modules]]
 name = "twin_clone"
 sources = ["tests/modules/twin_clone.c"]
 path = true

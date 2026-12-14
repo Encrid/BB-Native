@@ -461,6 +461,20 @@ rows = [
     { name = "bridge_api_t-resize-set-reaches-the-entry", in = "find-resize-set", claims = { line = ["find-resize-set: found 7"] }, false = "find-resize-unset" },
     { name = "bridge_api_t-send-unset-fails-the-call", in = "find-send-unset", claims = { line = ["find-send-unset: the module failed a check: the entry send is not set"] }, false = "find-send-set" },
     { name = "bridge_api_t-send-set-reaches-the-entry", in = "find-send-set", claims = { line = ["find-send-set: found 7"] }, false = "find-send-unset" },
+    { name = "native_copy_open-two-backends-in-a-process-copy-into-a-new-folder", in = "copies-one-library", claims = { matches = ["the second backend copies into a new folder"] }, false = "copies-two-libraries" },
+]
+
+[[case]]
+name = "native-direct-macos"
+targets = ["aarch64-macos", "x86_64-macos"]
+run = ["{out}/native-direct{exe}"]
+env = { TEST_COPIES = "{case}/copies" }
+claims = { status = 0 }
+rows = [
+    { name = "BRIDGE_MODULE-an-image-of-a-module-unloads-on-macOS", in = "unload-fresh", claims = { matches = ["the first load counts 1, the second 1"] }, false = "unload-pinned" },
+    { name = "BRIDGE_MODULE-a-thread-local-variable-of-the-module-keeps-its-image-on-macOS", in = "unload-pinned", claims = { matches = ["the first load counts 1, the second 2"] }, false = "unload-fresh" },
+    { name = "BRIDGE_NATIVE_CHECK_KEY-no-free-thread-key-fails-the-first-call", in = "key-none", claims = { matches = ["the module failed a check: no thread key is free for the table of the module"] }, false = "key-free" },
+    { name = "BRIDGE_MODULE-a-free-thread-key-holds-the-table-on-macOS", in = "key-free", claims = { matches = ["init counts 1"] }, false = "key-none" },
 ]
 
 [[case]]
