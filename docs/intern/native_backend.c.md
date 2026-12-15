@@ -12,6 +12,13 @@ Each image opens a copy of its own at a new path: `docs/intern/native_copy.c.md`
 Thus two images of one module are two libraries, each with its own globals: `readme.md`, *The copies*.
 The instances of one image share the globals of its library. `instance_copy` thus copies nothing: `docs/intern/native_instance.c.md`.
 
+## What the library exports
+
+The library compiles its sources with `-fvisibility=hidden`, and links `os.a` of mosl v0.9.1, which hides each function of the layer.
+So the library exports only the 20 functions that `BACKEND_EXPORT` marks. `tests/exports/exports.toml` lists them.
+The cases of `tests/cases/exports.toml` read the exports of the built library on each target, and claim that they equal the list.
+No other binary can bind to a function inside the library.
+
 ## Functions
 
 | Function | Result |

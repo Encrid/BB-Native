@@ -3,45 +3,45 @@ system_defines = []
 helper_name = []
 beside = []
 system_libraries = []
-bridge_sha256 = "aa170bac95cb50c59b46c9db9ad3bcfd5f0b31dc5bed22b14a84f3b18faa4886"
-bridge_os_sha256 = "7d3d488187926c0d4fee85f75b5392edf15113bac4b8621d26b145c3b7626b69"
+bridge_sha256 = "cb8c01ce4416650e2df061821065ed3cf3f6fad132f1532721df66c5a6a1eb78"
+bridge_os_sha256 = "32f9496417d31f096fa4b1aa8889811ae9807d0f0ac22c709b8728ac3f20210a"
 
 [targets.x86_64-linux-gnu]
 system_defines = []
 helper_name = ["-Wl,-soname,nhelper.so"]
 beside = ["-Wl,-rpath,$ORIGIN"]
 system_libraries = ["-lm", "-lpthread", "-ldl"]
-bridge_sha256 = "728342cda88e9cb91803e3031322b2e03151e0c3b870355973be6509843ab05c"
-bridge_os_sha256 = "6f04887679537572a9379ed20c816349ba6e8d21abc6d171978f1aa001642566"
+bridge_sha256 = "c0c59903b83be745dfd7bb7731718887065e866e9ef84c721d78f0692dfa441c"
+bridge_os_sha256 = "61b46301b9432cff1c38872839bc59f15ed83c6e9554984e880eaeeeee49fb87"
 
 [targets.aarch64-macos]
 system_defines = ["-D_DARWIN_C_SOURCE"]
 helper_name = ["-Wl,-install_name,@rpath/nhelper.dylib"]
 beside = ["-Wl,-rpath,@loader_path"]
 system_libraries = []
-bridge_sha256 = "c8e4b0aa64f0d64f22db9d7ce52dcc2aa3afbe60b7f3e9462f321cf6b0cde132"
-bridge_os_sha256 = "d2a443c37af23119baee57fedc04cb6e872ec598fe3a9c15d1920c5fe56d7367"
+bridge_sha256 = "206fbb2e72f914a4c01d346b0a953c6eb8468f0a7cf17a838ccf00bed8fe32fe"
+bridge_os_sha256 = "c5ef0cc499e6fad9663904b2e73fcc127e4231ff1c0703edeabe4e2a0b193635"
 
 [targets.aarch64-linux-gnu]
 system_defines = []
 helper_name = ["-Wl,-soname,nhelper.so"]
 beside = ["-Wl,-rpath,$ORIGIN"]
 system_libraries = ["-lm", "-lpthread", "-ldl"]
-bridge_sha256 = "eca4266877c7054c20a2d6a15ca884d9f0522150c06fc748445139e4ffe12626"
-bridge_os_sha256 = "09184199a45c81062bb88562fa16cd348e75ea1a47c43e3df2b3b63af511ee02"
+bridge_sha256 = "3b945076555615a51c15efd0b99062a2f7f949af70d9456160a3f1ce176e8adc"
+bridge_os_sha256 = "59f35262ea937e8aca895c5e83ff529415ac5dceda78d8e4d7ebeb46f2bb9bca"
 
 [targets.x86_64-macos]
 system_defines = ["-D_DARWIN_C_SOURCE"]
 helper_name = ["-Wl,-install_name,@rpath/nhelper.dylib"]
 beside = ["-Wl,-rpath,@loader_path"]
 system_libraries = []
-bridge_sha256 = "070ad32fa4ca1a3e43c8ff684bc156656f65aedb835e76485b4ba9ac158f3b1a"
-bridge_os_sha256 = "e4049b9016401d5d141436fe59c0c901a4adb97bd3586d0be52d31be807ababe"
+bridge_sha256 = "87ba771dec9e564d327e2b5fde0a6073a0bf50a6582f8fb9a2e362d3a39b593c"
+bridge_os_sha256 = "07766f659da764b55a5756fb5ad2959976ce73585f7f2e24a49949aecc85ad24"
 
 [targets.aarch64-windows-gnu]
 system_defines = []
 helper_name = []
 beside = []
 system_libraries = []
-bridge_sha256 = "0e03f8c4036bcddc4d1f69cbf0d5a13ba452bd21100b484a9a37d331881f67db"
-bridge_os_sha256 = "0a3ebc272e46476d643298ce626d8d2852c51ffd72c5eccea6b4bd3fe3bd620c"
+bridge_sha256 = "8d3879d12dd34bca661607dc171b7347eec45599c954303767d6ded0671619af"
+bridge_os_sha256 = "daca4a4be4fb6780edbe1a8bde05c140683a8e69ac688abf74dc4e6d8545e0d6"
