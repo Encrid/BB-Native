@@ -9,12 +9,14 @@ Bridge writes no slice that is not below its count. If a header has one, the cal
 
 ## The cuts
 
-The defines `BRIDGE_NATIVE_CUT_SIZE`, `BRIDGE_NATIVE_CUT_EMPTY` and `BRIDGE_NATIVE_CUT_BOUND` make the constants `BRIDGE_NATIVE_SIZE_CUT`, `BRIDGE_NATIVE_EMPTY_CUT` and `BRIDGE_NATIVE_BOUND_CUT` true. Else these are false.
+The defines `BRIDGE_NATIVE_TEST_CUT_SIZE`, `BRIDGE_NATIVE_TEST_CUT_EMPTY` and `BRIDGE_NATIVE_TEST_CUT_BOUND` make the constants `BRIDGE_NATIVE_SIZE_CUT`, `BRIDGE_NATIVE_EMPTY_CUT` and `BRIDGE_NATIVE_BOUND_CUT` true. Else these are false.
+Only a test build of BB-Native sets one, and it also sets `BRIDGE_NATIVE_TEST_BUILD`.
+A cut with no `BRIDGE_NATIVE_TEST_BUILD` stops the compile with `#error BRIDGE_NATIVE_TEST_CUT_* is for the test build of BB-Native only`. Thus no module sets a cut by accident: the case `a cut of the slice with no test build stops the compile`.
 The tests build a module with one of them, and show that a case of the slice then fails:
 
-- `BRIDGE_NATIVE_CUT_SIZE` reads a slice from a header of 148 bytes too.
-- `BRIDGE_NATIVE_CUT_EMPTY` gives slice 0 of 1, and not 0 of 0, for a bad slice. Thus the call walks all the rows.
-- `BRIDGE_NATIVE_CUT_BOUND` keeps a slice that is not below its count.
+- `BRIDGE_NATIVE_TEST_CUT_SIZE` reads a slice from a header of 148 bytes too.
+- `BRIDGE_NATIVE_TEST_CUT_EMPTY` gives slice 0 of 1, and not 0 of 0, for a bad slice. Thus the call walks all the rows.
+- `BRIDGE_NATIVE_TEST_CUT_BOUND` keeps a slice that is not below its count.
 
 Thus each false of these cases runs this header, and not a copy of it in a test. Never set them in a module.
 

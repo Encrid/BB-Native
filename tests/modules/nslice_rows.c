@@ -17,9 +17,10 @@ BRIDGE_FUNC(init)
 /*
 ** Gives the count of rows that the slice of the call walks, of a table of
 ** SLICE_ROWS rows. The variants build the module with a cut of
-** include/bridge_native_slice.h: nslice_rows_old with BRIDGE_NATIVE_CUT_EMPTY,
-** nslice_rows_blind with BRIDGE_NATIVE_CUT_SIZE, and nslice_rows_unbound with
-** BRIDGE_NATIVE_CUT_BOUND.
+** include/bridge_native_slice.h: nslice_rows_old with
+** BRIDGE_NATIVE_TEST_CUT_EMPTY, nslice_rows_blind with
+** BRIDGE_NATIVE_TEST_CUT_SIZE, and nslice_rows_unbound with
+** BRIDGE_NATIVE_TEST_CUT_BOUND. Each also sets BRIDGE_NATIVE_TEST_BUILD.
 */
 BRIDGE_FUNC(rows)
 {
