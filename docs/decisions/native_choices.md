@@ -2,7 +2,7 @@
 
 The question: where does BB-Native choose a behavior that Bridge or BB-Wasm does not give, and why?
 State: decided on 2026-12-21, by `docs/contributing/needs.md`: *8. Conclusion*.
-The record covers 3 choices: the table of each thread, a bad header of 152 bytes, and an instance with no private memory.
+The record covers 4 choices: the table of a thread, a bad header, no private memory, and the statics of a module.
 
 ## 0. Where it sits
 
@@ -19,6 +19,7 @@ A choice with no record can change with no reason. This record keeps each choice
 - A header of 152 bytes can hold a bad slice: an index at or past its count, or a count of 0. Bridge writes no such slice.
 - `instance_create` can get no private memory. Bridge lends the private memory only to a module that imports it.
 - Each native module reads its header through `private_base`. A native library has no list of imports.
+- A listen server runs 2 worlds in one process, and each world loads the same module. Each instance of BB-Wasm has its own memory, so each world has its own statics.
 
 ## 2. What is written
 
@@ -33,6 +34,8 @@ docs/extern/bridge_native_slice.h.md
   "Thus a fault in the header does not apply the changes of a row two times."
 docs/extern/bridge_native_api.h.md
   "Each function of this header reads the header through private_base, so an instance needs a private memory."
+readme.md, *The copies*
+  "Each copy is a library of its own, with its own globals."
 ```
 
 ## 3. References
@@ -57,6 +60,10 @@ docs/extern/bridge_native_api.h.md
 | No private memory | (a) Refuse what BB-Wasm refuses: a module that imports the private memory and gets none | One verdict for one module on each backend. | None. |
 | No private memory | (b) Make the instance, with a room for the header | No refusal. | The first macro reads a header that Bridge never wrote. |
 | No private memory | (c) Both backends refuse each instance with no private memory | One rule. | BB-Wasm refuses a valid module that reads no header. |
+| Statics | (a) A copy of the library for each image: each `module_compile` opens its own copy | Each load has its own statics, as in BB-Wasm. The copy is at load, not in a round. | A library beside the module is one library in the process. |
+| Statics | (b) A copy of the library for each instance, also for each worker | Each worker has its own statics too. | A copy and an open for each worker. Bridge already forbids a write of a global in a split system. |
+| Statics | (c) `dlmopen` on Linux | No copy of the file. | Linux only, and glibc gives few namespaces. |
+| Statics | (d) Refuse a second instance of a module with writable statics | No copy. | It parses the sizes of the data in 3 formats, and refuses each worker and each module with a static. |
 
 ## 5. Overlap
 
@@ -75,6 +82,10 @@ The documents of the headers tell each behavior. This record tells why.
 | Both backends refuse a module that imports the private memory and gets none, with the same line. Thus one module gets one verdict. | Portable |
 | Through Bridge, no instance of a native module lacks the private memory. Only a direct call of `instance_create` can make that fault. | Explicit |
 | No new code or setting: BB-Native already refuses that case. | Minimal |
+| Each load of a module opens its own copy at a new path: `src/native_copy.c`. Thus 2 worlds have 2 sets of statics, as with BB-Wasm. | Portable |
+| The copy is made at load, and a round makes no copy. | Fast |
+| The workers of a split system share the image of their module. Bridge forbids a write of a global there, so a worker needs no copy. | Minimal |
+| A library beside the module is one library in the process, and the readme states it. | Explicit |
 
 ## 7. Tailor
 
@@ -88,3 +99,4 @@ A native library states no imports, and each of its macros reads the header. Thu
 | The table | `thread_local`, and a thread key on macOS: `include/bridge_native_self.h`. | dyld unloads an image with thread-local variables: then `thread_local` on each platform. |
 | A bad header | Slice 0 of 0: `include/bridge_native_slice.h`. | Bridge writes a header with such a slice for a reason that it states. |
 | No private memory | (a): `src/native_instance.c` refuses a module that imports the private memory and gets none, as BB-Wasm does. | A native module can state that it imports no private memory: then BB-Native makes its instance, as BB-Wasm does. |
+| Statics | (a): a copy of the library for each image, `src/native_copy.c`. | Bridge lets a split system write a global: then (b). |
