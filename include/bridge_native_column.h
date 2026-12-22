@@ -23,15 +23,11 @@ static inline uint8_t *bridge_native_column(const bridge_api_t *api,
     const bridge_header_t *h = bridge_native_get_header(api);
     uint32_t check = bridge_native_check_cell(api, &(bridge_native_cell_t){
         0, s->slot, s->field, s->width, store });
-    uint32_t kind;
     uint32_t base;
 
     if (check)
         bridge_native_fail(api, check);
     *stride = bridge_native_get_own(api, h->stride, s->slot);
-    kind = bridge_native_get_own(api, h->kind, s->slot);
-    if (kind != BRIDGE_TABLE && kind != BRIDGE_TOGGLE)
-        bridge_native_fail(api, BRIDGE_NATIVE_CHECK_COLUMN);
     base = bridge_native_get_column(api, s->slot, s->table);
     if (s->first + (uint64_t)s->count
         > bridge_native_get_table_rows(api, s->table))
@@ -48,12 +44,14 @@ static inline void bridge_native_column_get(const bridge_api_t *api,
     uint8_t *out = to;
     uint32_t i = 0;
 
+    if (!s->count)
+        return;
     if (stride == s->width) {
-        memcpy(out, from, (size_t)s->count * s->width);
+        memmove(out, from, (size_t)s->count * s->width);
         return;
     }
     while (i < s->count) {
-        memcpy(out + (size_t)i * s->width, from + (size_t)i * stride,
+        memmove(out + (size_t)i * s->width, from + (size_t)i * stride,
             s->width);
         i++;
     }
@@ -67,12 +65,14 @@ static inline void bridge_native_column_set(const bridge_api_t *api,
     const uint8_t *in = from;
     uint32_t i = 0;
 
+    if (!s->count)
+        return;
     if (stride == s->width) {
-        memcpy(to, in, (size_t)s->count * s->width);
+        memmove(to, in, (size_t)s->count * s->width);
         return;
     }
     while (i < s->count) {
-        memcpy(to + (size_t)i * stride, in + (size_t)i * s->width,
+        memmove(to + (size_t)i * stride, in + (size_t)i * s->width,
             s->width);
         i++;
     }

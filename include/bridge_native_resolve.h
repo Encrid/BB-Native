@@ -47,11 +47,11 @@ static inline uint32_t bridge_native_check_cell(const bridge_api_t *api,
 
     if (c->slot >= h->types)
         return (BRIDGE_NATIVE_CHECK_SLOT);
-    if (c->store && !bridge_native_get_own(api, h->write, c->slot))
-        check = BRIDGE_NATIVE_CHECK_WRITE;
-    else if (h->access && api->private_base[h->access + c->slot]
+    if (h->access && api->private_base[h->access + c->slot]
         < (c->store ? BRIDGE_WRITE : BRIDGE_READ))
         check = BRIDGE_NATIVE_CHECK_ACCESS;
+    else if (c->store && !bridge_native_get_own(api, h->write, c->slot))
+        check = BRIDGE_NATIVE_CHECK_WRITE;
     else if (c->field + (uint64_t)c->width
         > bridge_native_get_own(api, h->stride, c->slot))
         check = BRIDGE_NATIVE_CHECK_FIELD;

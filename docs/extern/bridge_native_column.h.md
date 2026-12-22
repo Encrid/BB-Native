@@ -13,23 +13,25 @@ BB-Wasm gives the same macros, with the same arguments and checks.
 ## The checks
 
 `bridge_native_column` checks the span once, before the copy writes a byte. A check that fails calls `bridge_native_fail`, as a read of one cell does: `docs/extern/bridge_native_api.h.md`, *A failed check*.
+The checks run in the order of the table, and the first that fails gives the check. BB-Wasm checks in the same order.
 
 | Condition | Check |
 | --- | --- |
 | The slot is not below the count of the declared types. | `BRIDGE_NATIVE_CHECK_SLOT` |
-| A copy in names a type outside the write grant of the module. | `BRIDGE_NATIVE_CHECK_WRITE` |
 | The terms of the system that runs do not grant the read of a copy out, or the write of a copy in. | `BRIDGE_NATIVE_CHECK_ACCESS` |
+| A copy in names a type outside the write grant of the module. | `BRIDGE_NATIVE_CHECK_WRITE` |
 | `field + width` is more than the stride of the type, as a sum of 64 bits. | `BRIDGE_NATIVE_CHECK_FIELD` |
-| The type is not a table or a toggle, or the table has no column of it. | `BRIDGE_NATIVE_CHECK_COLUMN` |
 | The table is past the last table. | `BRIDGE_NATIVE_CHECK_TABLE` |
+| The table has no column of the type. A type that is not a table or a toggle has no column. | `BRIDGE_NATIVE_CHECK_COLUMN` |
 | `first + count` is more than the row count, as a sum of 64 bits. A count of 0 copies nothing. | `BRIDGE_NATIVE_CHECK_ROW` |
 
-The memory of the module is not checked. `to` and `from` must hold `count` packed values of `width` bytes, as for `memcpy`.
+The memory of the module is not checked. `to` and `from` must hold `count` packed values of `width` bytes.
+A count of 0 returns after the checks, and copies nothing. The copy is a `memmove`, so `to` or `from` may overlap the shared memory.
 
 ## Functions
 
 | Function | Result |
 | --- | --- |
 | `bridge_native_column` | Checks a span, and gives the address of its first byte in the shared memory and the stride of the type. |
-| `bridge_native_column_get` | Copies the span into `to`. A field as wide as the stride makes one `memcpy`, and another field one `memcpy` for each row. |
-| `bridge_native_column_set` | Copies `from` into the span, in the same way. |
+| `bridge_native_column_get` | Copies the span into `to`. A field as wide as the stride makes one `memmove`, and another field one `memmove` for each row. It writes `count` times `width` bytes, and no other byte. |
+| `bridge_native_column_set` | Copies `from` into the span, in the same way. It writes the field of each row of the span, and no other byte. |
