@@ -15,6 +15,8 @@ static uint32_t spot;
 static uint32_t lit;
 static uint32_t mark;
 static uint32_t shade;
+static uint32_t spread;
+static uint32_t single;
 static uint32_t seen;
 static uint32_t copying;
 static uint32_t looking;
@@ -71,8 +73,14 @@ static void poke_bounds(uint32_t table, bool bad)
     } else if (probe == 27 || probe == 28) {
         c.first = bad ? UINT32_MAX : 0;
         c.count = 2;
+    } else if (probe >= 40) {
+        c.slot = probe == 40 ? mark : probe == 42 ? spread : single;
+        c.table = 1u << 20;
     }
-    if (probe == 21 || probe == 22)
+    if (probe == 27 || probe == 28 || probe >= 40)
+        (void)bridge_native_column(BRIDGE_NATIVE_SELF, &c, false,
+            &(uint32_t){});
+    else if (probe == 21 || probe == 22)
         bridge_native_column_set(BRIDGE_NATIVE_SELF, &c, (float[2]){ 50, 50 });
     else
         bridge_native_column_get(BRIDGE_NATIVE_SELF, &c, room);
@@ -127,7 +135,7 @@ BRIDGE_FUNC(copy)
     uint32_t table = BRIDGE_SPAN_TABLE(copying, 0);
     bool bad = probe % 2 == 1;
 
-    if (probe >= 30) {
+    if (probe >= 30 && probe <= 38) {
         copy_rows(table);
         return (0);
     }
@@ -158,8 +166,10 @@ BRIDGE_FUNC(look)
 
 static void declare_all(void)
 {
-    bridge_term_t terms[3] = {{ 0, BRIDGE_WRITE, BRIDGE_AND, 0 },
+    bridge_term_t terms[5] = {{ 0, BRIDGE_WRITE, BRIDGE_AND, 0 },
         { 0, BRIDGE_READ, BRIDGE_AND, 0 },
+        { 0, BRIDGE_READ, BRIDGE_OPTIONAL, 0 },
+        { 0, BRIDGE_READ, BRIDGE_OPTIONAL, 0 },
         { 0, BRIDGE_READ, BRIDGE_OPTIONAL, 0 }};
 
     spot = BRIDGE_COMPONENT("game:Spot", position_t, BRIDGE_DELETE,
@@ -174,8 +184,14 @@ static void declare_all(void)
         BRIDGE_TABLE, BRIDGE_ON_DESTROY_REMOVE);
     terms[0].slot = spot;
     terms[1].slot = lit;
+    spread = BRIDGE_COMPONENT("game:Spread", marked_t, BRIDGE_DELETE,
+        BRIDGE_DIRECT_INDEXED, BRIDGE_ON_DESTROY_REMOVE);
+    single = BRIDGE_COMPONENT("game:Single", marked_t, BRIDGE_DELETE,
+        BRIDGE_SINGLETON, BRIDGE_ON_DESTROY_REMOVE);
     terms[2].slot = mark;
-    copying = BRIDGE_ADD_SYSTEM("copy", "copy", terms, 3, nullptr, 0,
+    terms[3].slot = spread;
+    terms[4].slot = single;
+    copying = BRIDGE_ADD_SYSTEM("copy", "copy", terms, 5, nullptr, 0,
         nullptr, 0);
     terms[0].access = BRIDGE_READ;
     looking = BRIDGE_ADD_SYSTEM("look", "look", terms, 1, nullptr, 0,

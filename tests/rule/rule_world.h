@@ -14,6 +14,7 @@ constexpr uint32_t RULE_COLUMNS = 256;
 constexpr uint32_t RULE_STRIDES = 512;
 constexpr uint32_t RULE_WRITES = 640;
 constexpr uint32_t RULE_ACCESS = 768;
+constexpr uint32_t RULE_KINDS = 832;
 constexpr uint32_t RULE_ROWS = 64;
 constexpr uint32_t RULE_CELLS = 1'024;
 

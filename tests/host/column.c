@@ -20,11 +20,12 @@ void test_run_column(host_t *h)
     h->cfg.phases = TEST_COLUMN_PHASES;
     h->cfg.phase_count = 2;
     h->cfg.budget.sparse_sets = 1;
+    h->cfg.budget.direct_indexed = 1;
     probe.v.i = strtol(h->arg, &end, 10);
     if (host_open(h))
         return;
     host_state_native(&a, "game:column@0.1.0", *end == 'w' ? NCOLUMN_WIDE_PATH
-        : NCOLUMN_PATH);
+        : *end == 'k' ? NCOLUMN_KIND_PATH : NCOLUMN_PATH);
     a.cfg.spawns = 16;
     a.cfg.settings = &probe;
     a.cfg.setting_count = 1;
