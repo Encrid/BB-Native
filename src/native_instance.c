@@ -10,32 +10,22 @@
 
 #include "native_inside.h"
 
-static bool native_holds_header(uint64_t len, uint32_t size,
-    backend_err_t *err)
-{
-    if (len >= size)
-        return (true);
-    snprintf(err->text, sizeof(err->text), "the private memory has %llu "
-        "bytes, and its header needs %u", (unsigned long long)len, size);
-    return (false);
-}
-
 static bool native_knows_header(const uint8_t *private_base, uint64_t len,
     backend_err_t *err)
 {
     uint32_t size = 0;
+    uint32_t needs = sizeof(bridge_header_t);
 
-    if (private_base && !native_holds_header(len, sizeof(bridge_header_t),
-            err))
-        return (false);
-    if (private_base)
+    if (private_base && len >= needs)
         memcpy(&size, private_base + offsetof(bridge_header_t, size),
             sizeof(size));
-    if (size == sizeof(bridge_header_t))
+    needs = size == BRIDGE_HEADER_SPLIT ? BRIDGE_HEADER_SPLIT : needs;
+    if (size == needs && len >= needs)
         return (true);
-    if (size == BRIDGE_HEADER_SPLIT)
-        return (native_holds_header(len, size, err));
-    if (!private_base)
+    if (private_base && len < needs)
+        snprintf(err->text, sizeof(err->text), "the private memory has %llu "
+            "bytes, and its header needs %u", (unsigned long long)len, needs);
+    else if (!private_base)
         snprintf(err->text, sizeof(err->text), "the instance has no private "
             "memory, so it has no header");
     else
@@ -45,37 +35,29 @@ static bool native_knows_header(const uint8_t *private_base, uint64_t len,
     return (false);
 }
 
-/*
-** Takes one memory that the caller gives. A memory of another field stays
-** unused. A memory of a known field in another namespace, or a second one of
-** a field, is refused.
-*/
 static bool native_take_memory(backend_instance_t *i,
     const backend_memory_import_t *given, backend_err_t *err)
 {
-    uint8_t **base = nullptr;
+    uint8_t **base = !strcmp(given->field, BRIDGE_SHARED)
+        ? &i->api.shared_base : !strcmp(given->field, BRIDGE_PRIVATE)
+        ? &i->api.private_base : nullptr;
 
-    if (!strcmp(given->field, BRIDGE_SHARED))
-        base = &i->api.shared_base;
-    if (!strcmp(given->field, BRIDGE_PRIVATE))
-        base = &i->api.private_base;
     if (!base)
         return (true);
-    if (strcmp(given->ns, BRIDGE_NAMESPACE)) {
+    if (!strcmp(given->ns, BRIDGE_NAMESPACE) && !*base) {
+        *base = given->memory->ptr;
+        i->private_len = base == &i->api.private_base
+            ? given->memory->len : i->private_len;
+        return (true);
+    }
+    if (strcmp(given->ns, BRIDGE_NAMESPACE))
         snprintf(err->text, sizeof(err->text), "cannot give a module the "
             "memory it imports: the memory '%s' is of '%s', not of '%s'",
             given->field, given->ns, BRIDGE_NAMESPACE);
-        return (false);
-    }
-    if (*base) {
+    else
         snprintf(err->text, sizeof(err->text), "cannot give a module the "
             "memory it imports: the memory '%s' comes 2 times", given->field);
-        return (false);
-    }
-    *base = given->memory->ptr;
-    if (base == &i->api.private_base)
-        i->private_len = given->memory->len;
-    return (true);
+    return (false);
 }
 
 BACKEND_EXPORT backend_instance_t *instance_create(backend_module_t *m,

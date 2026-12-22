@@ -15,11 +15,6 @@ why = "Each coding guide states each of its rules in full, for a reader of one l
 
 [[style.exception]]
 rule = "G4"
-path = "include/bridge_module.h"
-why = "init and reload set the table of the module once, and each export of the module reads it."
-
-[[style.exception]]
-rule = "G4"
 path = "include/bridge_native_self.h"
 why = "Each call of BRIDGE_FUNC sets the table of its thread, and the macros of the module read it."
 
