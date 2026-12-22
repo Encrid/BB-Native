@@ -57,7 +57,7 @@ bool native_knows_header(const backend_memory_import_t *given,
         memcpy(&size, (const uint8_t *)p->ptr
             + offsetof(bridge_header_t, size), sizeof(size));
     needs = size == BRIDGE_HEADER_SPLIT ? BRIDGE_HEADER_SPLIT : needs;
-    if (p && size == needs && len >= needs)
+    if (p && (NATIVE_ANY_HEADER || size == needs) && len >= needs)
         return (true);
     return (refuse_header(len, size, p ? needs : 0, err));
 }

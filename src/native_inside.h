@@ -16,7 +16,7 @@
 
     #if (defined(NATIVE_CUT_LENGTH) || defined(NATIVE_CUT_ADOPT) \
         || defined(NATIVE_CUT_CASE) || defined(NATIVE_CUT_RUN_ON) \
-        || defined(NATIVE_CUT_NESTED)) \
+        || defined(NATIVE_CUT_NESTED) || defined(NATIVE_CUT_HEADER_SIZE)) \
         && !defined(BRIDGE_NATIVE_TEST_BUILD)
         #error NATIVE_CUT_* is for the test build of BB-Native only
     #endif
@@ -44,6 +44,11 @@ constexpr bool NATIVE_RUN_ON = false;
 constexpr bool NATIVE_NESTED_LEAKS = true;
     #else
 constexpr bool NATIVE_NESTED_LEAKS = false;
+    #endif
+    #ifdef NATIVE_CUT_HEADER_SIZE
+constexpr bool NATIVE_ANY_HEADER = true;
+    #else
+constexpr bool NATIVE_ANY_HEADER = false;
     #endif
 
     #ifdef _WIN32

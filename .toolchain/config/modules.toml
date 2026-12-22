@@ -308,6 +308,30 @@ path = true
 variants = [{ name = "ncolumn_wide", sources = ["tests/modules/ncolumn.c"], flags = ["{hidden}", "{system_defines}", "-include", "cut_wide.h"], inputs = ["{out}/cuts/cut_wide.h"] }, { name = "ncolumn_kind", sources = ["tests/modules/ncolumn.c"], flags = ["{hidden}", "{system_defines}", "-include", "cut_kind.h"], inputs = ["{out}/cuts/cut_kind.h"] }]
 
 [[modules]]
+name = "cut_resolve_row"
+kind = "cut"
+folder = "cuts"
+sources = ["include/bridge_native_resolve.h"]
+flags = ['''
+    if (row >= bridge_native_get_table_rows(api, table))
+        bridge_native_fail(api, BRIDGE_NATIVE_CHECK_ROW);
+''']
+
+[[modules]]
+name = "twin_column"
+path = true
+
+[[modules]]
+name = "twin_statics"
+path = true
+
+[[modules]]
+name = "twin_gen"
+sources = ["tests/modules/twin_gen.c"]
+path = true
+variants = [{ name = "twin_gen_blind", sources = ["tests/modules/twin_gen.c"], flags = ["{hidden}", "{system_defines}", "-include", "cut_resolve_row.h"], inputs = ["{out}/cuts/cut_resolve_row.h"] }]
+
+[[modules]]
 name = "twin_sort"
 sources = ["tests/modules/twin_sort.c"]
 path = true
@@ -609,3 +633,8 @@ include = ["{bridge}/include", "include", "tests/rule_sdk", "{toolchain}/runtime
 defines = ['CUT_LEND="cut_lend.h"', 'CUT_TAKE="cut_take.h"', 'CUT_ASK="cut_ask.h"', 'CUT_BOUNDS="cut_bounds.h"', 'CUT_ALIVE="cut_alive.h"', 'CUT_STALE="cut_stale.h"', 'CUT_LACK="cut_lack.h"', 'CUT_ROOM="cut_room.h"']
 inputs = ["{out}/cuts/cut_lend.h", "{out}/cuts/cut_take.h", "{out}/cuts/cut_ask.h", "{out}/cuts/cut_bounds.h", "{out}/cuts/cut_alive.h", "{out}/cuts/cut_stale.h", "{out}/cuts/cut_lack.h", "{out}/cuts/cut_room.h"]
 flags = ["{system_defines}"]
+
+[[modules]]
+name = "twin_rows"
+path = true
+variants = [{ name = "twin_rows_blind", sources = ["tests/modules/twin_rows.c"], defines = ["BRIDGE_NATIVE_TEST_CUT_BOUND=1", "BRIDGE_NATIVE_TEST_BUILD=1"] }]
