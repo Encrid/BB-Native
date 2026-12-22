@@ -31,6 +31,11 @@ A probe of the preprocessor gives `first`, and `BRIDGE_NATIVE_STARTS(name)` runs
 
 The instances of one library share its globals. The slices of a split system run at once, on the instance of the module and on its workers, and each has its own table.
 A global table would be a race between the slices, so the table is of each thread: `thread_local`, or a thread key on macOS: https://github.com/Encrid/Bridge/blob/v0.18.1/docs/decisions/split_systems.md.
+On macOS, an image with a thread-local variable never unloads, so a reload would keep each old image. `docs/decisions/native_choices.md` gives the choice and its needs.
+
+A native split system writes no global of its module. Its slices share the globals and run at once, so such a write is a race: https://github.com/Encrid/Bridge/blob/v0.18.1/docs/decisions/split_systems.md?plain=1#L128.
+A module keeps its state in the world, not in a global. A rollback restores the world only, so state in a global breaks it: https://github.com/Encrid/Bridge/blob/v0.18.1/docs/decisions/net_blocks.md?plain=1#L165.
+
 Bridge calls `init` or `reload` before the other exports, and runs no `init` on a worker. Thus `bridge_native_started` is set before each read, and the slices only read it.
 
 The macros reach the table through `bridge_native_get_self()`, as `BRIDGE_NATIVE_SELF`.
