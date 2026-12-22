@@ -269,6 +269,30 @@ path = true
 variants = [{ name = "ncolumn_wide", sources = ["tests/modules/ncolumn.c"], flags = ["{hidden}", "{system_defines}", "-include", "cut_wide.h"], inputs = ["{out}/cuts/cut_wide.h"] }, { name = "ncolumn_kind", sources = ["tests/modules/ncolumn.c"], flags = ["{hidden}", "{system_defines}", "-include", "cut_kind.h"], inputs = ["{out}/cuts/cut_kind.h"] }]
 
 [[modules]]
+name = "cut_row"
+kind = "cut"
+folder = "cuts"
+sources = ["include/bridge_native_resolve.h"]
+flags = ['''
+    if (row >= bridge_native_get_table_rows(api, table))
+        bridge_native_fail(api, BRIDGE_NATIVE_CHECK_ROW);
+''']
+
+[[modules]]
+name = "twin_column"
+path = true
+
+[[modules]]
+name = "twin_statics"
+path = true
+
+[[modules]]
+name = "twin_gen"
+sources = ["tests/modules/twin_gen.c"]
+path = true
+variants = [{ name = "twin_gen_blind", sources = ["tests/modules/twin_gen.c"], flags = ["{hidden}", "{system_defines}", "-include", "cut_row.h"], inputs = ["{out}/cuts/cut_row.h"] }]
+
+[[modules]]
 name = "twin_sort"
 sources = ["tests/modules/twin_sort.c"]
 path = true
@@ -381,3 +405,8 @@ sources = ["tests/modules/nreach.c"]
 defines = ["DIR=7"]
 variants = [{ name = "nreach_bare", defines = ["DIR=0"] }]
 path = true
+
+[[modules]]
+name = "twin_rows"
+path = true
+variants = [{ name = "twin_rows_blind", sources = ["tests/modules/twin_rows.c"], defines = ["BRIDGE_NATIVE_TEST_CUT_BOUND=1", "BRIDGE_NATIVE_TEST_BUILD=1"] }]

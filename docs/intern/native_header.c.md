@@ -14,6 +14,10 @@ It refuses an instance with no private memory with the other line there, since e
 The define `NATIVE_CUT_LENGTH` makes the constant `NATIVE_LONGER` of `src/native_inside.h` true, else it is false.
 The test build `bridge_native_longer` sets it, and the test program loads that build for the mode `rules-header-longer`. Then the check reads each private memory as a long one, and the case of the generated headers must fail.
 
+The define `NATIVE_CUT_HEADER_SIZE` makes the constant `NATIVE_ANY_HEADER` true, else it is false.
+With it, the check takes a header of any size that the private memory holds.
+The test build `bridge_native_blind` sets it, for the false of the twin rows on the size of the header.
+
 ## The memories
 
 `native_take_memory` points the table at a memory `shared` or `private` of `bridge`. It skips a memory of another field.
