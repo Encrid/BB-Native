@@ -513,6 +513,8 @@ rows = [
     { name = "bridge_api_t-send-set-reaches-the-entry", in = "find-send-set", claims = { line = ["find-send-set: found 7"] }, false = "find-send-unset" },
     { name = "module_compile-two-images-of-one-module-each-have-their-own-statics", in = "statics-two-images", claims = { has = ["the first instance counts 1, the second 1"] }, false = "statics-one-image" },
     { name = "instance_create-two-instances-of-one-image-share-its-statics", in = "statics-one-image", claims = { has = ["the first instance counts 1, the second 2"] }, false = "statics-two-images" },
+    { name = "BRIDGE_FUNC-a-second-instance-of-one-image-with-no-init-of-its-own-fails-the-check", in = "started-second", claims = { has = ["the module failed a check: a function before an init or a reload of BRIDGE_FUNC"] }, false = "started-own" },
+    { name = "BRIDGE_FUNC-a-second-instance-of-one-image-after-its-own-init-runs", in = "started-own", claims = { has = ["the second instance walks 10 rows"] }, false = "started-second" },
     { name = "native_copy_open-two-backends-in-a-process-copy-into-a-new-folder", in = "copies-one-library", claims = { matches = ["the second backend copies into a new folder"] }, false = "copies-two-libraries" },
 ]
 

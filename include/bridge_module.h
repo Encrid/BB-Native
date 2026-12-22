@@ -14,20 +14,18 @@
 
     #define BRIDGE_MODULE_NATIVE
 
-extern bool bridge_native_started;
-
 static inline void bridge_native_start(const bridge_api_t *api, bool first)
 {
     bridge_native_set_self(api);
     if (first)
-        bridge_native_started = true;
-    if (!bridge_native_started)
+        ((bridge_api_t *)api)->started = true;
+    if (!api->started)
         bridge_native_fail(api, BRIDGE_NATIVE_CHECK_START);
 }
 
     #define BRIDGE_MODULE \
         BRIDGE_NATIVE_SELF_STATE \
-        bool bridge_native_started = false
+        static_assert(sizeof(bridge_api_t) > 0)
     #define BRIDGE_NATIVE_SELF bridge_native_get_self()
 
     #define BRIDGE_NATIVE_FIRST_init ~, true

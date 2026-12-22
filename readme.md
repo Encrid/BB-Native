@@ -53,7 +53,7 @@ Each copy is a library of its own, with its own globals. Thus a reload runs side
 - A library beside the module, such as SDL3, is one library in the process, for the two copies.
 
 The workers of a split system are instances of the image of the module, so they share its copy and its globals.
-`instance_copy` thus copies nothing, and the slices of a system run at once in one library: `docs/extern/bridge_module.h.md`, *The table of the module*.
+`instance_copy` thus copies only the flag `started` of the table, and the slices of a system run at once in one library: `docs/extern/bridge_module.h.md`, *The table of the module*.
 
 Thus the backend never holds the file of the host open:
 
