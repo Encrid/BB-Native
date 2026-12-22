@@ -19,10 +19,10 @@ It finds zig as the toolchain does, with `zig_found` of `.toolchain/tools/fetch.
 
 With `--rows` as its first argument, it is the program of a table: `docs/contributing/tests.md`, *Tables*.
 It reads one row on each line of its standard input: the defines of that row, split by spaces. Each word of a row starts with `-D`.
-For each row, it compiles the source with the arguments and these defines. It prints the lines that the compiler writes and that are not empty, then `status <status of the compiler>`, then an empty line.
+It reads all the rows, then compiles the source with the arguments and the defines of each row, all the rows at the same time. A compile that fails is not cached, so one compile after the other would make a table slow. For each row, it prints the lines that the compiler writes and that are not empty, then `status <status of the compiler>`, then an empty line.
 
 A row with a word that does not start with `-D` is not compiled. Its answer is a line that names the word, then an empty line. Thus a word with no `-D` never becomes an include folder, and a define is never lost.
-It exits with 0 when its input ends.
+It answers the rows in their order, and exits with 0.
 `--rows` in any other place stops the tool before it compiles.
 
 ## The cases
