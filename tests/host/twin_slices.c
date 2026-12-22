@@ -14,17 +14,21 @@ static const char *const TEST_SLICES_PHASES[] = { "act", "walk" };
 ** Loads a module whose system walk is of BRIDGE_RUN_SPLIT, with the split
 ** of the digit of the argument, on a pool of 4 threads, and runs one frame.
 ** The letter picks the module: w for the walk of the slices, s for the table
-** of each thread, p for one global table.
+** of each thread, p for one global table. n is w on a build of the backend
+** with no BACKEND_COPY.
 */
 void test_run_slices(host_t *h)
 {
     bridge_artifact_t a;
-    const char *path = h->arg[0] == 'w' ? TWIN_SLICES_PATH
-        : h->arg[0] == 's' ? NSLICES_SELF_PATH : NSLICES_PLAIN_PATH;
+    const char *path = h->arg[0] == 'w' || h->arg[0] == 'n'
+        ? TWIN_SLICES_PATH : h->arg[0] == 's' ? NSLICES_SELF_PATH
+        : NSLICES_PLAIN_PATH;
 
     h->cfg.phases = TEST_SLICES_PHASES;
     h->cfg.phase_count = 2;
     h->cfg.threads = 4;
+    if (h->arg[0] == 'n')
+        h->backends[0].library = BRIDGE_NATIVE_NOCOPY_PATH;
     if (host_open(h))
         return;
     host_state_native(&a, "game:slices@0.1.0", path);

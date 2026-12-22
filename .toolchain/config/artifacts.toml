@@ -7,6 +7,7 @@ sources = ["src/*.c"]
 include = ["{bridge}/include", "src", "include", "{bridge_os}/include"]
 flags = ["{hidden}", "{system_defines}", "{system_libraries}"]
 link = ["{bridge_os}/os.a"]
+variants = [{ name = "bridge_native_nocopy", test = true, sources = ["src/*.c", "tests/backend/nocopy.c"], defines = ["backend_get_capabilities=native_stated_capabilities"] }]
 
 [[artifact]]
 name = "native-host"
