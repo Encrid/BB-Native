@@ -91,7 +91,7 @@ static inline uint64_t native_enter(const bridge_api_t *api,
     if (!i->fns[entry](i->uds[entry], args, &result))
         return (result);
     i->refused = 1;
-    return (0);
+    NATIVE_JUMP(*i->jump);
 }
 
 [[nodiscard]] void *native_allocate(size_t size, const char *what,

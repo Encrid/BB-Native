@@ -23,7 +23,7 @@ It records the jump point of the call, and the first check that failed during it
 It finds the instance from the table pointer through `native_get_instance`, because the table is a member of the instance.
 It answers zero when no call is running, when an entry has already refused, or when the entry is unset.
 It answers zero when the caller runs on another thread, so a foreign callback reaches nothing.
-Once an entry refuses, every later entry answers zero until the call returns, and Bridge then fails the invocation.
+Once an entry refuses, `native_enter` jumps back into `call`, as a failed check does and as BB-Wasm traps, and Bridge fails the invocation.
 
 ## Functions
 
