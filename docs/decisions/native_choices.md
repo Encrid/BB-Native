@@ -42,7 +42,7 @@ readme.md, *The copies*
 ## 3. References
 
 - Bridge, the split systems: https://github.com/Encrid/Bridge/blob/v0.18.1/docs/decisions/split_systems.md.
-- BB-Wasm, `wasm_knows_header`: https://github.com/Encrid/BB-Wasm/blob/v0.20.1/src/wasm_header.c. It refuses a module that imports the private memory and gets none. It makes the instance of a module that imports no private memory.
+- BB-Wasm, `wasm_knows_header`: https://github.com/Encrid/BB-Wasm/blob/v0.21.0/src/wasm_header.c. It refuses a module that imports the private memory and gets none. It makes the instance of a module that imports no private memory.
 - Bridge lends the memories that `module_list_imports` gives: https://github.com/Encrid/Bridge/blob/v0.18.1/src/module/module_instance.c.
 - C23, `thread_local`: ISO/IEC 9899:2024, the storage-class specifiers.
 - POSIX, `pthread_key_create`: https://pubs.opengroup.org/onlinepubs/9799919799/functions/pthread_key_create.html.
@@ -91,13 +91,15 @@ The documents of the headers tell each behavior. This record tells why.
 | The workers of a split system share the image of their module. Bridge forbids a write of a global there, so a worker needs no copy. | Minimal |
 | A library beside the module is one library in the process, and the readme states it. | Explicit |
 | The copy gets each library beside the module, so the loader finds each one on each system. | Portable |
-| A load links no file that the loader does not need. With 111 other files beside it, a load takes 23 ms in place of 117 ms. | Fast, Scalable |
+| A load links no file that the loader does not need. With 110 other files beside it, of which 6 are libraries, the copy gets 6 links: the case `native_give_beside-the-copy-links-the-6-libraries-of-110-files`. | Fast, Scalable |
 | The suffix of the system finds a library with no parser of the formats of the images. | Minimal |
 
 ## 7. Tailor
 
 A Wasm module states its imports, so it can import no private memory. BB-Wasm then makes its instance with no header.
 A native library states no imports, and each of its macros reads the header. Thus BB-Native states the private memory for each module, and no native module is of that kind.
+
+Windows and macOS find a file with no regard to case. So the suffix of a library beside a module, as `OpenAL32.DLL`, is compared with no case there: `src/native_siblings.c`.
 
 ## 8. Conclusion
 
@@ -108,3 +110,4 @@ A native library states no imports, and each of its macros reads the header. Thu
 | No private memory | (a): `src/native_instance.c` refuses a module that imports the private memory and gets none, as BB-Wasm does. | A native module can state that it imports no private memory: then BB-Native makes its instance, as BB-Wasm does. |
 | Statics | (a): a copy of the library for each image, `src/native_copy.c`. | Bridge lets a split system write a global: then (b). |
 | Files beside | (b): `src/native_siblings.c`. | A module needs a file beside its copy that is not a library, for a reason that a record states: then (a). |
+| The order of the refusals of an instance | The header first, then a null memory, the namespace and a second memory, in the order of the memories, with the texts of BB-Wasm: `src/native_instance.c`. Thus the same bad input gets the same text on both backends. | Bridge states another order for each backend. |
