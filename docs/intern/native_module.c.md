@@ -14,7 +14,7 @@ A library has no import section, so `module_list_imports` always names the share
 
 | Function | Result |
 | --- | --- |
-| `memory_release` | Does nothing, since the handle is the block, which Bridge owns. |
+| `memory_release` | Frees the handle. The block stays, since Bridge owns it. |
 | `module_compile` | Opens a copy of the library of the path. Gives the image, or null with `err` that tells why. |
 | `module_list_imports` | Writes up to `max` imports and gives two: the shared memory and the private memory. |
 | `module_destroy` | Deletes the thread key with `native_drop_key` of `src/native_key.c`, closes the library, removes its copy, and frees the image. |
