@@ -204,7 +204,7 @@ sources = ["tests/modules/twin_check.c"]
 path = true
 
 [[modules]]
-name = "wide"
+name = "cut_wide"
 kind = "cut"
 test = true
 folder = "cuts"
@@ -212,7 +212,7 @@ sources = ["include/bridge_native_column.h"]
 flags = ["    if (s->first + (uint64_t)s->count\n", "    if (s->first + s->count\n"]
 
 [[modules]]
-name = "order"
+name = "cut_order"
 kind = "cut"
 test = true
 folder = "cuts"
@@ -232,7 +232,7 @@ flags = ['''
 ''']
 
 [[modules]]
-name = "kind"
+name = "cut_kind"
 kind = "cut"
 test = true
 folder = "cuts"
@@ -245,7 +245,7 @@ flags = ['''
 ''']
 
 [[modules]]
-name = "stride"
+name = "cut_stride"
 kind = "cut"
 test = true
 folder = "cuts"
@@ -259,14 +259,14 @@ test = true
 folder = ""
 sources = ["tests/rule/*.c"]
 include = ["{bridge}/include", "include", "tests/rule", "{toolchain}/runtime"]
-defines = ['CUT_WIDE="{out}/cuts/wide.h"', 'CUT_ORDER="{out}/cuts/order.h"', 'CUT_KIND="{out}/cuts/kind.h"', 'CUT_STRIDE="{out}/cuts/stride.h"']
-inputs = ["{out}/cuts/wide.h", "{out}/cuts/order.h", "{out}/cuts/kind.h", "{out}/cuts/stride.h"]
+defines = ['CUT_WIDE="cut_wide.h"', 'CUT_ORDER="cut_order.h"', 'CUT_KIND="cut_kind.h"', 'CUT_STRIDE="cut_stride.h"']
+inputs = ["{out}/cuts/cut_wide.h", "{out}/cuts/cut_order.h", "{out}/cuts/cut_kind.h", "{out}/cuts/cut_stride.h"]
 flags = ["{system_defines}"]
 
 [[modules]]
 name = "ncolumn"
 path = true
-variants = [{ name = "ncolumn_wide", sources = ["tests/modules/ncolumn.c"], flags = ["{hidden}", "{system_defines}", "-include", "{out}/cuts/wide.h"], inputs = ["{out}/cuts/wide.h"] }, { name = "ncolumn_kind", sources = ["tests/modules/ncolumn.c"], flags = ["{hidden}", "{system_defines}", "-include", "{out}/cuts/kind.h"], inputs = ["{out}/cuts/kind.h"] }]
+variants = [{ name = "ncolumn_wide", sources = ["tests/modules/ncolumn.c"], flags = ["{hidden}", "{system_defines}", "-include", "cut_wide.h"], inputs = ["{out}/cuts/cut_wide.h"] }, { name = "ncolumn_kind", sources = ["tests/modules/ncolumn.c"], flags = ["{hidden}", "{system_defines}", "-include", "cut_kind.h"], inputs = ["{out}/cuts/cut_kind.h"] }]
 
 [[modules]]
 name = "twin_sort"
