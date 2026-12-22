@@ -494,7 +494,7 @@ rows = [
     { name = "define_func-another-namespace-refused", in = "teleport", claims = { matches = ["another namespace is refused: the native SDK has no entry 'spawn'"] }, false = "declare" },
     { name = "native_enter-an-entry-that-is-set-runs", in = "enter-set", claims = { line = ["enter-set: init 85, calls 2"] }, false = "enter-unset" },
     { name = "native_enter-an-unset-entry-gives-0", in = "enter-unset", claims = { line = ["enter-unset: init 0, calls 0"] }, false = "enter-set" },
-    { name = "native_enter-after-a-refusal-each-entry-gives-0", in = "enter-refused", claims = { line = ["enter-refused: init 0, calls 1"] }, false = "enter-set" },
+    { name = "native_enter-a-refused-entry-stops-the-call", in = "enter-refused", claims = { line = ["enter-refused: init -2, calls 1"] }, false = "enter-refused-runon" },
     { name = "native_enter-an-entry-after-its-call-returned-gives-0", in = "enter-late", claims = { line = ["late 0, calls 2"] }, false = "enter-set" },
     { name = "bridge_native_get_slice-a-slice-not-below-its-count-walks-no-row", in = "slice-rows", claims = { line = ["a header of 152 bytes with slice 2 of 2: walks 0 of 10 rows"] }, false = "slice-old" },
     { name = "bridge_native_get_slice-a-count-of-0-walks-no-row", in = "slice-rows", claims = { line = ["a header of 152 bytes with slice 0 of 0: walks 0 of 10 rows"] }, false = "slice-old" },
@@ -574,6 +574,7 @@ rows = [
     { name = "NATIVE_CUT_LENGTH-with-no-test-build-stops-the-compile", in = "-DNATIVE_CUT_LENGTH=1", claims = { has = ["error: NATIVE_CUT_* is for the test build of BB-Native only"], line = ["status 1"] }, false = "-DNATIVE_CUT_LENGTH=1 -DBRIDGE_NATIVE_TEST_BUILD=1" },
     { name = "NATIVE_CUT_ADOPT-with-no-test-build-stops-the-compile", in = "-DNATIVE_CUT_ADOPT=1", claims = { has = ["error: NATIVE_CUT_* is for the test build of BB-Native only"], line = ["status 1"] }, false = "-DNATIVE_CUT_ADOPT=1 -DBRIDGE_NATIVE_TEST_BUILD=1" },
     { name = "NATIVE_CUT_CASE-with-no-test-build-stops-the-compile", in = "-DNATIVE_CUT_CASE=1", claims = { has = ["error: NATIVE_CUT_* is for the test build of BB-Native only"], line = ["status 1"] }, false = "-DNATIVE_CUT_CASE=1 -DBRIDGE_NATIVE_TEST_BUILD=1" },
+    { name = "NATIVE_CUT_RUN_ON-with-no-test-build-stops-the-compile", in = "-DNATIVE_CUT_RUN_ON=1", claims = { has = ["error: NATIVE_CUT_* is for the test build of BB-Native only"], line = ["status 1"] }, false = "-DNATIVE_CUT_RUN_ON=1 -DBRIDGE_NATIVE_TEST_BUILD=1" },
     { name = "compile_one-a-row-word-with-no-D-is-refused-and-not-compiled", in = "BRIDGE_NATIVE_TEST_BUILD=1", claims = { line = ["compile_one: BRIDGE_NATIVE_TEST_BUILD=1 is not a define, and a row holds only -D<name> words"], lacks = ["status"] }, false = "-DBRIDGE_NATIVE_TEST_BUILD=1" },
 ]
 

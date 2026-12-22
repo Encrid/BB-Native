@@ -84,9 +84,10 @@ static int enter(const backend_api_t *api, backend_t *be, const char *mode)
     backend_instance_t *two = nullptr;
 
     calls = 0;
-    refusing = !strcmp(mode, "enter-refused");
+    refusing = !strncmp(mode, "enter-refused", 13);
     one = m ? made(api, m, strcmp(mode, "enter-unset")) : nullptr;
-    printf("%s: init %d, calls %d\n", mode, called(api, one, "init"), calls);
+    printf("%.*s: init %d, calls %d\n", (int)strcspn(mode + 6, "-") + 6,
+        mode, called(api, one, "init"), calls);
     if (m && !strcmp(mode, "enter-late")) {
         two = made(api, m, true);
         printf("late %d, calls %d\n", called(api, two, "late"), calls);
@@ -314,7 +315,8 @@ static int run(int argc, char **argv)
     backend_module_t *m;
     void *lib = backend_open(argc > 1 && !strcmp(argv[1], "rules-header-longer")
         ? BRIDGE_NATIVE_LONGER_PATH : argc > 1 && strstr(argv[1], "-unchecked")
-        ? BRIDGE_NATIVE_UNCHECKED_PATH : BRIDGE_NATIVE_PATH, &api, &err);
+        ? BRIDGE_NATIVE_UNCHECKED_PATH : argc > 1 && strstr(argv[1], "-runon")
+        ? BRIDGE_NATIVE_RUNON_PATH : BRIDGE_NATIVE_PATH, &api, &err);
     int failed;
 
     if (!lib)
