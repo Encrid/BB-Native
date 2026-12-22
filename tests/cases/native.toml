@@ -452,6 +452,8 @@ rows = [
     { name = "bridge_native_get_slice-a-slice-not-below-its-count-walks-no-row", in = "slice-rows", claims = { line = ["a header of 152 bytes with slice 2 of 2: walks 0 of 10 rows"] }, false = "slice-old" },
     { name = "bridge_native_get_slice-a-count-of-0-walks-no-row", in = "slice-rows", claims = { line = ["a header of 152 bytes with slice 0 of 0: walks 0 of 10 rows"] }, false = "slice-old" },
     { name = "bridge_native_get_slice-a-header-of-148-bytes-walks-all-the-rows", in = "slice-rows", claims = { line = ["a header of 148 bytes: walks 10 of 10 rows"] }, false = "slice-blind" },
+    { name = "bridge_native_get_slice-generated-slices-walk-the-rows-of-BB-Wasm", in = "rules-slice", claims = { has = ["the slice rule: 64 seeds hold of 64"] }, false = "rules-slice-unbound" },
+    { name = "instance_create-generated-headers-are-refused-with-a-message-or-made-as-BB-Wasm-makes-them", in = "rules-header", claims = { has = ["the header rule: 64 seeds hold of 64"] }, false = "rules-header-136" },
     { name = "instance_create-a-header-of-another-size-refused", in = "header-200", claims = { has = ["the header has 200 bytes, and this backend knows only a header of 148 or 152"] }, false = "header-148" },
     { name = "instance_create-a-header-of-an-older-Bridge-refused", in = "header-136", claims = { has = ["the header has 136 bytes, and this backend knows only a header of 148 or 152"] }, false = "header-148" },
     { name = "instance_create-a-header-of-148-bytes-made", in = "header-148", claims = { matches = ["(?m): made$"] }, false = "header-136" },
