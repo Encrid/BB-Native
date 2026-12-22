@@ -8,7 +8,6 @@ It does the steps of the accessors of BB-Wasm. Each check that traps there fails
 `bridge_native_resolve(api, c)` gives the address of the field that `c` names. It is always inlined, for the cost.
 `bridge_native_check_cell(api, c)` checks 4 conditions in this order: the slot, the access of the system that runs, the write grant, and the field.
 The field must fit the stride of the slot. It gives the first failed check, or 0.
-BB-Wasm checks in the same order.
 
 While a system or an observer runs, `access` of the header points at its row of access: a byte for each slot.
 A read needs `BRIDGE_READ` or more there, and a write needs `BRIDGE_WRITE`. Else the check `BRIDGE_NATIVE_CHECK_ACCESS` fails.
