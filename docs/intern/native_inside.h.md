@@ -18,7 +18,8 @@ It records the jump point of the call, and the first check that failed during it
 `native_end_thread` ends the thread that runs it: `ExitThread` on Windows, and `pthread_exit` elsewhere.
 
 The defines `NATIVE_CUT_LENGTH`, `NATIVE_CUT_ADOPT` and `NATIVE_CUT_CASE` make the constants `NATIVE_LONGER`, `NATIVE_ANY_BLOCK` and `NATIVE_CASED` true, for the false of a row.
-A compile that sets one without `BRIDGE_NATIVE_TEST_BUILD` stops with `#error NATIVE_CUT_* is for the test build of BB-Native only`. Thus no build outside the tests holds a cut: the case `a cut of the backend with no test build stops the compile`. Its table tests the 3 defines, one in a row.
+The define `NATIVE_CUT_RUN_ON` makes the constant `NATIVE_RUN_ON` true: a refused entry then answers zero and the module runs on.
+A compile that sets one without `BRIDGE_NATIVE_TEST_BUILD` stops with `#error NATIVE_CUT_* is for the test build of BB-Native only`. Thus no build outside the tests holds a cut: the case `a cut of the backend with no test build stops the compile`. Its table tests the 4 defines, one in a row.
 
 ## The invariant
 
@@ -26,7 +27,7 @@ A compile that sets one without `BRIDGE_NATIVE_TEST_BUILD` stops with `#error NA
 It finds the instance from the table pointer through `native_get_instance`, because the table is a member of the instance.
 It answers zero when no call is running, when an entry has already refused, or when the entry is unset.
 It answers zero when the caller runs on another thread, so a foreign callback reaches nothing.
-Once an entry refuses, every later entry answers zero until the call returns, and Bridge then fails the invocation.
+Once an entry refuses, `native_enter` jumps back into `call`, as a failed check does and as BB-Wasm traps, and Bridge fails the invocation.
 
 ## Functions
 

@@ -15,7 +15,8 @@
     #include "os.h"
 
     #if (defined(NATIVE_CUT_LENGTH) || defined(NATIVE_CUT_ADOPT) \
-        || defined(NATIVE_CUT_CASE)) && !defined(BRIDGE_NATIVE_TEST_BUILD)
+        || defined(NATIVE_CUT_CASE) || defined(NATIVE_CUT_RUN_ON)) \
+        && !defined(BRIDGE_NATIVE_TEST_BUILD)
         #error NATIVE_CUT_* is for the test build of BB-Native only
     #endif
     #ifdef NATIVE_CUT_LENGTH
@@ -32,6 +33,11 @@ constexpr bool NATIVE_ANY_BLOCK = false;
 constexpr bool NATIVE_CASED = true;
     #else
 constexpr bool NATIVE_CASED = false;
+    #endif
+    #ifdef NATIVE_CUT_RUN_ON
+constexpr bool NATIVE_RUN_ON = true;
+    #else
+constexpr bool NATIVE_RUN_ON = false;
     #endif
 
     #ifdef _WIN32
@@ -116,7 +122,9 @@ static inline uint64_t native_enter(const bridge_api_t *api,
     if (!i->fns[entry](i->uds[entry], args, &result))
         return (result);
     i->refused = 1;
-    return (0);
+    if (NATIVE_RUN_ON)
+        return (0);
+    NATIVE_JUMP(*i->jump);
 }
 
 [[nodiscard]] void *native_allocate(size_t size, const char *what,
