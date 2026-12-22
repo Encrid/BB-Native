@@ -204,6 +204,10 @@ sources = ["tests/modules/twin_check.c"]
 path = true
 
 [[modules]]
+name = "ncolumn"
+path = true
+
+[[modules]]
 name = "twin_sort"
 sources = ["tests/modules/twin_sort.c"]
 path = true
