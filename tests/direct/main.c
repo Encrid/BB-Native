@@ -86,6 +86,11 @@ static int enter(const backend_api_t *api, backend_t *be, const char *mode)
     return (!m);
 }
 
+/*
+** Makes an instance with the header size of the mode. header-none gives no
+** memory, header-twice gives the private memory 2 times, and header-ns gives
+** it in another namespace. These 3 have a header of 148 bytes.
+*/
 static int header(const backend_api_t *api, backend_t *be, const char *mode)
 {
     backend_err_t err = {};
@@ -93,13 +98,18 @@ static int header(const backend_api_t *api, backend_t *be, const char *mode)
     backend_module_t *m = api->module_compile(be, &source, &err);
     alignas(8) uint8_t own[BRIDGE_HEADER_SPLIT] = {};
     uint32_t size = (uint32_t)atoi(mode + 7);
-    backend_memory_import_t memory = { "bridge", BRIDGE_PRIVATE,
-        (backend_memory_t *)own };
+    backend_memory_import_t memory[2] = {
+        { strcmp(mode, "header-ns") ? "bridge" : "other", BRIDGE_PRIVATE,
+            (backend_memory_t *)own },
+        { "bridge", BRIDGE_PRIVATE, (backend_memory_t *)own } };
+    uint32_t count = !strcmp(mode, "header-none") ? 0
+        : !strcmp(mode, "header-twice") ? 2 : 1;
     backend_instance_t *i;
 
+    if (!size)
+        size = sizeof(bridge_header_t);
     memcpy(own + offsetof(bridge_header_t, size), &size, sizeof(size));
-    i = m ? api->instance_create(m, &memory,
-        strcmp(mode, "header-none") ? 1 : 0, &err) : nullptr;
+    i = m ? api->instance_create(m, memory, count, &err) : nullptr;
     printf("%s: %s\n", mode, i ? "made" : err.text);
     if (i)
         api->instance_destroy(i);

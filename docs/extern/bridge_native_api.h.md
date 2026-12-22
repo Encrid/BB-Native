@@ -108,6 +108,11 @@ Each function of this header reads the header through `private_base`, so an inst
 
 - `the instance has no private memory, so it has no header`
 
+The backend takes the memories `shared` and `private` of `bridge` only, and one of each, as BB-Wasm does. It refuses a memory of these names in another namespace, or a second one:
+
+- `cannot give a module the memory it imports: the memory '<field>' is of '<ns>', not of '<namespace>'`
+- `cannot give a module the memory it imports: the memory '<field>' comes 2 times`
+
 Bridge publishes the types of a module after its `init`, so the header of the first `init` holds no type.
 A read or a write of a cell in that `init` fails the check `BRIDGE_NATIVE_CHECK_SLOT`, and fails the load. A module gives first values through `BRIDGE_ATTACH`.
 Each release of BB-Native names the version of Bridge and the size of the header that it needs.
