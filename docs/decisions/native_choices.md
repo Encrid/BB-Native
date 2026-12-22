@@ -17,7 +17,8 @@ A choice with no record can change with no reason. This record keeps each choice
 - Each call of a module must read its own table `bridge_api_t`, also when 2 slices run at once on 2 threads.
 - On macOS, an image with thread-local variables stays mapped after its library closes.
 - A header of 152 bytes can hold a bad slice: an index at or past its count, or a count of 0. Bridge writes no such slice.
-- BB-Wasm makes an instance with no private memory for a module that does not import it. Each native module reads its header through `private_base`.
+- `instance_create` can get no private memory. Bridge lends the private memory only to a module that imports it.
+- Each native module reads its header through `private_base`. A native library has no list of imports.
 
 ## 2. What is written
 
@@ -37,7 +38,8 @@ docs/extern/bridge_native_api.h.md
 ## 3. References
 
 - Bridge, the split systems: https://github.com/Encrid/Bridge/blob/v0.18.1/docs/decisions/split_systems.md.
-- BB-Wasm makes an instance with no private memory when the module does not import it: https://github.com/Encrid/BB-Wasm/blob/v0.20.1/src/wasm_header.c.
+- BB-Wasm, `wasm_knows_header`: https://github.com/Encrid/BB-Wasm/blob/v0.20.1/src/wasm_header.c. It refuses a module that imports the private memory and gets none. It makes the instance of a module that imports no private memory.
+- Bridge lends the memories that `module_list_imports` gives: https://github.com/Encrid/Bridge/blob/v0.18.1/src/module/module_instance.c.
 - C23, `thread_local`: ISO/IEC 9899:2024, the storage-class specifiers.
 - POSIX, `pthread_key_create`: https://pubs.opengroup.org/onlinepubs/9799919799/functions/pthread_key_create.html.
 
@@ -52,8 +54,9 @@ docs/extern/bridge_native_api.h.md
 | The table | Pass the table to each macro | No state of each thread. | Each macro of `include/bridge_module.h` gets one more argument. |
 | A bad header | Slice 0 of 1: all the rows | The earlier fallback. | Each slice with the fault walks all the rows, so a row changes 2 times. |
 | A bad header | Slice 0 of 0: no row | A fault changes no row. | The system does no work in that call. |
-| No private memory | Make the instance, as BB-Wasm does | The same as BB-Wasm. | The first macro reads a null header. |
-| No private memory | Refuse the instance with one line | The fault shows at once. | Different from BB-Wasm. |
+| No private memory | (a) Refuse what BB-Wasm refuses: a module that imports the private memory and gets none | One verdict for one module on each backend. | None. |
+| No private memory | (b) Make the instance, with a room for the header | No refusal. | The first macro reads a header that Bridge never wrote. |
+| No private memory | (c) Both backends refuse each instance with no private memory | One rule. | BB-Wasm refuses a valid module that reads no header. |
 
 ## 5. Overlap
 
@@ -68,13 +71,15 @@ The documents of the headers tell each behavior. This record tells why.
 | On macOS, a thread key holds the table, so a reload unloads the old image. | Minimal, Scalable |
 | The macros take no table, so a module author learns no more API. | Minimal |
 | A bad slice in a header of 152 bytes walks no row. Thus no row changes 2 times. | Deterministic, Explicit |
-| A native module always imports the private memory: `module_list_imports` gives it. An instance with none is a fault of the caller. | Explicit |
-| The refusal gives one line, which `docs/extern/bridge_native_api.h.md` quotes. | Explicit |
+| `module_list_imports` of `src/native_module.c` gives the private memory for each native module. Thus each native module imports it. | Explicit |
+| Both backends refuse a module that imports the private memory and gets none, with the same line. Thus one module gets one verdict. | Portable |
+| Through Bridge, no instance of a native module lacks the private memory. Only a direct call of `instance_create` can make that fault. | Explicit |
+| No new code or setting: BB-Native already refuses that case. | Minimal |
 
 ## 7. Tailor
 
-A Wasm module states its imports, so BB-Wasm can know that a module reads no private memory.
-A native library states no imports, and each of its macros reads the header. Thus BB-Native refuses where BB-Wasm makes the instance.
+A Wasm module states its imports, so it can import no private memory. BB-Wasm then makes its instance with no header.
+A native library states no imports, and each of its macros reads the header. Thus BB-Native states the private memory for each module, and no native module is of that kind.
 
 ## 8. Conclusion
 
@@ -82,4 +87,4 @@ A native library states no imports, and each of its macros reads the header. Thu
 | --- | --- | --- |
 | The table | `thread_local`, and a thread key on macOS: `include/bridge_native_self.h`. | dyld unloads an image with thread-local variables: then `thread_local` on each platform. |
 | A bad header | Slice 0 of 0: `include/bridge_native_slice.h`. | Bridge writes a header with such a slice for a reason that it states. |
-| No private memory | Refuse the instance: `src/native_instance.c`. | A native module can state that it reads no private memory. |
+| No private memory | (a): `src/native_instance.c` refuses a module that imports the private memory and gets none, as BB-Wasm does. | A native module can state that it imports no private memory: then BB-Native makes its instance, as BB-Wasm does. |
