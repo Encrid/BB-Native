@@ -54,26 +54,31 @@ docs/extern/bridge_native_api.h.md, *A failed check*
 BB-Native cannot check the memory of the module, as BB-Wasm checks its own memory. The buffer is the duty of the module, as for `memmove`.
 So a failed copy fails a check of `include/bridge_native_api.h`, with the same names as a failed read.
 
-The checks run in one order on both backends. First come the slot, the access of the system and the write grant.
-Then come the field, the table, the column and the rows.
+The checks run in the order of BB-Wasm. First come the slot, the access of the system and the write grant.
+Then come the field, the kind of the type, the table, the column and the rows.
 Thus a call that breaks more than one condition gives the same check on BB-Native and on BB-Wasm.
 
-The copy has no check of the kind of the type, because Bridge gives a column only to a table or a toggle:
+The check of the kind must come before the table. A sparse set in a table past the last table fails the kind on BB-Wasm.
+Without the check of the kind, BB-Native would fail the table, and the backends would differ.
+
+The kind and the column agree in a table that exists, because Bridge gives a column only to a table or a toggle:
 
 1. Only a table or a toggle joins the set of types in a table: https://github.com/Encrid/Bridge/blob/v0.18.1/src/storage/storage_declare.c?plain=1#L63-L64.
 2. The set of a table is masked by that set: https://github.com/Encrid/Bridge/blob/v0.18.1/src/storage/storage_reserve.h?plain=1#L19.
 3. A column gets a base only for a type in the set of its table: https://github.com/Encrid/Bridge/blob/v0.18.1/src/storage/storage_grow.h?plain=1#L72-L79.
 4. The column bases of a module are cleared to 0, then copied from the columns of each table: https://github.com/Encrid/Bridge/blob/v0.18.1/src/storage/storage_cells.c?plain=1#L22-L63.
 
-So each type of another kind has the column base 0, and `bridge_native_get_column` fails with `BRIDGE_NATIVE_CHECK_COLUMN`.
-A check of the kind gives that same check in the same cases, so it is removed. No case can tell the two apart.
+So each type of another kind has the column base 0, and both checks give `BRIDGE_NATIVE_CHECK_COLUMN` there.
 
 The tests:
 
 - The cases of `tests/cases/native.toml` give each check, with a false variant each.
 - The column rule, `tests/cases/rule.toml`, makes a world and 256 calls for each seed. It checks each call against a model of the checks and of the copy.
 - A copy that passes must change the bytes of the span to the bytes of the buffer, and leave each other byte as it was.
-- The false variants build the header with a sum of 32 bits for `first + count`, or with the write grant checked before the access. Each makes the rule fail.
+- Half of the calls copy a span that has cells, and the rule fails when less than a quarter of the calls pass.
+- The false variants build the header with one cut each. The cuts are a sum of 32 bits, the write grant first, no check of the kind, and each row set at row 0.
+- Each false variant makes the rule fail.
+- A sparse set, a direct-indexed type and a singleton in a table past the last table give `BRIDGE_NATIVE_CHECK_COLUMN`. Their false variant has no check of the kind, and gives the table check.
 
 ## 8. Conclusion
 

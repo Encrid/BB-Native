@@ -21,8 +21,9 @@ The checks run in the order of the table, and the first that fails gives the che
 | The terms of the system that runs do not grant the read of a copy out, or the write of a copy in. | `BRIDGE_NATIVE_CHECK_ACCESS` |
 | A copy in names a type outside the write grant of the module. | `BRIDGE_NATIVE_CHECK_WRITE` |
 | `field + width` is more than the stride of the type, as a sum of 64 bits. | `BRIDGE_NATIVE_CHECK_FIELD` |
+| The type is not a table or a toggle, so it has no column. This check comes before the table: `docs/decisions/column_copy.md`, *7. Tailor*. | `BRIDGE_NATIVE_CHECK_COLUMN` |
 | The table is past the last table. | `BRIDGE_NATIVE_CHECK_TABLE` |
-| The table has no column of the type. A type that is not a table or a toggle has no column: `docs/decisions/column_copy.md`, *7. Tailor*. | `BRIDGE_NATIVE_CHECK_COLUMN` |
+| The table has no column of the type. | `BRIDGE_NATIVE_CHECK_COLUMN` |
 | `first + count` is more than the row count, as a sum of 64 bits. A count of 0 copies nothing. | `BRIDGE_NATIVE_CHECK_ROW` |
 
 The memory of the module is not checked. `to` and `from` must hold `count` packed values of `width` bytes.
