@@ -13,7 +13,7 @@ BB-Native had no such macros. So a module that used the copy needed `#if defined
 
 - A module must build from one source for each backend: `docs/extern/bridge_module.h.md`.
 - The copy must check the same conditions on each backend, and fail in the same cases.
-- On BB-Native, clang inlines the check of a cell into the loop. The copy must not cost more than that walk.
+- On BB-Native, clang inlines the check of a cell into the loop. The copy must not do more work than that walk: its only writes are the bytes of the span.
 
 ## 2. What is written
 
@@ -26,7 +26,7 @@ docs/extern/bridge_native_api.h.md, *A failed check*
 ## 3. References
 
 - BB-Wasm, `docs/decisions/column_copy.md`, sections 3 to 7: the references, the options and the bounds of a span.
-- The C standard library, `memcpy`: a copy of a block of bytes with no check.
+- The C standard library, `memmove`: a copy of a block of bytes with no check, which may overlap.
 
 ## 4. The options
 
@@ -34,7 +34,7 @@ docs/extern/bridge_native_api.h.md, *A failed check*
 | --- | --- | --- |
 | A. The current state: no copy on BB-Native | No new code. | A module that uses the copy needs an `#if` for each backend. |
 | B. The macros as a walk of `BRIDGE_GET` and `BRIDGE_SET` | Least new code. | A check for each cell, and the same macros with other checks than BB-Wasm. |
-| C. The macros with one check of the span, then `memcpy` | The same checks as BB-Wasm, once for each span. One `memcpy` when the field is the whole cell. | A new header. |
+| C. The macros with one check of the span, then `memmove` | The same checks as BB-Wasm, once for each span. One `memmove` when the field is the whole cell. | A new header. |
 
 ## 5. Overlap
 
@@ -51,8 +51,29 @@ docs/extern/bridge_native_api.h.md, *A failed check*
 
 ## 7. Tailor
 
-BB-Native cannot check the memory of the module, as BB-Wasm checks its own memory. The buffer is the duty of the module, as for `memcpy`.
+BB-Native cannot check the memory of the module, as BB-Wasm checks its own memory. The buffer is the duty of the module, as for `memmove`.
 So a failed copy fails a check of `include/bridge_native_api.h`, with the same names as a failed read.
+
+The checks run in one order on both backends. First come the slot, the access of the system and the write grant.
+Then come the field, the table, the column and the rows.
+Thus a call that breaks more than one condition gives the same check on BB-Native and on BB-Wasm.
+
+The copy has no check of the kind of the type, because Bridge gives a column only to a table or a toggle:
+
+1. Only a table or a toggle joins the set of types in a table: https://github.com/Encrid/Bridge/blob/v0.18.1/src/storage/storage_declare.c?plain=1#L63-L64.
+2. The set of a table is masked by that set: https://github.com/Encrid/Bridge/blob/v0.18.1/src/storage/storage_reserve.h?plain=1#L19.
+3. A column gets a base only for a type in the set of its table: https://github.com/Encrid/Bridge/blob/v0.18.1/src/storage/storage_grow.h?plain=1#L72-L79.
+4. The column bases of a module are cleared to 0, then copied from the columns of each table: https://github.com/Encrid/Bridge/blob/v0.18.1/src/storage/storage_cells.c?plain=1#L22-L63.
+
+So each type of another kind has the column base 0, and `bridge_native_get_column` fails with `BRIDGE_NATIVE_CHECK_COLUMN`.
+A check of the kind gives that same check in the same cases, so it is removed. No case can tell the two apart.
+
+The tests:
+
+- The cases of `tests/cases/native.toml` give each check, with a false variant each.
+- The column rule, `tests/cases/rule.toml`, makes a world and 256 calls for each seed. It checks each call against a model of the checks and of the copy.
+- A copy that passes must change the bytes of the span to the bytes of the buffer, and leave each other byte as it was.
+- The false variants build the header with a sum of 32 bits for `first + count`, or with the write grant checked before the access. Each makes the rule fail.
 
 ## 8. Conclusion
 
