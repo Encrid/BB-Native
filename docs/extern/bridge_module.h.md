@@ -109,6 +109,19 @@ In a table or a toggle, a cell is a table and a row, and `BRIDGE_NATIVE_AT(a, b)
 In a sparse set or a direct-indexed type, a cell is the whole id, with its generation: `BRIDGE_GET_ID` and `BRIDGE_SET_ID` take it.
 A stale id then fails the check `BRIDGE_NATIVE_CHECK_ID`, as the accessors of BB-Wasm trap. A singleton takes any id.
 
+## The names and the twin modules
+
+Each name of the module API is a macro in upper case. BB-Native exports a system `<x>` as `bridge_<x>`, so a function `bridge_<x>` of the API could take the name of a system.
+The name of an export of `BRIDGE_FUNC` must not start with `native_`. Its export `bridge_native_<x>` could take a name of BB-Native, such as `bridge_native_key`.
+
+The modules `twin*.c` and `twin.h` of `tests/modules` are the same bytes in BB-Native and in BB-Wasm, with the same claims on their logs.
+A change of one of these files goes into both repositories.
+
+| Not used | Why | The condition that brings it back |
+| --- | --- | --- |
+| One header in Bridge | Bridge would know how each backend calls a module. | A third backend comes, and the two headers drift in spite of the twin modules. |
+| A context in each macro | Each function of a module would hand the context on. | A module calls Bridge from a thread of its own, where no export set the table. |
+
 ## Forms that differ from BB-Wasm
 
 The two headers have the same macros, with the same parameters. These forms differ, and each difference has a cause:
@@ -121,5 +134,4 @@ The two headers have the same macros, with the same parameters. These forms diff
 
 | Function | Result |
 | --- | --- |
-| `bridge_native_start` | Sets the table for `init` and `reload`, and checks it for each other export. |
-| `bridge_native_get_self` | Gives the table, and checks that it is set. |
+| `bridge_native_start` | Calls `bridge_native_set_self` at each export. Marks the start for `init` and `reload`, and fails the check `BRIDGE_NATIVE_CHECK_START` before it. |

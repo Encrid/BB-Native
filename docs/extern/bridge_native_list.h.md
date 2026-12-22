@@ -1,6 +1,6 @@
 # include/bridge_native_list.h
 
-This header finds where the items of a list field are, by the steps that Bridge gives: https://github.com/Encrid/Bridge/blob/feat/data/docs/extern/bridge_abi.h.md#the-cells-of-a-list.
+This header finds where the items of a list field are, by the steps that Bridge gives: https://github.com/Encrid/Bridge/blob/v0.18.1/docs/extern/bridge_abi.h.md#the-cells-of-a-list.
 BB-Wasm takes the same steps in its accessors. Thus one rule bounds a list in each backend.
 
 ## Where the items are
