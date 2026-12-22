@@ -11,7 +11,8 @@ Bridge writes no slice that is not below its count. If a header has one, the cal
 
 The defines `BRIDGE_NATIVE_TEST_CUT_SIZE`, `BRIDGE_NATIVE_TEST_CUT_EMPTY` and `BRIDGE_NATIVE_TEST_CUT_BOUND` make the constants `BRIDGE_NATIVE_SIZE_CUT`, `BRIDGE_NATIVE_EMPTY_CUT` and `BRIDGE_NATIVE_BOUND_CUT` true. Else these are false.
 Only a test build of BB-Native sets one, and it also sets `BRIDGE_NATIVE_TEST_BUILD`.
-A cut with no `BRIDGE_NATIVE_TEST_BUILD` stops the compile with `#error BRIDGE_NATIVE_TEST_CUT_* is for the test build of BB-Native only`. Thus no module sets a cut by accident: the case `a cut of the slice with no test build stops the compile`.
+A cut with no `BRIDGE_NATIVE_TEST_BUILD` stops the compile with `#error BRIDGE_NATIVE_TEST_CUT_* is for the test build of BB-Native only`. Thus no module sets a cut by accident: the case `a cut of the slice with no test build stops the compile`. Each of the 3 defines is one row of its table.
+
 The tests build a module with one of them, and show that a case of the slice then fails:
 
 - `BRIDGE_NATIVE_TEST_CUT_SIZE` reads a slice from a header of 148 bytes too.
