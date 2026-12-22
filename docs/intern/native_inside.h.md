@@ -17,6 +17,9 @@ It records the jump point of the call, and the first check that failed during it
 `NATIVE_SET_JUMP` and `NATIVE_JUMP` are `setjmp` and `longjmp` on Windows, and `_setjmp` and `_longjmp` elsewhere, which keep the signal mask as it is.
 `native_end_thread` ends the thread that runs it: `ExitThread` on Windows, and `pthread_exit` elsewhere.
 
+The defines `NATIVE_CUT_LENGTH`, `NATIVE_CUT_ADOPT` and `NATIVE_CUT_CASE` make the constants `NATIVE_LONGER`, `NATIVE_ANY_BLOCK` and `NATIVE_CASED` true, for the false of a row.
+A compile that sets one without `BRIDGE_NATIVE_TEST_BUILD` stops with an error, so no build outside the tests holds a cut.
+
 ## The invariant
 
 `native_enter` reaches one ABI entry on behalf of a module.
