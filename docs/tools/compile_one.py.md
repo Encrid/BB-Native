@@ -5,9 +5,9 @@ A case claims with it that a source does not compile, as a refusal at compile ti
 
 ## Usage
 
-`python tools/compile_one.py <source> [<include folder>...]`
+`python tools/compile_one.py <source> [<include folder> or -D<name>...]`
 
-It runs `zig cc -std=c23 -c` on the source, with `-I` for each include folder.
+It runs `zig cc -std=c23 -c` on the source, with `-I` for each include folder. An argument that starts with `-D` goes to the compiler as it is, as a define.
 The object goes to a folder of its own in the temporary folder of the build tree, which the tool deletes after.
 So the tool leaves no file. zig keeps its caches in the build tree, as `inside()` of `.toolchain/tools/shared.py` sets them.
 It prints what the compiler writes, and exits with the status of the compiler.
@@ -19,9 +19,11 @@ It finds zig as the toolchain does, with `zig_found` of `.toolchain/tools/fetch.
 `tests/refused/log_pointer.c` gives a pointer as the text of a log line. It must not compile either.
 `tests/refused/name_literal.c` gives a string literal and an array of `char`, and compiles. It is the false variant.
 
+`tests/refused/slice_cut.c` reads a slice. With `-DBRIDGE_NATIVE_TEST_CUT_BOUND` and no `-DBRIDGE_NATIVE_TEST_BUILD`, it must not compile: `docs/extern/bridge_native_slice.h.md`, *The cuts*. With both, it compiles: that is its false variant.
+
 ## Messages
 
 | Line | Cause |
 | --- | --- |
-| `usage: python tools/compile_one.py <source> [<include folder>...]` | No source. |
+| `usage: python tools/compile_one.py <source> [<include folder> or -D<name>...]` | No source. |
 | `compile_one: zig <version> is neither fetched nor on the path` | No zig of the version of the toolchain. |
