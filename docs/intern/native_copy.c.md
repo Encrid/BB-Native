@@ -25,7 +25,7 @@ A path that does not repeat gives a new image each time: `docs/extern/bridge_nat
 
 If the folder cannot be made, it refuses with the path of the folder: `readme.md`, *Messages*.
 The copy goes into it under the name of the file of the source.
-`native_give_beside` links the rest of that folder beside it: `docs/intern/native_siblings.c.md`.
+`native_give_beside` links each library of that folder beside it: `docs/intern/native_siblings.c.md`.
 Thus the search of each system finds what the module needs beside the copy, as beside the source:
 
 - On Windows, `os_lib_open` of mosl looks first in the folder of the library that a path names.
