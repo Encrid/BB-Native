@@ -11,11 +11,19 @@ It runs `zig cc -std=c23 -c` on the source, with `-I` for each include folder. A
 
 The object goes to a folder of its own in the temporary folder of the build tree, which the tool deletes after.
 So the tool leaves no file. zig keeps its caches in the build tree, as `inside()` of `.toolchain/tools/shared.py` sets them.
-It prints what the compiler writes, and exits with the status of the compiler.
-
-With `--rows`, it is the program of a table: `docs/contributing/tests.md`, *Tables*. It reads one row on each line of its standard input: the defines of that row, split by spaces. For each row, it compiles the source with the arguments and these defines. It prints the lines that the compiler writes and that are not empty, then `status <status of the compiler>`, then an empty line. It exits with 0 when its input ends.
+With no `--rows`, it compiles the source 1 time. It prints what the compiler writes, and exits with the status of the compiler.
 
 It finds zig as the toolchain does, with `zig_found` of `.toolchain/tools/fetch.py` and the table `[zig]` of `.toolchain/toolchain.toml`.
+
+## Rows
+
+With `--rows` as its first argument, it is the program of a table: `docs/contributing/tests.md`, *Tables*.
+It reads one row on each line of its standard input: the defines of that row, split by spaces. Each word of a row starts with `-D`.
+For each row, it compiles the source with the arguments and these defines. It prints the lines that the compiler writes and that are not empty, then `status <status of the compiler>`, then an empty line.
+
+A row with a word that does not start with `-D` is not compiled. Its answer is a line that names the word, then an empty line. Thus a word with no `-D` never becomes an include folder, and a define is never lost.
+It exits with 0 when its input ends.
+`--rows` in any other place stops the tool before it compiles.
 
 ## The cases
 
@@ -27,9 +35,14 @@ It finds zig as the toolchain does, with `zig_found` of `.toolchain/tools/fetch.
 
 `tests/refused/inside_cut.c` reads a cut of `src/native_inside.h`. With one of `-DNATIVE_CUT_LENGTH`, `-DNATIVE_CUT_ADOPT` or `-DNATIVE_CUT_CASE`, and no `-DBRIDGE_NATIVE_TEST_BUILD`, it must not compile: `docs/intern/native_inside.h.md`. Each define is a row of a table. With the define and the test build, it compiles: that is the false variant of the row.
 
+The same table holds a row of a word with no `-D`: the tool refuses it and compiles nothing. Its false variant is the word with `-D`, which compiles.
+The case `compile_one refuses --rows after the source` gives `--rows` after the source. Its false variant gives it first.
+
 ## Messages
 
 | Line | Cause |
 | --- | --- |
 | `usage: python tools/compile_one.py [--rows] <source> [<include folder> or -D<name>...]` | No source. |
 | `compile_one: zig <version> is neither fetched nor on the path` | No zig of the version of the toolchain. |
+| `compile_one: --rows comes first, before the source` | `--rows` is not the first argument. The tool exits with 1. |
+| `compile_one: <word> is not a define, and a row holds only -D<name> words` | A word of a row does not start with `-D`. It is the answer to that row. |
