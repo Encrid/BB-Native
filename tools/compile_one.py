@@ -3,6 +3,7 @@
 # Under the GNU Affero General Public License, version 3 only: see license.
 import concurrent.futures
 import importlib.util
+import os
 import subprocess
 import sys
 import tempfile
@@ -46,6 +47,8 @@ def main(args):
     args = args[1:] if rows else args
     if not args:
         sys.exit(USAGE)
+    if rows and '--rows' in args:
+        sys.exit('compile_one: --rows is there 2 times, and it comes once')
     if '--rows' in args:
         sys.exit('compile_one: --rows comes first, before the source')
     zig_config = tomllib.loads((ROOT / '.toolchain' / 'toolchain.toml').read_text(encoding='utf-8'))['zig']
@@ -59,7 +62,7 @@ def main(args):
             sys.stdout.write(done.stdout + done.stderr)
             sys.exit(done.returncode)
         given = list(enumerate(line.split() for line in sys.stdin.read().splitlines()))
-        with concurrent.futures.ThreadPoolExecutor(max(1, len(given))) as pool:
+        with concurrent.futures.ThreadPoolExecutor(max(1, min(len(given), os.cpu_count() or 1))) as pool:
             for answer in pool.map(lambda row: row_answer(zig, folder_out, args, row), given):
                 sys.stdout.write(answer + '\n')
                 sys.stdout.flush()
