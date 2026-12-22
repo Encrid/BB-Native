@@ -188,6 +188,23 @@ static int seek(const backend_api_t *api, backend_t *be, const char *mode)
     return (!m);
 }
 
+/*
+** Adopts a block with a null pointer. The backend refuses it with a message.
+** The mode adopt-null-unchecked runs bridge_native_unchecked, which takes it.
+*/
+static int adopt_null(const backend_api_t *api, backend_t *be,
+    const char *mode)
+{
+    backend_err_t err = {};
+    backend_memory_t *held = api->memory_adopt(be, nullptr,
+        BRIDGE_HEADER_SPLIT, &err);
+
+    printf("%s: %s\n", mode, held ? "adopted" : err.text);
+    if (held)
+        api->memory_release(held);
+    return (0);
+}
+
 static int pick(const backend_api_t *api, backend_t *be, const char *mode)
 {
     if (!strncmp(mode, "enter-", 6))
@@ -208,12 +225,14 @@ static int pick(const backend_api_t *api, backend_t *be, const char *mode)
         return (direct_started(api, be, mode));
     if (!strncmp(mode, "rules-", 6))
         return (direct_rules(api, be, mode));
+    if (!strncmp(mode, "adopt-", 6))
+        return (adopt_null(api, be, mode));
     return (header(api, be, mode));
 }
 
 static const char *const PICKED[] = {
     "enter-", "header-", "find-", "slice-", "unload-", "key-", "copies-",
-    "statics-", "started-", "rules-"
+    "statics-", "started-", "rules-", "adopt-"
 };
 
 static bool picked(int argc, char **argv)
@@ -294,7 +313,8 @@ static int run(int argc, char **argv)
     backend_t *be;
     backend_module_t *m;
     void *lib = backend_open(argc > 1 && !strcmp(argv[1], "rules-header-longer")
-        ? BRIDGE_NATIVE_LONGER_PATH : BRIDGE_NATIVE_PATH, &api, &err);
+        ? BRIDGE_NATIVE_LONGER_PATH : argc > 1 && strstr(argv[1], "-unchecked")
+        ? BRIDGE_NATIVE_UNCHECKED_PATH : BRIDGE_NATIVE_PATH, &api, &err);
     int failed;
 
     if (!lib)

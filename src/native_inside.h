@@ -19,6 +19,16 @@ constexpr bool NATIVE_LONGER = true;
     #else
 constexpr bool NATIVE_LONGER = false;
     #endif
+    #ifdef NATIVE_CUT_ADOPT
+constexpr bool NATIVE_ANY_BLOCK = true;
+    #else
+constexpr bool NATIVE_ANY_BLOCK = false;
+    #endif
+    #ifdef NATIVE_CUT_CASE
+constexpr bool NATIVE_CASED = true;
+    #else
+constexpr bool NATIVE_CASED = false;
+    #endif
 
     #ifdef _WIN32
         #define WIN32_LEAN_AND_MEAN
