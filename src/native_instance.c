@@ -10,16 +10,31 @@
 
 #include "native_inside.h"
 
-static bool native_knows_header(const uint8_t *private_base,
+static bool native_holds_header(uint64_t len, uint32_t size,
+    backend_err_t *err)
+{
+    if (len >= size)
+        return (true);
+    snprintf(err->text, sizeof(err->text), "the private memory has %llu "
+        "bytes, and its header needs %u", (unsigned long long)len, size);
+    return (false);
+}
+
+static bool native_knows_header(const uint8_t *private_base, uint64_t len,
     backend_err_t *err)
 {
     uint32_t size = 0;
 
+    if (private_base && !native_holds_header(len, sizeof(bridge_header_t),
+            err))
+        return (false);
     if (private_base)
         memcpy(&size, private_base + offsetof(bridge_header_t, size),
             sizeof(size));
-    if (size == sizeof(bridge_header_t) || size == BRIDGE_HEADER_SPLIT)
+    if (size == sizeof(bridge_header_t))
         return (true);
+    if (size == BRIDGE_HEADER_SPLIT)
+        return (native_holds_header(len, size, err));
     if (!private_base)
         snprintf(err->text, sizeof(err->text), "the instance has no private "
             "memory, so it has no header");
@@ -35,15 +50,15 @@ static bool native_knows_header(const uint8_t *private_base,
 ** unused. A memory of a known field in another namespace, or a second one of
 ** a field, is refused.
 */
-static bool native_take_memory(bridge_api_t *api,
+static bool native_take_memory(backend_instance_t *i,
     const backend_memory_import_t *given, backend_err_t *err)
 {
     uint8_t **base = nullptr;
 
     if (!strcmp(given->field, BRIDGE_SHARED))
-        base = &api->shared_base;
+        base = &i->api.shared_base;
     if (!strcmp(given->field, BRIDGE_PRIVATE))
-        base = &api->private_base;
+        base = &i->api.private_base;
     if (!base)
         return (true);
     if (strcmp(given->ns, BRIDGE_NAMESPACE)) {
@@ -57,7 +72,9 @@ static bool native_take_memory(bridge_api_t *api,
             "memory it imports: the memory '%s' comes 2 times", given->field);
         return (false);
     }
-    *base = (uint8_t *)given->memory;
+    *base = given->memory->ptr;
+    if (base == &i->api.private_base)
+        i->private_len = given->memory->len;
     return (true);
 }
 
@@ -73,9 +90,10 @@ BACKEND_EXPORT backend_instance_t *instance_create(backend_module_t *m,
         return (nullptr);
     i->m = m;
     native_fill_api(&i->api);
-    while (k < count && native_take_memory(&i->api, &memories[k], err))
+    while (k < count && native_take_memory(i, &memories[k], err))
         k++;
-    if (k == count && native_knows_header(i->api.private_base, err))
+    if (k == count && native_knows_header(i->api.private_base,
+            i->private_len, err))
         return (i);
     free(i);
     return (nullptr);
