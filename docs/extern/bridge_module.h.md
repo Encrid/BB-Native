@@ -112,7 +112,7 @@ A stale id then fails the check `BRIDGE_NATIVE_CHECK_ID`, as the accessors of BB
 ## The names and the twin modules
 
 Each name of the module API is a macro in upper case. BB-Native exports a system `<x>` as `bridge_<x>`, so a function `bridge_<x>` of the API could take the name of a system.
-The name of an export of `BRIDGE_FUNC` must not start with `native_`. Its export `bridge_native_<x>` could take a name of BB-Native, such as `bridge_native_key`.
+The name of an export of `BRIDGE_FUNC` must not start with `native_`. Its export `bridge_native_<x>` could take a name of BB-Native, such as `bridge_native_started`.
 
 The modules `twin*.c` and `twin.h` of `tests/modules` are the same bytes in BB-Native and in BB-Wasm, with the same claims on their logs.
 A change of one of these files goes into both repositories.
