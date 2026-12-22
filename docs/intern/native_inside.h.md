@@ -35,6 +35,7 @@ Once an entry refuses, every later entry answers zero until the call returns, an
 | `native_fail` and `native_tell_failed` | Declared here, given by `docs/intern/native_check.c.md`. |
 | `native_allocate` | Declared here, given by `docs/intern/native_allocate.c.md`. |
 | `native_fill_api` | Declared here, given by `docs/intern/native_load.c.md`. |
+| `native_knows_header` and `native_take_memory` | Declared here, given by `docs/intern/native_header.c.md`. |
 | `native_copies_take` | Declared here, given by `docs/intern/native_copies.c.md`. |
 | `native_copy_open` and `native_copy_remove` | Declared here, given by `docs/intern/native_copy.c.md`. |
 | `native_spawn` and the phase entries | Declared here, given by `docs/intern/native_phase.c.md`. |

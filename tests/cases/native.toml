@@ -89,6 +89,7 @@ rows = [
     { name = "module_compile-the-library-beside-a-loaded-module-moves-free", in = "module_compile-the-library-beside-a-loaded-module-moves-free", claims = { matches = ["helped 7 0.*move: 0.*alive"] }, false = "module_compile-a-move-of-no-library-fails" },
     { name = "module_compile-each-refused-link-copies-a-library-and-skips-the-rest", in = "module_compile-each-refused-link-copies-a-library-and-skips-the-rest", claims = { matches = ["(?m)links: [1-9][0-9]* refused, ([0-9]+) loads of \\1$"] }, false = "module_compile-each-refused-link-with-no-library-beside" },
     { name = "native_give_beside-the-copy-gets-the-libraries-beside-a-module-and-no-other-file", in = "beside-notes", claims = { has = ["the copy holds the library 1, the other file 0"] }, false = "beside-notes-library" },
+    { name = "native_give_beside-the-copy-links-the-6-libraries-of-110-files", in = "beside-many", claims = { has = ["the copy links 6 of the 110 files beside the module"] }, false = "beside-many-all" },
     { name = "module_compile-no-memory-for-the-folder-of-a-generation-refused", in = "+refuse calloc=5 module_compile-no-memory-for-the-folder-of-a-generation-refused", claims = { matches = ["did not load: out of memory: there was none for the path of a copy.*alive"] }, false = "module_compile-no-memory-for-the-folder-of-a-generation-refused" },
     { name = "module_compile-the-folder-of-a-generation-cannot-be-made-refused", in = "+refuse os_folder_make=2 module_compile-the-folder-of-a-generation-cannot-be-made-refused", claims = { matches = ["did not load: cannot make the folder of a copy '.*'.*alive"] }, false = "module_compile-the-folder-of-a-generation-cannot-be-made-refused" },
     { name = "module_compile-a-folder-beside-it-that-does-not-list", in = "+refuse os_folder_open=2 module_compile-a-folder-beside-it-that-does-not-list", claims = { matches = ["game:mover@0.1.0/tally: native tally 2 1000.*alive"] }, false = "module_compile-a-module-with-no-library-beside-its-file" },
@@ -474,6 +475,16 @@ rows = [
 ]
 
 [[case]]
+name = "native-host-folded"
+targets = ["aarch64-macos", "x86_64-macos", "aarch64-windows-gnu", "x86_64-windows-gnu"]
+run = ["{out}/native-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TEST_IMPORTS = "{case}/m" }
+claims = { status = 0 }
+rows = [
+    { name = "module_compile-a-module-finds-a-library-whose-suffix-is-in-upper-case", in = "module_compile-a-module-finds-a-library-whose-suffix-is-in-upper-case", claims = { matches = ["test:imports@0.1.0: loaded.*helped 7 0.*alive"] }, false = "module_compile-a-module-with-no-library-beside-its-file" },
+]
+
+[[case]]
 name = "native-direct"
 run = ["{out}/native-direct{exe}"]
 env = { TEST_COPIES = "{case}/copies" }
@@ -489,13 +500,17 @@ rows = [
     { name = "bridge_native_get_slice-a-count-of-0-walks-no-row", in = "slice-rows", claims = { line = ["a header of 152 bytes with slice 0 of 0: walks 0 of 10 rows"] }, false = "slice-old" },
     { name = "bridge_native_get_slice-a-header-of-148-bytes-walks-all-the-rows", in = "slice-rows", claims = { line = ["a header of 148 bytes: walks 10 of 10 rows"] }, false = "slice-blind" },
     { name = "bridge_native_get_slice-generated-slices-walk-the-rows-of-BB-Wasm", in = "rules-slice", claims = { has = ["the slice rule: 64 seeds hold of 64"] }, false = "rules-slice-unbound" },
-    { name = "instance_create-generated-headers-are-refused-with-a-message-or-made-as-BB-Wasm-makes-them", in = "rules-header", claims = { has = ["the header rule: 64 seeds hold of 64"] }, false = "rules-header-136" },
+    { name = "instance_create-generated-headers-are-refused-with-a-message-or-made-as-BB-Wasm-makes-them", in = "rules-header", claims = { has = ["the header rule: 64 seeds hold of 64"] }, false = "rules-header-longer" },
     { name = "instance_create-a-header-of-another-size-refused", in = "header-200", claims = { has = ["the header has 200 bytes, and this backend knows only a header of 148 or 152"] }, false = "header-148" },
     { name = "instance_create-a-header-of-an-older-Bridge-refused", in = "header-136", claims = { has = ["the header has 136 bytes, and this backend knows only a header of 148 or 152"] }, false = "header-148" },
     { name = "instance_create-a-header-of-148-bytes-made", in = "header-148", claims = { matches = ["(?m): made$"] }, false = "header-136" },
     { name = "instance_create-a-header-of-152-bytes-made", in = "header-152", claims = { matches = ["(?m): made$"] }, false = "header-136" },
     { name = "instance_create-the-private-memory-2-times-refused", in = "header-twice", claims = { has = ["cannot give a module the memory it imports: the memory 'private' comes 2 times"] }, false = "header-148" },
     { name = "instance_create-the-private-memory-of-another-namespace-refused", in = "header-ns", claims = { has = ["cannot give a module the memory it imports: the memory 'private' is of 'other', not of 'bridge'"] }, false = "header-148" },
+    { name = "instance_create-a-null-private-memory-refused", in = "header-bare", claims = { has = ["cannot give a module the memory it imports: the memory 'private' is null"] }, false = "header-148" },
+    { name = "instance_create-a-null-memory-refused", in = "header-null", claims = { has = ["cannot give a module the memory it imports: the memory 'shared' is null"] }, false = "header-148" },
+    { name = "instance_create-a-header-of-another-size-is-refused-before-another-namespace", in = "header-200-ns", claims = { has = ["the header has 200 bytes, and this backend knows only a header of 148 or 152"] }, false = "header-ns" },
+    { name = "instance_create-another-namespace-is-refused-before-a-second-memory", in = "header-ns-twice", claims = { has = ["cannot give a module the memory it imports: the memory 'private' is of 'other', not of 'bridge'"] }, false = "header-twice" },
     { name = "instance_create-a-private-memory-shorter-than-a-header-of-148-bytes-refused", in = "header-148-in-147", claims = { has = ["the private memory has 147 bytes, and its header needs 148"] }, false = "header-148-in-148" },
     { name = "instance_create-a-private-memory-of-148-bytes-holds-a-header-of-148-bytes", in = "header-148-in-148", claims = { matches = ["(?m): made$"] }, false = "header-148-in-147" },
     { name = "instance_create-a-private-memory-shorter-than-a-header-of-152-bytes-refused", in = "header-152-in-151", claims = { has = ["the private memory has 151 bytes, and its header needs 152"] }, false = "header-152-in-152" },
