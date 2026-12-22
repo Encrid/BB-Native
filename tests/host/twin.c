@@ -219,7 +219,7 @@ static const char *const TEST_FIND_PHASES[] = { "look", "look" };
 void test_run_lookup(host_t *h)
 {
     bridge_artifact_t a;
-    bridge_setting_t far = { .key = "far", .kind = BRIDGE_INT,
+    bridge_setting_t reach = { .key = "far", .kind = BRIDGE_INT,
         .v = { .i = h->arg[2] - '0' } };
     bridge_setting_t asks[2] = { { .key = "ask", .kind = BRIDGE_INT,
         .v = { .i = h->arg[0] - '0' } }, { .key = "index",
@@ -230,7 +230,7 @@ void test_run_lookup(host_t *h)
     if (host_open(h))
         return;
     host_state_native(&a, "game:hold@0.1.0", TWIN_HOLD_PATH);
-    a.cfg.settings = &far;
+    a.cfg.settings = &reach;
     a.cfg.setting_count = 1;
     host_load(h, &a);
     host_state_native(&a, "game:find@0.1.0", TWIN_FIND_PATH);
