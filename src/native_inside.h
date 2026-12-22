@@ -59,9 +59,15 @@ struct backend_func {
     backend_func_t *next;
 };
 
+struct backend_memory {
+    uint8_t *ptr;
+    uint64_t len;
+};
+
 struct backend_instance {
     backend_module_t *m;
     bridge_api_t api;
+    uint64_t private_len;
     backend_fn_t fns[NATIVE_ENTRIES];
     void *uds[NATIVE_ENTRIES];
     uint64_t calling;

@@ -108,6 +108,10 @@ Each function of this header reads the header through `private_base`, so an inst
 
 - `the instance has no private memory, so it has no header`
 
+The private memory holds the whole header. The backend refuses a private memory shorter than its header, before it reads `size` or the slice:
+
+- `the private memory has <len> bytes, and its header needs <size>`
+
 The backend takes the memories `shared` and `private` of `bridge` only, and one of each, as BB-Wasm does. It refuses a memory of these names in another namespace, or a second one:
 
 - `cannot give a module the memory it imports: the memory '<field>' is of '<ns>', not of '<namespace>'`

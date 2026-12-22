@@ -91,6 +91,7 @@ An entry that gets no memory gives null, with the last reason of the list. This 
 | --- | --- |
 | `backend_create` | `the backend`, `the folder of the copies` |
 | `module_compile` | `the path of a copy`, `the image of a module` |
+| `memory_adopt` | `an adopted memory` |
 | `instance_create` | `an instance of an image` |
 | `instance_get_func` | `a function of an instance` |
 
