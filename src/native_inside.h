@@ -14,6 +14,10 @@
     #include "bridge_native.h"
     #include "os.h"
 
+    #if (defined(NATIVE_CUT_LENGTH) || defined(NATIVE_CUT_ADOPT) \
+        || defined(NATIVE_CUT_CASE)) && !defined(BRIDGE_NATIVE_TEST_BUILD)
+        #error NATIVE_CUT_* is for the test build of BB-Native only
+    #endif
     #ifdef NATIVE_CUT_LENGTH
 constexpr bool NATIVE_LONGER = true;
     #else
