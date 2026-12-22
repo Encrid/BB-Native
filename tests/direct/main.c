@@ -103,7 +103,10 @@ static int enter(const backend_api_t *api, backend_t *be, const char *mode)
 /*
 ** Makes an instance with the header size of the mode. header-none gives no
 ** memory, header-twice gives the private memory 2 times, and header-ns gives
-** it in another namespace. These 3 have a header of 148 bytes. A mode such as
+** it in another namespace. header-null gives a null shared memory before it,
+** and header-bare gives a null private memory.
+** A mode such as header-200-ns or header-ns-twice joins 2 faults. Each mode
+** with no size has a header of 148 bytes. A mode such as
 ** header-152-in-151 gives a private memory of 151 bytes, else of 152.
 */
 static int header(const backend_api_t *api, backend_t *be, const char *mode)
@@ -116,12 +119,15 @@ static int header(const backend_api_t *api, backend_t *be, const char *mode)
     const char *in = strstr(mode, "-in-");
     backend_memory_t *held = api->memory_adopt(be, own,
         in ? (uint64_t)atoi(in + 4) : sizeof(own), &err);
+    bool null = strstr(mode, "-null") != nullptr;
+    bool bare = strstr(mode, "-bare") != nullptr;
     backend_memory_import_t memory[2] = {
-        { strcmp(mode, "header-ns") ? "bridge" : "other", BRIDGE_PRIVATE,
-            held },
+        { strstr(mode, "-ns") ? "other" : "bridge",
+            null ? BRIDGE_SHARED : BRIDGE_PRIVATE, null || bare ? nullptr
+            : held },
         { "bridge", BRIDGE_PRIVATE, held } };
     uint32_t count = !strcmp(mode, "header-none") ? 0
-        : !strcmp(mode, "header-twice") ? 2 : 1;
+        : strstr(mode, "twice") || null ? 2 : 1;
     backend_instance_t *i;
 
     if (!size)
@@ -287,7 +293,8 @@ static int run(int argc, char **argv)
         { .s = getenv("TEST_COPIES") } };
     backend_t *be;
     backend_module_t *m;
-    void *lib = backend_open(BRIDGE_NATIVE_PATH, &api, &err);
+    void *lib = backend_open(argc > 1 && !strcmp(argv[1], "rules-header-longer")
+        ? BRIDGE_NATIVE_LONGER_PATH : BRIDGE_NATIVE_PATH, &api, &err);
     int failed;
 
     if (!lib)

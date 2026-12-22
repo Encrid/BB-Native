@@ -10,6 +10,8 @@
 #else
     #include <sys/stat.h>
 #endif
+#include <ctype.h>
+
 #include "cases.h"
 #include "sweep.h"
 
@@ -168,7 +170,7 @@ void test_sweep_links(host_t *h)
     printf("links: %u refused, %u loads of %u\n", at - 1, loaded, at);
 }
 
-static int in_copy(const char *name)
+static int last_copy(void)
 {
     char path[600];
     FILE *found = nullptr;
@@ -183,6 +185,15 @@ static int in_copy(const char *name)
             last = g;
         }
     }
+    return (last);
+}
+
+static int in_copy(const char *name)
+{
+    char path[600];
+    FILE *found = nullptr;
+    int last = last_copy();
+
     snprintf(path, sizeof(path), "%s/%d/%s", getenv("TEST_COPIES"), last,
         name);
     found = last ? fopen(path, "rb") : nullptr;
@@ -219,6 +230,53 @@ void test_run_beside(host_t *h)
     host_close(h);
 }
 
+static void many_name(int n, int libraries, char *name, size_t size)
+{
+    if (n < libraries)
+        snprintf(name, size, "lib%d" BUILT_SUFFIX, n);
+    else
+        snprintf(name, size, "note%d.txt", n);
+}
+
+/*
+** Loads nimports from a folder with its library and 109 other files, and
+** counts the files that the folder of the copy holds. "some" makes 5 of the
+** 109 libraries, and "all" makes each one a library.
+*/
+void test_run_beside_many(host_t *h)
+{
+    char folder[512];
+    char name[64];
+    char module[600];
+    bridge_artifact_t a;
+    int libraries = !strcmp(h->arg, "all") ? 109 : 5;
+    int linked = 0;
+
+    if (!getenv("TEST_IMPORTS") || !getenv("TEST_COPIES"))
+        return;
+    snprintf(folder, sizeof(folder), "%s-many-%s", getenv("TEST_IMPORTS"),
+        h->arg);
+    make_folder(folder);
+    place(NIMPORTS_PATH, folder, "nimports.module");
+    place(NHELPER_PATH, folder, "nhelper" BUILT_SUFFIX);
+    for (int n = 0; n < 109; n++) {
+        many_name(n, libraries, name, sizeof(name));
+        make_empty(folder, name);
+    }
+    if (host_open(h))
+        return;
+    snprintf(module, sizeof(module), "%s/nimports.module", folder);
+    host_state_native(&a, "test:imports@0.1.0", module);
+    host_load(h, &a);
+    linked = in_copy("nhelper" BUILT_SUFFIX);
+    for (int n = 0; n < 109; n++) {
+        many_name(n, libraries, name, sizeof(name));
+        linked += in_copy(name);
+    }
+    printf("the copy links %d of the 110 files beside the module\n", linked);
+    host_close(h);
+}
+
 void test_run_mover_alone(host_t *h)
 {
     char folder[512];
@@ -237,10 +295,22 @@ void test_run_mover_alone(host_t *h)
     host_close(h);
 }
 
+/*
+** The name of the library beside nimports: with "upper", its suffix is in
+** upper case, as OpenAL32.DLL, and Windows and macOS still load it.
+*/
+static void helper_name(const char *arg, char *name, size_t size)
+{
+    snprintf(name, size, "nhelper" BUILT_SUFFIX);
+    for (char *c = name + 7; !strcmp(arg, "upper") && *c; c++)
+        *c = (char)toupper((unsigned char)*c);
+}
+
 void test_run_imports(host_t *h)
 {
     char folder[512];
     char module[512];
+    char helper[64];
     bridge_artifact_t a;
 
     if (!getenv("TEST_IMPORTS"))
@@ -249,8 +319,9 @@ void test_run_imports(host_t *h)
     snprintf(module, sizeof(module), "%s/nimports.module", folder);
     make_folder(folder);
     place(NIMPORTS_PATH, folder, "nimports.module");
+    helper_name(h->arg, helper, sizeof(helper));
     if (strcmp(h->arg, "alone"))
-        place(NHELPER_PATH, folder, "nhelper" BUILT_SUFFIX);
+        place(NHELPER_PATH, folder, helper);
     if (host_open(h))
         return;
     host_state_native(&a, "test:imports@0.1.0", module);

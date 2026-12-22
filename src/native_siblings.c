@@ -3,6 +3,7 @@
 **
 ** Under the GNU Affero General Public License, version 3 only: see license.
 */
+#include <ctype.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -16,6 +17,19 @@ constexpr char LIBRARY[] = ".dylib";
 constexpr char LIBRARY[] = ".so";
 #endif
 
+static bool same_suffix(const char *end, const char *suffix)
+{
+#if defined(_WIN32) || defined(__APPLE__)
+    while (*end && tolower((unsigned char)*end) == *suffix) {
+        end++;
+        suffix++;
+    }
+    return (!*end && !*suffix);
+#else
+    return (!strcmp(end, suffix));
+#endif
+}
+
 static bool is_library(const char *name)
 {
     size_t len = strlen(name);
@@ -25,7 +39,7 @@ static bool is_library(const char *name)
     if (strstr(name, ".so."))
         return (true);
 #endif
-    return (len > suffix && !strcmp(name + len - suffix, LIBRARY));
+    return (len > suffix && same_suffix(name + len - suffix, LIBRARY));
 }
 
 static void give_one(const char *from, const char *folder, const char *name)
