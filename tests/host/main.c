@@ -980,6 +980,8 @@ static const host_case_t TEST_CASES[] = {
         test_run_slices, "w0", test_set },
     { "slices-n2",
         test_run_slices, "n2", test_set },
+    { "slices-f2",
+        test_run_slices, "f2", test_set },
     { "slices-s2",
         test_run_slices, "s2", test_set },
     { "slices-p2",
