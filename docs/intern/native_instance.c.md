@@ -13,6 +13,7 @@ It refuses an instance with no private memory with the other line there, since e
 | Function | Result |
 | --- | --- |
 | `native_knows_header` | Gives whether the header has a size that this backend knows, 148 or 152 bytes, and writes the error if not. |
-| `instance_create` | Takes an instance from `native_allocate`, fills its table, and points it at the shared and private memory. It refuses a header of another size, and an instance with no private memory. |
+| `native_take_memory` | Points the table at a memory `shared` or `private` of `bridge`, and gives true. It skips a memory of another field. It refuses that name in another namespace, or a second one. |
+| `instance_create` | Takes an instance from `native_allocate`, fills its table, and points it at the shared and private memory. It refuses a memory of another namespace or a second one, a header of another size, and an instance with no private memory. |
 | `instance_destroy` | Frees the functions found in the instance, then the instance. |
 | `instance_copy` | Gives 0, and copies nothing, since `to` already has the own state of `from`: `docs/intern/native_backend.c.md`. |

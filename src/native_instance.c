@@ -30,6 +30,37 @@ static bool native_knows_header(const uint8_t *private_base,
     return (false);
 }
 
+/*
+** Takes one memory that the caller gives. A memory of another field stays
+** unused. A memory of a known field in another namespace, or a second one of
+** a field, is refused.
+*/
+static bool native_take_memory(bridge_api_t *api,
+    const backend_memory_import_t *given, backend_err_t *err)
+{
+    uint8_t **base = nullptr;
+
+    if (!strcmp(given->field, BRIDGE_SHARED))
+        base = &api->shared_base;
+    if (!strcmp(given->field, BRIDGE_PRIVATE))
+        base = &api->private_base;
+    if (!base)
+        return (true);
+    if (strcmp(given->ns, BRIDGE_NAMESPACE)) {
+        snprintf(err->text, sizeof(err->text), "cannot give a module the "
+            "memory it imports: the memory '%s' is of '%s', not of '%s'",
+            given->field, given->ns, BRIDGE_NAMESPACE);
+        return (false);
+    }
+    if (*base) {
+        snprintf(err->text, sizeof(err->text), "cannot give a module the "
+            "memory it imports: the memory '%s' comes 2 times", given->field);
+        return (false);
+    }
+    *base = (uint8_t *)given->memory;
+    return (true);
+}
+
 BACKEND_EXPORT backend_instance_t *instance_create(backend_module_t *m,
     const backend_memory_import_t *memories, uint32_t count,
     backend_err_t *err)
@@ -42,14 +73,9 @@ BACKEND_EXPORT backend_instance_t *instance_create(backend_module_t *m,
         return (nullptr);
     i->m = m;
     native_fill_api(&i->api);
-    while (k < count) {
-        if (!strcmp(memories[k].field, BRIDGE_SHARED))
-            i->api.shared_base = (uint8_t *)memories[k].memory;
-        if (!strcmp(memories[k].field, BRIDGE_PRIVATE))
-            i->api.private_base = (uint8_t *)memories[k].memory;
+    while (k < count && native_take_memory(&i->api, &memories[k], err))
         k++;
-    }
-    if (native_knows_header(i->api.private_base, err))
+    if (k == count && native_knows_header(i->api.private_base, err))
         return (i);
     free(i);
     return (nullptr);
