@@ -2,7 +2,7 @@
 
 The question: where does BB-Native choose a behavior that Bridge or BB-Wasm does not give, and why?
 State: decided on 2026-12-21, by `docs/contributing/needs.md`: *8. Conclusion*.
-The record covers 4 choices: the table of a thread, a bad header, no private memory, and the statics of a module.
+The record covers 5 choices: the table of a thread, a bad header, no private memory, statics, and the files beside a module.
 
 ## 0. Where it sits
 
@@ -20,6 +20,7 @@ A choice with no record can change with no reason. This record keeps each choice
 - `instance_create` can get no private memory. Bridge lends the private memory only to a module that imports it.
 - Each native module reads its header through `private_base`. A native library has no list of imports.
 - A listen server runs 2 worlds in one process, and each world loads the same module. Each instance of BB-Wasm has its own memory, so each world has its own statics.
+- Each load linked each file of the folder of the module beside its copy. With 111 files beside it, a load took 117 ms on Windows.
 
 ## 2. What is written
 
@@ -64,6 +65,9 @@ readme.md, *The copies*
 | Statics | (b) A copy of the library for each instance, also for each worker | Each worker has its own statics too. | A copy and an open for each worker. Bridge already forbids a write of a global in a split system. |
 | Statics | (c) `dlmopen` on Linux | No copy of the file. | Linux only, and glibc gives few namespaces. |
 | Statics | (d) Refuse a second instance of a module with writable statics | No copy. | It parses the sizes of the data in 3 formats, and refuses each worker and each module with a static. |
+| Files beside | (a) Link each file of the folder (the state before) | A module finds each file beside its copy. | A link for each file at each load. |
+| Files beside | (b) Link each library, by the suffix of the system | The loader finds each library. A load links only the libraries. | A module does not find a data file beside its copy. |
+| Files beside | (c) Link the libraries that the import table of the module names | The fewest links. | A parser of 3 formats. A library that the module opens at run time is not in the table. |
 
 ## 5. Overlap
 
@@ -86,6 +90,9 @@ The documents of the headers tell each behavior. This record tells why.
 | The copy is made at load, and a round makes no copy. | Fast |
 | The workers of a split system share the image of their module. Bridge forbids a write of a global there, so a worker needs no copy. | Minimal |
 | A library beside the module is one library in the process, and the readme states it. | Explicit |
+| The copy gets each library beside the module, so the loader finds each one on each system. | Portable |
+| A load links no file that the loader does not need. With 111 other files beside it, a load takes 23 ms in place of 117 ms. | Fast, Scalable |
+| The suffix of the system finds a library with no parser of the formats of the images. | Minimal |
 
 ## 7. Tailor
 
@@ -100,3 +107,4 @@ A native library states no imports, and each of its macros reads the header. Thu
 | A bad header | Slice 0 of 0: `include/bridge_native_slice.h`. | Bridge writes a header with such a slice for a reason that it states. |
 | No private memory | (a): `src/native_instance.c` refuses a module that imports the private memory and gets none, as BB-Wasm does. | A native module can state that it imports no private memory: then BB-Native makes its instance, as BB-Wasm does. |
 | Statics | (a): a copy of the library for each image, `src/native_copy.c`. | Bridge lets a split system write a global: then (b). |
+| Files beside | (b): `src/native_siblings.c`. | A module needs a file beside its copy that is not a library, for a reason that a record states: then (a). |
