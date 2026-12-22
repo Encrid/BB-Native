@@ -107,7 +107,7 @@ Windows and macOS find a file with no regard to case. So the suffix of a library
 | --- | --- | --- |
 | The table | `thread_local`, and a thread key on macOS: `include/bridge_native_self.h`. | dyld unloads an image with thread-local variables: then `thread_local` on each platform. |
 | A bad header | Slice 0 of 0: `include/bridge_native_slice.h`. | Bridge writes a header with such a slice for a reason that it states. |
-| No private memory | (a): `src/native_instance.c` refuses a module that imports the private memory and gets none, as BB-Wasm does. | A native module can state that it imports no private memory: then BB-Native makes its instance, as BB-Wasm does. |
+| No private memory | (a): `src/native_header.c` refuses a module that imports the private memory and gets none, as BB-Wasm does from its release with BB-Wasm #121. | A native module can state that it imports no private memory: then BB-Native makes its instance, as BB-Wasm does. |
 | Statics | (a): a copy of the library for each image, `src/native_copy.c`. | Bridge lets a split system write a global: then (b). |
 | Files beside | (b): `src/native_siblings.c`. | A module needs a file beside its copy that is not a library, for a reason that a record states: then (a). |
-| The order of the refusals of an instance | The header first, then a null memory, the namespace and a second memory, in the order of the memories, with the texts of BB-Wasm: `src/native_instance.c`. Thus the same bad input gets the same text on both backends. | Bridge states another order for each backend. |
+| The order of the refusals of an instance | The header first, then a null memory, the namespace and a second memory, in the order of the memories: `src/native_header.c`. The texts are those of BB-Wasm from BB-Wasm #121. Thus the same bad input gets the same text on both backends. | Bridge states another order for each backend. |
