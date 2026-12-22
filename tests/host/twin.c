@@ -3,6 +3,7 @@
 **
 ** Under the GNU Affero General Public License, version 3 only: see license.
 */
+#include "../modules/nthread.h"
 #include "cases.h"
 
 static const bridge_setting_t TEST_TWIN[4][3] = {
@@ -242,6 +243,13 @@ void test_run_lookup(host_t *h)
 
 static const char *const TEST_SCHED_PHASES[] = { "idle", "work" };
 
+static host_t *test_sched_host;
+
+static void test_sched_away(void)
+{
+    test_run_phases(test_sched_host, TEST_SCHED_PHASES + 1, 1);
+}
+
 void test_run_sched(host_t *h)
 {
     bridge_artifact_t a;
@@ -260,6 +268,10 @@ void test_run_sched(host_t *h)
     a.cfg.setting_count = 3;
     host_load(h, &a);
     test_run_phases(h, TEST_SCHED_PHASES, 2);
+    if (h->arg[3] == 't') {
+        test_sched_host = h;
+        run_on_another_thread(test_sched_away);
+    }
     host_close(h);
 }
 
