@@ -8,17 +8,24 @@
 
     #include "bridge_native_api.h"
 
-    #ifdef BRIDGE_NATIVE_CUT_SIZE
+    #if (defined(BRIDGE_NATIVE_TEST_CUT_SIZE) \
+        || defined(BRIDGE_NATIVE_TEST_CUT_EMPTY) \
+        || defined(BRIDGE_NATIVE_TEST_CUT_BOUND)) \
+        && !defined(BRIDGE_NATIVE_TEST_BUILD)
+        #error BRIDGE_NATIVE_TEST_CUT_* is for the test build of BB-Native only
+    #endif
+
+    #ifdef BRIDGE_NATIVE_TEST_CUT_SIZE
 constexpr bool BRIDGE_NATIVE_SIZE_CUT = true;
     #else
 constexpr bool BRIDGE_NATIVE_SIZE_CUT = false;
     #endif
-    #ifdef BRIDGE_NATIVE_CUT_EMPTY
+    #ifdef BRIDGE_NATIVE_TEST_CUT_EMPTY
 constexpr bool BRIDGE_NATIVE_EMPTY_CUT = true;
     #else
 constexpr bool BRIDGE_NATIVE_EMPTY_CUT = false;
     #endif
-    #ifdef BRIDGE_NATIVE_CUT_BOUND
+    #ifdef BRIDGE_NATIVE_TEST_CUT_BOUND
 constexpr bool BRIDGE_NATIVE_BOUND_CUT = true;
     #else
 constexpr bool BRIDGE_NATIVE_BOUND_CUT = false;
