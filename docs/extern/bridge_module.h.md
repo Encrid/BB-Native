@@ -31,6 +31,11 @@ A probe of the preprocessor gives `first`, and `BRIDGE_NATIVE_STARTS(name)` runs
 
 The instances of one library share its globals. The slices of a split system run at once, on the instance of the module and on its workers, and each has its own table.
 A global table would be a race between the slices, so the table is of each thread: `thread_local`, or a thread key on macOS.
+On macOS, an image with a thread-local variable never unloads, so a reload would keep each old image.
+
+A native split system writes no global of its module.
+A module keeps its state in the world, not in a global.
+
 Bridge calls `init` or `reload` before the other exports, and runs no `init` on a worker. Thus `bridge_native_started` is set before each read, and the slices only read it.
 
 The macros reach the table through `bridge_native_get_self()`, as `BRIDGE_NATIVE_SELF`.
