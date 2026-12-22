@@ -19,11 +19,15 @@ It finds zig as the toolchain does, with `zig_found` of `.toolchain/tools/fetch.
 
 With `--rows` as its first argument, it is the program of a table: `docs/contributing/tests.md`, *Tables*.
 It reads one row on each line of its standard input: the defines of that row, split by spaces. Each word of a row starts with `-D`.
-It reads all the rows, then compiles the source with the arguments and the defines of each row, all the rows at the same time. A compile that fails is not cached, so one compile after the other would make a table slow. For each row, it prints the lines that the compiler writes and that are not empty, then `status <status of the compiler>`, then an empty line.
+
+It reads all the rows, then compiles the source with the arguments and the defines of each row.
+It compiles as many rows at the same time as the machine has processors, `os.cpu_count()`. Thus a long table starts no more compilers than that. A compile that fails is not cached, so one compile after the other would make a table slow.
+
+For each row, it prints the lines that the compiler writes and that are not empty, then `status <status of the compiler>`, then an empty line.
 
 A row with a word that does not start with `-D` is not compiled. Its answer is a line that names the word, then an empty line. Thus a word with no `-D` never becomes an include folder, and a define is never lost.
 It answers the rows in their order, and exits with 0.
-`--rows` in any other place stops the tool before it compiles.
+`--rows` in any other place, or 2 times, stops the tool before it compiles.
 
 ## The cases
 
@@ -37,6 +41,7 @@ It answers the rows in their order, and exits with 0.
 
 The same table holds a row of a word with no `-D`: the tool refuses it and compiles nothing. Its false variant is the word with `-D`, which compiles.
 The case `compile_one refuses --rows after the source` gives `--rows` after the source. Its false variant gives it first.
+The case `compile_one refuses a second --rows` gives `--rows` 2 times. Its false variant gives it once.
 
 ## Messages
 
@@ -44,5 +49,6 @@ The case `compile_one refuses --rows after the source` gives `--rows` after the 
 | --- | --- |
 | `usage: python tools/compile_one.py [--rows] <source> [<include folder> or -D<name>...]` | No source. |
 | `compile_one: zig <version> is neither fetched nor on the path` | No zig of the version of the toolchain. |
+| `compile_one: --rows is there 2 times, and it comes once` | `--rows` is the first argument and is there again. The tool exits with 1. |
 | `compile_one: --rows comes first, before the source` | `--rows` is not the first argument. The tool exits with 1. |
 | `compile_one: <word> is not a define, and a row holds only -D<name> words` | A word of a row does not start with `-D`. It is the answer to that row. |

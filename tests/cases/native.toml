@@ -578,6 +578,13 @@ rows = [
 ]
 
 [[case]]
+name = "compile_one refuses a second --rows"
+process = "command"
+run = ["{python}", "{root}/tools/compile_one.py", "--rows", "--rows", "{root}/tests/refused/inside_cut.c", "{root}/src", "{root}/include", "{bridge}/include", "{bridge_os}/include"]
+claims = { status = 1, has = ["compile_one: --rows is there 2 times, and it comes once"] }
+false = { run = ["{python}", "{root}/tools/compile_one.py", "--rows", "{root}/tests/refused/inside_cut.c", "{root}/src", "{root}/include", "{bridge}/include", "{bridge_os}/include"] }
+
+[[case]]
 name = "compile_one refuses --rows after the source"
 process = "command"
 run = ["{python}", "{root}/tools/compile_one.py", "{root}/tests/refused/inside_cut.c", "{root}/src", "{root}/include", "{bridge}/include", "{bridge_os}/include", "--rows"]
