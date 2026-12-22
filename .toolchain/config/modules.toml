@@ -273,8 +273,8 @@ path = true
 [[modules]]
 name = "nslice_rows"
 sources = ["tests/modules/nslice_rows.c", "tests/modules/nidle.c"]
-defines = ["OLD=0"]
-variants = [{ name = "nslice_rows_old", defines = ["OLD=1"] }]
+defines = ["OLD=0", "BLIND=0"]
+variants = [{ name = "nslice_rows_old", defines = ["OLD=1", "BLIND=0"] }, { name = "nslice_rows_blind", defines = ["OLD=0", "BLIND=1"] }]
 path = true
 
 [[modules]]
