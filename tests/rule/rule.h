@@ -31,5 +31,7 @@ extern rule_fault_t rule_fault;
 extern const rule_build_t RULE_WHOLE;
 extern const rule_build_t RULE_WIDE;
 extern const rule_build_t RULE_ORDER;
+extern const rule_build_t RULE_KIND;
+extern const rule_build_t RULE_STRIDE;
 
 #endif

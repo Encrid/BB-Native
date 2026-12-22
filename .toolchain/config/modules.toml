@@ -232,20 +232,41 @@ flags = ['''
 ''']
 
 [[modules]]
+name = "kind"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_column.h"]
+flags = ['''
+    if (kind != BRIDGE_TABLE && kind != BRIDGE_TOGGLE)
+        bridge_native_fail(api, BRIDGE_NATIVE_CHECK_COLUMN);
+''', '''
+    (void)kind;
+''']
+
+[[modules]]
+name = "stride"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_column.h"]
+flags = ["memmove(to + (size_t)i * stride, ", "memmove(to, "]
+
+[[modules]]
 name = "column-rule"
 kind = "program"
 test = true
 folder = ""
 sources = ["tests/rule/*.c"]
 include = ["{bridge}/include", "include", "tests/rule", "{toolchain}/runtime"]
-defines = ['CUT_WIDE="{out}/cuts/wide.h"', 'CUT_ORDER="{out}/cuts/order.h"']
-inputs = ["{out}/cuts/wide.h", "{out}/cuts/order.h"]
+defines = ['CUT_WIDE="{out}/cuts/wide.h"', 'CUT_ORDER="{out}/cuts/order.h"', 'CUT_KIND="{out}/cuts/kind.h"', 'CUT_STRIDE="{out}/cuts/stride.h"']
+inputs = ["{out}/cuts/wide.h", "{out}/cuts/order.h", "{out}/cuts/kind.h", "{out}/cuts/stride.h"]
 flags = ["{system_defines}"]
 
 [[modules]]
 name = "ncolumn"
 path = true
-variants = [{ name = "ncolumn_wide", sources = ["tests/modules/ncolumn.c"], flags = ["{hidden}", "{system_defines}", "-include", "{out}/cuts/wide.h"], inputs = ["{out}/cuts/wide.h"] }]
+variants = [{ name = "ncolumn_wide", sources = ["tests/modules/ncolumn.c"], flags = ["{hidden}", "{system_defines}", "-include", "{out}/cuts/wide.h"], inputs = ["{out}/cuts/wide.h"] }, { name = "ncolumn_kind", sources = ["tests/modules/ncolumn.c"], flags = ["{hidden}", "{system_defines}", "-include", "{out}/cuts/kind.h"], inputs = ["{out}/cuts/kind.h"] }]
 
 [[modules]]
 name = "twin_sort"

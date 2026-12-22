@@ -7,7 +7,8 @@
 ** The column rule: for each seed, a generated world and RULE_CALLS generated
 ** calls of the column copy. The header must fail the check that the model
 ** gives, and a copy that passes must write count times width bytes, the
-** cells of the rows, and no other byte. A failed call prints its seed.
+** cells of the rows, and no other byte. A failed call prints its seed. The
+** rule also fails when less than a quarter of the calls pass the checks.
 */
 #include <stdio.h>
 #include <stdlib.h>
@@ -55,6 +56,8 @@ static bool set_cells(rule_world_t *w, const rule_call_t *c,
     return (!memcmp(want, w->shared, RULE_SHARED));
 }
 
+static uint32_t rule_passed;
+
 static bool call_holds(rule_world_t *w, const rule_build_t *b,
     uint64_t seed, uint32_t i)
 {
@@ -67,6 +70,7 @@ static bool call_holds(rule_world_t *w, const rule_build_t *b,
     memset(bytes, 0xEE, sizeof(bytes));
     for (uint32_t k = 0; c.store && k < RULE_ROOM; k++)
         bytes[k] = (uint8_t)rule_next(w);
+    rule_passed += !want && !got;
     if (!want && !got && c.store)
         copied = set_cells(w, &c, b, bytes);
     else if (!want && !got)
@@ -85,7 +89,9 @@ static bool call_holds(rule_world_t *w, const rule_build_t *b,
 
 /*
 ** A row gives a seed: S runs the header as it is, S-wide the header with a
-** sum of 32 bits, and S-order the header that checks the write grant first.
+** sum of 32 bits, S-order the header that checks the write grant first,
+** S-kind the header without the check of the kind, and S-stride the header
+** that sets each row at the first row.
 */
 static int run(int argc, char **argv)
 {
@@ -94,17 +100,20 @@ static int run(int argc, char **argv)
     uint64_t seed = argc > 1 ? strtoull(argv[1], &end, 10) : 0;
     const rule_build_t *b = !end || !*end ? &RULE_WHOLE
         : !strcmp(end, "-wide") ? &RULE_WIDE
-        : !strcmp(end, "-order") ? &RULE_ORDER : nullptr;
+        : !strcmp(end, "-order") ? &RULE_ORDER
+        : !strcmp(end, "-kind") ? &RULE_KIND
+        : !strcmp(end, "-stride") ? &RULE_STRIDE : nullptr;
     uint32_t held = 0;
 
     if (!seed || !b)
-        return (printf("FAIL: give a seed, then -wide or -order\n"), 1);
+        return (printf("FAIL: give a seed, then a cut or none\n"), 1);
     rule_make_world(&w, seed);
+    rule_passed = 0;
     for (uint32_t i = 0; i < RULE_CALLS; i++)
         held += call_holds(&w, b, seed, i);
-    printf("the column rule %s for seed %llu: %u calls\n",
-        held == RULE_CALLS ? "held" : "failed", (unsigned long long)seed,
-        RULE_CALLS);
+    printf("the column rule %s for seed %llu: %u calls, %u passed\n",
+        held == RULE_CALLS && rule_passed * 4 >= RULE_CALLS ? "held"
+        : "failed", (unsigned long long)seed, RULE_CALLS, rule_passed);
     return (0);
 }
 
