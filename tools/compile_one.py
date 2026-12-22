@@ -22,7 +22,7 @@ def toolchain_fetch():
 
 def main(args):
     if not args:
-        sys.exit('usage: python tools/compile_one.py <source> [<include folder>...]')
+        sys.exit('usage: python tools/compile_one.py <source> [<include folder> or -D<name>...]')
     zig_config = tomllib.loads((ROOT / '.toolchain' / 'toolchain.toml').read_text(encoding='utf-8'))['zig']
     fetch, shared = toolchain_fetch()
     zig = fetch.zig_found(zig_config)
@@ -30,8 +30,8 @@ def main(args):
         sys.exit('compile_one: zig %s is neither fetched nor on the path' % zig_config['version'])
     with tempfile.TemporaryDirectory(dir=shared.inside(ROOT)) as folder_out:
         command = [zig, 'cc', '-std=c23', '-c', args[0], '-o', str(Path(folder_out) / 'one.o')]
-        for folder in args[1:]:
-            command += ['-I', folder]
+        for arg in args[1:]:
+            command += [arg] if arg.startswith('-D') else ['-I', arg]
         done = subprocess.run(command, capture_output=True, text=True, errors='replace')
     sys.stdout.write(done.stdout + done.stderr)
     sys.exit(done.returncode)
