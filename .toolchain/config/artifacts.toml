@@ -9,11 +9,44 @@ flags = ["{hidden}", "{system_defines}", "{system_libraries}"]
 link = ["{bridge_os}/os.a"]
 
 [[artifact]]
+name = "bridge_native_blind"
+kind = "library"
+test = true
+folder = "backends"
+path = true
+sources = ["src/native_[!i]*.c", "tests/backend/blind_header.c"]
+include = ["{bridge}/include", "src", "include", "{bridge_os}/include"]
+flags = ["{hidden}", "{system_defines}", "{system_libraries}"]
+link = ["{bridge_os}/os.a"]
+
+[[artifact]]
 name = "native-host"
 kind = "program"
 test = true
 sources = ["tests/host/*.c", "tests/support/host*.c"]
 include = ["{bridge}/include", "tests/host", "tests/support", "{toolchain}/runtime"]
+defines = ["{paths}"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{bridge}/bridge{library}"]
+beside = ["{bridge}/bridge{library}"]
+
+[[artifact]]
+name = "twin-host"
+kind = "program"
+test = true
+sources = ["tests/twin/*.c", "tests/support/twin_backend.c", "tests/support/host_module.c"]
+include = ["{bridge}/include", "tests/twin", "tests/support", "tests/modules", "{toolchain}/runtime"]
+defines = ["{paths}"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{bridge}/bridge{library}"]
+beside = ["{bridge}/bridge{library}"]
+
+[[artifact]]
+name = "twin-direct"
+kind = "program"
+test = true
+sources = ["tests/twin/direct/*.c", "tests/support/twin_direct_backend.c"]
+include = ["{bridge}/include", "tests/twin/direct", "tests/modules", "{toolchain}/runtime"]
 defines = ["{paths}"]
 flags = ["{system_defines}", "{system_libraries}"]
 link = ["{bridge}/bridge{library}"]
