@@ -10,7 +10,7 @@ The header `bridge_backend.h` of Bridge lists what Bridge asks a backend for.
 The structs hold the backend, an opened module, a kept function, and an instance.
 
 The backend holds the folder of the copies and the count of its generations. A module holds its library and the path of its copy: `docs/intern/native_copy.c.md`.
-A memory has no struct, because `memory_adopt` gives the block itself as the handle.
+A memory holds the place `ptr` and the length `len` of its block, so `instance_create` reads no byte past the block.
 An instance also records the thread a call runs on, and whether an entry has refused during that call.
 
 It records the jump point of the call, and the first check that failed during it: `docs/intern/native_check.c.md`.

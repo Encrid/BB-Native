@@ -27,4 +27,4 @@ No other binary can bind to a function inside the library.
 | `backend_destroy` | Frees the folder of the copies and the backend. |
 | `backend_get_capabilities` | Gives the flags the backend keeps: reload, side by side, unload and copy. |
 | `memory_get_shape` | Asks for no reservation, no guard and no granule. |
-| `memory_adopt` | Gives the block that Bridge reserved as its handle, since the block is already addressable. It allocates nothing, so it never refuses. |
+| `memory_adopt` | Gives a handle that holds the place and the length of the block that Bridge reserved. The block is already addressable. With no memory for the handle, it gives null. |

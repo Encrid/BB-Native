@@ -24,16 +24,30 @@ static int spawn_stub([[maybe_unused]] void *ud,
     return (refusing && calls == 1 ? -1 : 0);
 }
 
+static backend_t *lent_be;
+static backend_memory_t *lent_memory;
+
 static backend_instance_t *lent_create(const backend_api_t *api,
     backend_module_t *m, backend_err_t *err)
 {
     alignas(8) static uint8_t own[sizeof(bridge_header_t)];
     uint32_t size = sizeof(bridge_header_t);
-    backend_memory_import_t memory = { "bridge", BRIDGE_PRIVATE,
-        (backend_memory_t *)own };
+    backend_memory_import_t memory = { "bridge", BRIDGE_PRIVATE, nullptr };
 
     memcpy(own + offsetof(bridge_header_t, size), &size, sizeof(size));
-    return (api->instance_create(m, &memory, 1, err));
+    if (!lent_memory)
+        lent_memory = api->memory_adopt(lent_be, own, sizeof(own), err);
+    memory.memory = lent_memory;
+    return (lent_memory ? api->instance_create(m, &memory, 1, err)
+        : nullptr);
+}
+
+static void lent_release(const backend_api_t *api, backend_t *be)
+{
+    if (lent_memory)
+        api->memory_release(lent_memory);
+    lent_memory = nullptr;
+    api->backend_destroy(be);
 }
 
 static backend_instance_t *made(const backend_api_t *api, backend_module_t *m,
@@ -89,7 +103,8 @@ static int enter(const backend_api_t *api, backend_t *be, const char *mode)
 /*
 ** Makes an instance with the header size of the mode. header-none gives no
 ** memory, header-twice gives the private memory 2 times, and header-ns gives
-** it in another namespace. These 3 have a header of 148 bytes.
+** it in another namespace. These 3 have a header of 148 bytes. A mode such as
+** header-152-in-151 gives a private memory of 151 bytes, else of 152.
 */
 static int header(const backend_api_t *api, backend_t *be, const char *mode)
 {
@@ -98,10 +113,13 @@ static int header(const backend_api_t *api, backend_t *be, const char *mode)
     backend_module_t *m = api->module_compile(be, &source, &err);
     alignas(8) uint8_t own[BRIDGE_HEADER_SPLIT] = {};
     uint32_t size = (uint32_t)atoi(mode + 7);
+    const char *in = strstr(mode, "-in-");
+    backend_memory_t *held = api->memory_adopt(be, own,
+        in ? (uint64_t)atoi(in + 4) : sizeof(own), &err);
     backend_memory_import_t memory[2] = {
         { strcmp(mode, "header-ns") ? "bridge" : "other", BRIDGE_PRIVATE,
-            (backend_memory_t *)own },
-        { "bridge", BRIDGE_PRIVATE, (backend_memory_t *)own } };
+            held },
+        { "bridge", BRIDGE_PRIVATE, held } };
     uint32_t count = !strcmp(mode, "header-none") ? 0
         : !strcmp(mode, "header-twice") ? 2 : 1;
     backend_instance_t *i;
@@ -109,10 +127,12 @@ static int header(const backend_api_t *api, backend_t *be, const char *mode)
     if (!size)
         size = sizeof(bridge_header_t);
     memcpy(own + offsetof(bridge_header_t, size), &size, sizeof(size));
-    i = m ? api->instance_create(m, memory, count, &err) : nullptr;
+    i = m && held ? api->instance_create(m, memory, count, &err) : nullptr;
     printf("%s: %s\n", mode, i ? "made" : err.text);
     if (i)
         api->instance_destroy(i);
+    if (held)
+        api->memory_release(held);
     if (m)
         api->module_destroy(m);
     return (!m);
@@ -272,11 +292,13 @@ static int run(int argc, char **argv)
     if (!be)
         return (printf("FAIL: %s\n", err.text), backend_close(lib), 1);
     if (picked(argc, argv)) {
+        lent_be = be;
         failed = pick(&api, be, argv[1]);
-        api.backend_destroy(be);
+        lent_release(&api, be);
         backend_close(lib);
         return (failed);
     }
+    lent_be = be;
     m = api.module_compile(be, &source, &err);
     failed = !m || refuse_entry(&api, m, argc > 1 ? argv[1] : "");
     if (failed)
@@ -285,7 +307,7 @@ static int run(int argc, char **argv)
         poke_all(&api, be, m);
     if (m)
         api.module_destroy(m);
-    api.backend_destroy(be);
+    lent_release(&api, be);
     backend_close(lib);
     return (failed);
 }
