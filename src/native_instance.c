@@ -111,9 +111,9 @@ BACKEND_EXPORT void instance_destroy(backend_instance_t *i)
     free(i);
 }
 
-BACKEND_EXPORT int instance_copy([[maybe_unused]] backend_instance_t *to,
-    [[maybe_unused]] const backend_instance_t *from,
-    [[maybe_unused]] backend_err_t *err)
+BACKEND_EXPORT int instance_copy(backend_instance_t *to,
+    const backend_instance_t *from, [[maybe_unused]] backend_err_t *err)
 {
+    to->api.started = from->api.started;
     return (0);
 }

@@ -90,6 +90,7 @@ struct bridge_api {
     void (*resize)(const bridge_api_t *api, uint32_t at);
     void (*send)(const bridge_api_t *api, uint32_t slot, uint32_t ptr);
     void (*fail)(const bridge_api_t *api, uint32_t check);
+    bool started;
 };
 
 typedef struct {
