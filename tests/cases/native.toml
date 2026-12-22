@@ -558,17 +558,23 @@ false = { run = ["{python}", "{root}/tools/compile_one.py", "{root}/tests/refuse
 
 [[case]]
 name = "a cut of the slice with no test build stops the compile"
-process = "command"
-run = ["{python}", "{root}/tools/compile_one.py", "{root}/tests/refused/slice_cut.c", "{root}/include", "{bridge}/include", "-DBRIDGE_NATIVE_TEST_CUT_BOUND=1"]
-claims = { status = 1, has = ["error: BRIDGE_NATIVE_TEST_CUT_* is for the test build of BB-Native only"] }
-false = { run = ["{python}", "{root}/tools/compile_one.py", "{root}/tests/refused/slice_cut.c", "{root}/include", "{bridge}/include", "-DBRIDGE_NATIVE_TEST_CUT_BOUND=1", "-DBRIDGE_NATIVE_TEST_BUILD=1"] }
+run = ["{python}", "{root}/tools/compile_one.py", "--rows", "{root}/tests/refused/slice_cut.c", "{root}/include", "{bridge}/include"]
+claims = { status = 0 }
+rows = [
+    { name = "BRIDGE_NATIVE_TEST_CUT_SIZE-with-no-test-build-stops-the-compile", in = "-DBRIDGE_NATIVE_TEST_CUT_SIZE=1", claims = { has = ["error: BRIDGE_NATIVE_TEST_CUT_* is for the test build of BB-Native only"], line = ["status 1"] }, false = "-DBRIDGE_NATIVE_TEST_CUT_SIZE=1 -DBRIDGE_NATIVE_TEST_BUILD=1" },
+    { name = "BRIDGE_NATIVE_TEST_CUT_EMPTY-with-no-test-build-stops-the-compile", in = "-DBRIDGE_NATIVE_TEST_CUT_EMPTY=1", claims = { has = ["error: BRIDGE_NATIVE_TEST_CUT_* is for the test build of BB-Native only"], line = ["status 1"] }, false = "-DBRIDGE_NATIVE_TEST_CUT_EMPTY=1 -DBRIDGE_NATIVE_TEST_BUILD=1" },
+    { name = "BRIDGE_NATIVE_TEST_CUT_BOUND-with-no-test-build-stops-the-compile", in = "-DBRIDGE_NATIVE_TEST_CUT_BOUND=1", claims = { has = ["error: BRIDGE_NATIVE_TEST_CUT_* is for the test build of BB-Native only"], line = ["status 1"] }, false = "-DBRIDGE_NATIVE_TEST_CUT_BOUND=1 -DBRIDGE_NATIVE_TEST_BUILD=1" },
+]
 
 [[case]]
 name = "a cut of the backend with no test build stops the compile"
-process = "command"
-run = ["{python}", "{root}/tools/compile_one.py", "{root}/tests/refused/inside_cut.c", "{root}/src", "{root}/include", "{bridge}/include", "{bridge_os}/include", "-DNATIVE_CUT_LENGTH=1"]
-claims = { status = 1, has = ["error: NATIVE_CUT_* is for the test build of BB-Native only"] }
-false = { run = ["{python}", "{root}/tools/compile_one.py", "{root}/tests/refused/inside_cut.c", "{root}/src", "{root}/include", "{bridge}/include", "{bridge_os}/include", "-DNATIVE_CUT_LENGTH=1", "-DBRIDGE_NATIVE_TEST_BUILD=1"] }
+run = ["{python}", "{root}/tools/compile_one.py", "--rows", "{root}/tests/refused/inside_cut.c", "{root}/src", "{root}/include", "{bridge}/include", "{bridge_os}/include"]
+claims = { status = 0 }
+rows = [
+    { name = "NATIVE_CUT_LENGTH-with-no-test-build-stops-the-compile", in = "-DNATIVE_CUT_LENGTH=1", claims = { has = ["error: NATIVE_CUT_* is for the test build of BB-Native only"], line = ["status 1"] }, false = "-DNATIVE_CUT_LENGTH=1 -DBRIDGE_NATIVE_TEST_BUILD=1" },
+    { name = "NATIVE_CUT_ADOPT-with-no-test-build-stops-the-compile", in = "-DNATIVE_CUT_ADOPT=1", claims = { has = ["error: NATIVE_CUT_* is for the test build of BB-Native only"], line = ["status 1"] }, false = "-DNATIVE_CUT_ADOPT=1 -DBRIDGE_NATIVE_TEST_BUILD=1" },
+    { name = "NATIVE_CUT_CASE-with-no-test-build-stops-the-compile", in = "-DNATIVE_CUT_CASE=1", claims = { has = ["error: NATIVE_CUT_* is for the test build of BB-Native only"], line = ["status 1"] }, false = "-DNATIVE_CUT_CASE=1 -DBRIDGE_NATIVE_TEST_BUILD=1" },
+]
 
 [[case]]
 name = "a text of a log line that is a pointer stops the build, with the error of an array of a negative size"
