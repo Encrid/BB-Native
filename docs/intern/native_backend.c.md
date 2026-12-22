@@ -10,7 +10,7 @@ It keeps no work limit, no timeout, no cap on memory and no cap on elements, bec
 
 Each image opens a copy of its own at a new path: `docs/intern/native_copy.c.md`.
 Thus two images of one module are two libraries, each with its own globals: `readme.md`, *The copies*.
-The instances of one image share the globals of its library. `instance_copy` thus copies nothing: `docs/intern/native_instance.c.md`.
+The instances of one image share the globals of its library. `instance_copy` thus copies only the flag `started` of the table: `docs/intern/native_instance.c.md`.
 
 ## What the library exports
 
