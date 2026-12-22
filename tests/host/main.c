@@ -740,6 +740,8 @@ static const host_case_t TEST_CASES[] = {
         test_run_sched, "311", test_set },
     { "sched-151",
         test_run_sched, "151", test_set },
+    { "sched-141",
+        test_run_sched, "141", test_set },
     { "sched-112",
         test_run_sched, "112", test_set },
     { "sched-113",
