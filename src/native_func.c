@@ -73,6 +73,7 @@ BACKEND_EXPORT int call(backend_func_t *f, int32_t *status, backend_err_t *err)
     uint64_t before = i->calling;
     jmp_buf *outer = i->jump;
     uint32_t failed = atomic_exchange(&i->failed, 0);
+    int refused = i->refused;
     jmp_buf jump;
 
     i->calling = os_get_thread_id();
@@ -82,5 +83,7 @@ BACKEND_EXPORT int call(backend_func_t *f, int32_t *status, backend_err_t *err)
         *status = f->fn(&i->api);
     i->jump = outer;
     i->calling = before;
+    if (!NATIVE_NESTED_LEAKS)
+        i->refused = refused;
     return (native_tell_failed(i, failed, err));
 }
