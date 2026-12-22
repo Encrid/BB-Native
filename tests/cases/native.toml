@@ -475,14 +475,14 @@ rows = [
 ]
 
 [[case]]
-name = "native-host-folded"
+name = "module_compile-a-module-finds-a-library-whose-suffix-is-in-upper-case"
+process = "command"
 targets = ["aarch64-macos", "x86_64-macos", "aarch64-windows-gnu", "x86_64-windows-gnu"]
 run = ["{out}/native-host{exe}"]
 env = { TEST_COPIES = "{case}/copies", TEST_IMPORTS = "{case}/m" }
-claims = { status = 0 }
-rows = [
-    { name = "module_compile-a-module-finds-a-library-whose-suffix-is-in-upper-case", in = "module_compile-a-module-finds-a-library-whose-suffix-is-in-upper-case", claims = { matches = ["test:imports@0.1.0: loaded.*helped 7 0.*alive"] }, false = "module_compile-a-module-with-no-library-beside-its-file" },
-]
+stdin = "module_compile-a-module-finds-a-library-whose-suffix-is-in-upper-case\n"
+claims = { status = 0, matches = ["test:imports@0.1.0: loaded.*helped 7 0.*alive"] }
+false = { env = { TEST_COPIES = "{case}/copies", TEST_IMPORTS = "{case}/m", TEST_BACKEND = "{out}/backends/bridge_native_cased{library}" } }
 
 [[case]]
 name = "native-direct"
@@ -508,6 +508,7 @@ rows = [
     { name = "instance_create-the-private-memory-2-times-refused", in = "header-twice", claims = { has = ["cannot give a module the memory it imports: the memory 'private' comes 2 times"] }, false = "header-148" },
     { name = "instance_create-the-private-memory-of-another-namespace-refused", in = "header-ns", claims = { has = ["cannot give a module the memory it imports: the memory 'private' is of 'other', not of 'bridge'"] }, false = "header-148" },
     { name = "instance_create-a-null-private-memory-refused", in = "header-bare", claims = { has = ["cannot give a module the memory it imports: the memory 'private' is null"] }, false = "header-148" },
+    { name = "memory_adopt-a-null-pointer-refused", in = "adopt-null", claims = { has = ["adopt-null: an adopted block has no address: its pointer is null"] }, false = "adopt-null-unchecked" },
     { name = "instance_create-a-null-memory-refused", in = "header-null", claims = { has = ["cannot give a module the memory it imports: the memory 'shared' is null"] }, false = "header-148" },
     { name = "instance_create-a-header-of-another-size-is-refused-before-another-namespace", in = "header-200-ns", claims = { has = ["the header has 200 bytes, and this backend knows only a header of 148 or 152"] }, false = "header-ns" },
     { name = "instance_create-another-namespace-is-refused-before-a-second-memory", in = "header-ns-twice", claims = { has = ["cannot give a module the memory it imports: the memory 'private' is of 'other', not of 'bridge'"] }, false = "header-twice" },

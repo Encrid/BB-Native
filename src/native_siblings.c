@@ -20,6 +20,8 @@ constexpr char LIBRARY[] = ".so";
 static bool same_suffix(const char *end, const char *suffix)
 {
 #if defined(_WIN32) || defined(__APPLE__)
+    if (NATIVE_CASED)
+        return (!strcmp(end, suffix));
     while (*end && tolower((unsigned char)*end) == *suffix) {
         end++;
         suffix++;

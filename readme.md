@@ -82,6 +82,7 @@ The backend writes one of these reasons when it refuses. Angle brackets mark a p
 - `no exported function '<name>'`
 - `this backend opens a module's library by its path, and was handed none`
 - `cannot open the library '<path>'`, also when the library does not read or its copy does not write
+- `an adopted block has no address: its pointer is null`
 - `out of memory: there was none for <what>`
 
 Bridge puts each reason into a record of its own, at a load and at a reload: https://github.com/Encrid/Bridge/blob/v0.9.0/docs/extern/bridge.h.md#messages.
