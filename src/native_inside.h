@@ -14,6 +14,12 @@
     #include "bridge_native.h"
     #include "os.h"
 
+    #ifdef NATIVE_CUT_LENGTH
+constexpr bool NATIVE_LONGER = true;
+    #else
+constexpr bool NATIVE_LONGER = false;
+    #endif
+
     #ifdef _WIN32
         #define WIN32_LEAN_AND_MEAN
         #include <windows.h>
@@ -67,7 +73,6 @@ struct backend_memory {
 struct backend_instance {
     backend_module_t *m;
     bridge_api_t api;
-    uint64_t private_len;
     backend_fn_t fns[NATIVE_ENTRIES];
     void *uds[NATIVE_ENTRIES];
     uint64_t calling;
@@ -104,6 +109,13 @@ static inline uint64_t native_enter(const bridge_api_t *api,
     backend_err_t *err);
 
 void native_fill_api(bridge_api_t *api);
+
+constexpr char NATIVE_GIVE[] = "cannot give a module the memory it imports";
+
+bool native_knows_header(const backend_memory_import_t *given,
+    backend_err_t *err);
+bool native_take_memory(backend_instance_t *i,
+    const backend_memory_import_t *given, backend_err_t *err);
 
 [[noreturn]] static inline void native_end_thread(void)
 {

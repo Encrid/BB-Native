@@ -20,7 +20,7 @@ typedef int (*unload_init_t)(const void *api);
 
 static int unload_count(const char *path)
 {
-    static const uint8_t api[256] = {};
+    alignas(8) static uint8_t api[1024] = {};
     void *lib = dlopen(path, RTLD_NOW | RTLD_LOCAL);
     void *found = lib ? dlsym(lib, "bridge_init") : nullptr;
     unload_init_t init = nullptr;
