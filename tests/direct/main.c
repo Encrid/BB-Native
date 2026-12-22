@@ -14,14 +14,26 @@
 #include "rows.h"
 
 static int calls;
-static bool refusing;
+static int refuse_at;
+static const backend_api_t *nest_api;
+static backend_func_t *nest_func;
 
+/*
+** Counts the calls, and refuses the call refuse_at. With nest_func, the first
+** call runs init again on the same instance, as a nested call: its first
+** spawn is the call 2, which refuses.
+*/
 static int spawn_stub([[maybe_unused]] void *ud,
     [[maybe_unused]] const uint64_t *args, uint64_t *result)
 {
-    calls++;
+    backend_err_t err = {};
+    int32_t status = 0;
+    int mine = ++calls;
+
     *result = 5;
-    return (refusing && calls == 1 ? -1 : 0);
+    if (nest_func && mine == 1)
+        (void)nest_api->call(nest_func, &status, &err);
+    return (mine == refuse_at ? -1 : 0);
 }
 
 static backend_t *lent_be;
@@ -84,8 +96,12 @@ static int enter(const backend_api_t *api, backend_t *be, const char *mode)
     backend_instance_t *two = nullptr;
 
     calls = 0;
-    refusing = !strncmp(mode, "enter-refused", 13);
+    refuse_at = !strncmp(mode, "enter-refused", 13) ? 1
+        : !strncmp(mode, "enter-nested", 12) ? 2 : 0;
     one = m ? made(api, m, strcmp(mode, "enter-unset")) : nullptr;
+    nest_api = api;
+    nest_func = one && refuse_at == 2 ? api->instance_get_func(one, "init",
+        &err) : nullptr;
     printf("%.*s: init %d, calls %d\n", (int)strcspn(mode + 6, "-") + 6,
         mode, called(api, one, "init"), calls);
     if (m && !strcmp(mode, "enter-late")) {
@@ -316,7 +332,8 @@ static int run(int argc, char **argv)
     void *lib = backend_open(argc > 1 && !strcmp(argv[1], "rules-header-longer")
         ? BRIDGE_NATIVE_LONGER_PATH : argc > 1 && strstr(argv[1], "-unchecked")
         ? BRIDGE_NATIVE_UNCHECKED_PATH : argc > 1 && strstr(argv[1], "-runon")
-        ? BRIDGE_NATIVE_RUNON_PATH : BRIDGE_NATIVE_PATH, &api, &err);
+        ? BRIDGE_NATIVE_RUNON_PATH : argc > 1 && strstr(argv[1], "-leaks")
+        ? BRIDGE_NATIVE_LEAKS_PATH : BRIDGE_NATIVE_PATH, &api, &err);
     int failed;
 
     if (!lib)
