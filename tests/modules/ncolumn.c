@@ -68,6 +68,9 @@ static void poke_bounds(uint32_t table, bool bad)
     else if (probe <= 24) {
         c.first = BRIDGE_ROWS(table) - (probe <= 22);
         c.count = probe <= 22 ? 1u + bad : bad;
+    } else if (probe == 27 || probe == 28) {
+        c.first = bad ? UINT32_MAX : 0;
+        c.count = 2;
     }
     if (probe == 21 || probe == 22)
         bridge_native_column_set(BRIDGE_NATIVE_SELF, &c, (float[2]){ 50, 50 });

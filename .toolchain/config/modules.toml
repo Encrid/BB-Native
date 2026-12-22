@@ -204,8 +204,48 @@ sources = ["tests/modules/twin_check.c"]
 path = true
 
 [[modules]]
+name = "wide"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_column.h"]
+flags = ["    if (s->first + (uint64_t)s->count\n", "    if (s->first + s->count\n"]
+
+[[modules]]
+name = "order"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_resolve.h"]
+flags = ['''
+    if (h->access && api->private_base[h->access + c->slot]
+        < (c->store ? BRIDGE_WRITE : BRIDGE_READ))
+        check = BRIDGE_NATIVE_CHECK_ACCESS;
+    else if (c->store && !bridge_native_get_own(api, h->write, c->slot))
+        check = BRIDGE_NATIVE_CHECK_WRITE;
+''', '''
+    if (c->store && !bridge_native_get_own(api, h->write, c->slot))
+        check = BRIDGE_NATIVE_CHECK_WRITE;
+    else if (h->access && api->private_base[h->access + c->slot]
+        < (c->store ? BRIDGE_WRITE : BRIDGE_READ))
+        check = BRIDGE_NATIVE_CHECK_ACCESS;
+''']
+
+[[modules]]
+name = "column-rule"
+kind = "program"
+test = true
+folder = ""
+sources = ["tests/rule/*.c"]
+include = ["{bridge}/include", "include", "tests/rule", "{toolchain}/runtime"]
+defines = ['CUT_WIDE="{out}/cuts/wide.h"', 'CUT_ORDER="{out}/cuts/order.h"']
+inputs = ["{out}/cuts/wide.h", "{out}/cuts/order.h"]
+flags = ["{system_defines}"]
+
+[[modules]]
 name = "ncolumn"
 path = true
+variants = [{ name = "ncolumn_wide", sources = ["tests/modules/ncolumn.c"], flags = ["{hidden}", "{system_defines}", "-include", "{out}/cuts/wide.h"], inputs = ["{out}/cuts/wide.h"] }]
 
 [[modules]]
 name = "twin_sort"
