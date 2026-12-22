@@ -16,7 +16,6 @@ Each copy of the library of a module holds these variables:
 | `bridge_native_self` | Not on macOS. The table of the call that runs on this thread. It is `thread_local`. |
 | `bridge_native_key` | On macOS only. The thread key that holds the table of the call that runs on this thread. |
 | `bridge_native_once` | On macOS only. It makes the key one time. |
-| `bridge_native_started` | True after an `init` or a `reload` of `BRIDGE_FUNC` ran in this copy of the library. |
 
 `BRIDGE_MODULE` defines them. Write it one time at file scope, in one source of the module. The other sources declare them through this header.
 `include/bridge_native_self.h` keeps the table of each thread, and tells why macOS uses a thread key: `docs/extern/bridge_native_self.h.md`.
@@ -25,7 +24,7 @@ Each copy of the library of a module holds these variables:
 The export calls `bridge_native_start(api, first)`, then the body.
 `bridge_native_start` sets the table of the call with `bridge_native_set_self`. Thus each call reads its own table, also on another thread.
 
-`first` is true for `init` and for `reload`. Only these two exports set `bridge_native_started`.
+`first` is true for `init` and for `reload`. Only these two exports set the flag `started` of the table of their instance.
 A probe of the preprocessor gives `first`, and `BRIDGE_NATIVE_STARTS(name)` runs it.
 `BRIDGE_NATIVE_FIRST_init` and `BRIDGE_NATIVE_FIRST_reload` add an argument. `BRIDGE_NATIVE_PICK` and `BRIDGE_NATIVE_SECOND` then pick `true` in place of `false`.
 
@@ -36,7 +35,10 @@ On macOS, an image with a thread-local variable never unloads, so a reload would
 A native split system writes no global of its module. Its slices share the globals and run at once, so such a write is a race: https://github.com/Encrid/Bridge/blob/v0.18.1/docs/decisions/split_systems.md?plain=1#L128.
 A module keeps its state in the world, not in a global. A rollback restores the world only, so state in a global breaks it: https://github.com/Encrid/Bridge/blob/v0.18.1/docs/decisions/net_blocks.md?plain=1#L165.
 
-Bridge calls `init` or `reload` before the other exports, and runs no `init` on a worker. Thus `bridge_native_started` is set before each read, and the slices only read it.
+No system writes a global of its module after `init` or `reload`. On BB-Native the workers share the globals of the instance of their module. On BB-Wasm each worker has a copy from after `init`. Thus such a write gives another result on each backend.
+
+Bridge calls `init` or `reload` before the other exports, and runs no `init` on a worker. `instance_copy` copies `started` into each worker, as BB-Wasm copies the state of the module after its `init`.
+A second instance of one image that runs no `init` of its own fails `BRIDGE_NATIVE_CHECK_START`, as on BB-Wasm.
 
 The macros reach the table through `bridge_native_get_self()`, as `BRIDGE_NATIVE_SELF`.
 An export of `BRIDGE_FUNC` that runs before an `init` or a `reload` of `BRIDGE_FUNC` fails the check `BRIDGE_NATIVE_CHECK_START`.

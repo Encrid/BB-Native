@@ -13,5 +13,6 @@ int direct_unload(const char *mode);
 int direct_key(const backend_api_t *api, backend_t *be, const char *mode);
 int direct_copies(const char *mode);
 int direct_statics(const backend_api_t *api, backend_t *be, const char *mode);
+int direct_started(const backend_api_t *api, backend_t *be, const char *mode);
 
 #endif

@@ -17,4 +17,4 @@ It refuses an instance with no private memory with the other line there, since e
 | `native_take_memory` | Points the table at a memory `shared` or `private` of `bridge`, and gives true. It skips a memory of another field. It refuses that name in another namespace, or a second one. |
 | `instance_create` | Takes an instance from `native_allocate`, fills its table, and points it at the shared and private memory. It refuses a memory of another namespace or a second one, a header of another size, and an instance with no private memory. |
 | `instance_destroy` | Frees the functions found in the instance, then the instance. |
-| `instance_copy` | Gives 0, and copies nothing, since `to` already has the own state of `from`: `docs/intern/native_backend.c.md`. |
+| `instance_copy` | Copies the flag `started` of the table of `from` into `to`, and gives 0. Thus a worker passes `BRIDGE_NATIVE_CHECK_START` as the instance of its module does. The globals are already shared: `docs/intern/native_backend.c.md`. |
