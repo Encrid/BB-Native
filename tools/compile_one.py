@@ -1,6 +1,7 @@
 # Copyright (C) 2026 Enkrid
 #
 # Under the GNU Affero General Public License, version 3 only: see license.
+import concurrent.futures
 import importlib.util
 import subprocess
 import sys
@@ -23,18 +24,19 @@ def toolchain_fetch():
 USAGE = 'usage: python tools/compile_one.py [--rows] <source> [<include folder> or -D<name>...]'
 
 
-def compiled(zig, folder_out, source, args):
-    command = [zig, 'cc', '-std=c23', '-c', source, '-o', str(Path(folder_out) / 'one.o')]
+def compiled(zig, folder_out, source, args, name='one.o'):
+    command = [zig, 'cc', '-std=c23', '-c', source, '-o', str(Path(folder_out) / name)]
     for arg in args:
         command += [arg] if arg.startswith('-D') else ['-I', arg]
     return subprocess.run(command, capture_output=True, text=True, errors='replace')
 
 
-def row_answer(zig, folder_out, args, words):
+def row_answer(zig, folder_out, args, row):
+    at, words = row
     wrong = [word for word in words if not word.startswith('-D')]
     if wrong:
         return 'compile_one: %s is not a define, and a row holds only -D<name> words\n' % wrong[0]
-    done = compiled(zig, folder_out, args[0], args[1:] + words)
+    done = compiled(zig, folder_out, args[0], args[1:] + words, 'row%d.o' % at)
     said = [text for text in (done.stdout + done.stderr).splitlines() if text.strip()]
     return ''.join(text + '\n' for text in said) + 'status %d\n' % done.returncode
 
@@ -56,9 +58,11 @@ def main(args):
             done = compiled(zig, folder_out, args[0], args[1:])
             sys.stdout.write(done.stdout + done.stderr)
             sys.exit(done.returncode)
-        for line in sys.stdin:
-            sys.stdout.write(row_answer(zig, folder_out, args, line.split()) + '\n')
-            sys.stdout.flush()
+        given = list(enumerate(line.split() for line in sys.stdin.read().splitlines()))
+        with concurrent.futures.ThreadPoolExecutor(max(1, len(given))) as pool:
+            for answer in pool.map(lambda row: row_answer(zig, folder_out, args, row), given):
+                sys.stdout.write(answer + '\n')
+                sys.stdout.flush()
 
 
 main(sys.argv[1:])
