@@ -20,21 +20,36 @@ def toolchain_fetch():
     return module, sys.modules['shared']
 
 
+USAGE = 'usage: python tools/compile_one.py [--rows] <source> [<include folder> or -D<name>...]'
+
+
+def compiled(zig, folder_out, source, args):
+    command = [zig, 'cc', '-std=c23', '-c', source, '-o', str(Path(folder_out) / 'one.o')]
+    for arg in args:
+        command += [arg] if arg.startswith('-D') else ['-I', arg]
+    return subprocess.run(command, capture_output=True, text=True, errors='replace')
+
+
 def main(args):
+    rows = args[:1] == ['--rows']
+    args = args[1:] if rows else args
     if not args:
-        sys.exit('usage: python tools/compile_one.py <source> [<include folder> or -D<name>...]')
+        sys.exit(USAGE)
     zig_config = tomllib.loads((ROOT / '.toolchain' / 'toolchain.toml').read_text(encoding='utf-8'))['zig']
     fetch, shared = toolchain_fetch()
     zig = fetch.zig_found(zig_config)
     if not zig:
         sys.exit('compile_one: zig %s is neither fetched nor on the path' % zig_config['version'])
     with tempfile.TemporaryDirectory(dir=shared.inside(ROOT)) as folder_out:
-        command = [zig, 'cc', '-std=c23', '-c', args[0], '-o', str(Path(folder_out) / 'one.o')]
-        for arg in args[1:]:
-            command += [arg] if arg.startswith('-D') else ['-I', arg]
-        done = subprocess.run(command, capture_output=True, text=True, errors='replace')
-    sys.stdout.write(done.stdout + done.stderr)
-    sys.exit(done.returncode)
+        if not rows:
+            done = compiled(zig, folder_out, args[0], args[1:])
+            sys.stdout.write(done.stdout + done.stderr)
+            sys.exit(done.returncode)
+        for line in sys.stdin:
+            done = compiled(zig, folder_out, args[0], args[1:] + line.split())
+            said = [text for text in (done.stdout + done.stderr).splitlines() if text.strip()]
+            sys.stdout.write(''.join(text + '\n' for text in said) + 'status %d\n\n' % done.returncode)
+            sys.stdout.flush()
 
 
 main(sys.argv[1:])
