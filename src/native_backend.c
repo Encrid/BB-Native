@@ -44,9 +44,14 @@ BACKEND_EXPORT void memory_get_shape([[maybe_unused]] backend_t *b,
 BACKEND_EXPORT backend_memory_t *memory_adopt([[maybe_unused]] backend_t *b,
     void *ptr, uint64_t len, backend_err_t *err)
 {
-    backend_memory_t *m = native_allocate(sizeof(*m), "an adopted memory",
-        err);
+    backend_memory_t *m = nullptr;
 
+    if (!ptr && !NATIVE_ANY_BLOCK) {
+        snprintf(err->text, sizeof(err->text), "an adopted block has no "
+            "address: its pointer is null");
+        return (nullptr);
+    }
+    m = native_allocate(sizeof(*m), "an adopted memory", err);
     if (m)
         *m = (backend_memory_t){ ptr, len };
     return (m);
