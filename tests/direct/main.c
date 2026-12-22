@@ -166,11 +166,14 @@ static int pick(const backend_api_t *api, backend_t *be, const char *mode)
         return (direct_key(api, be, mode));
     if (!strncmp(mode, "copies-", 7))
         return (direct_copies(mode));
+    if (!strncmp(mode, "statics-", 8))
+        return (direct_statics(api, be, mode));
     return (header(api, be, mode));
 }
 
 static const char *const PICKED[] = {
-    "enter-", "header-", "find-", "slice-", "unload-", "key-", "copies-"
+    "enter-", "header-", "find-", "slice-", "unload-", "key-", "copies-",
+    "statics-"
 };
 
 static bool picked(int argc, char **argv)
