@@ -273,7 +273,7 @@ path = true
 [[modules]]
 name = "nslice_rows"
 sources = ["tests/modules/nslice_rows.c", "tests/modules/nidle.c"]
-variants = [{ name = "nslice_rows_old", defines = ["BRIDGE_NATIVE_CUT_EMPTY=1"] }, { name = "nslice_rows_blind", defines = ["BRIDGE_NATIVE_CUT_SIZE=1"] }, { name = "nslice_rows_unbound", defines = ["BRIDGE_NATIVE_CUT_BOUND=1"] }]
+variants = [{ name = "nslice_rows_old", defines = ["BRIDGE_NATIVE_TEST_CUT_EMPTY=1", "BRIDGE_NATIVE_TEST_BUILD=1"] }, { name = "nslice_rows_blind", defines = ["BRIDGE_NATIVE_TEST_CUT_SIZE=1", "BRIDGE_NATIVE_TEST_BUILD=1"] }, { name = "nslice_rows_unbound", defines = ["BRIDGE_NATIVE_TEST_CUT_BOUND=1", "BRIDGE_NATIVE_TEST_BUILD=1"] }]
 path = true
 
 [[modules]]

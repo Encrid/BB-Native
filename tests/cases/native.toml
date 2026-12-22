@@ -520,6 +520,13 @@ claims = { status = 1, has = ["name_pointer.c:10:13: error: array size is negati
 false = { run = ["{python}", "{root}/tools/compile_one.py", "{root}/tests/refused/name_literal.c", "{root}/include", "{bridge}/include"] }
 
 [[case]]
+name = "a cut of the slice with no test build stops the compile"
+process = "command"
+run = ["{python}", "{root}/tools/compile_one.py", "{root}/tests/refused/slice_cut.c", "{root}/include", "{bridge}/include", "-DBRIDGE_NATIVE_TEST_CUT_BOUND=1"]
+claims = { status = 1, has = ["error: BRIDGE_NATIVE_TEST_CUT_* is for the test build of BB-Native only"] }
+false = { run = ["{python}", "{root}/tools/compile_one.py", "{root}/tests/refused/slice_cut.c", "{root}/include", "{bridge}/include", "-DBRIDGE_NATIVE_TEST_CUT_BOUND=1", "-DBRIDGE_NATIVE_TEST_BUILD=1"] }
+
+[[case]]
 name = "a text of a log line that is a pointer stops the build, with the error of an array of a negative size"
 process = "status"
 run = ["{python}", "{root}/tools/compile_one.py", "{root}/tests/refused/log_pointer.c", "{root}/include", "{bridge}/include"]
