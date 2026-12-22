@@ -36,6 +36,44 @@ static void row(twin_direct_t *t, const char *mode)
         t->api.instance_destroy(i);
 }
 
+/*
+** Gives twin-check 2 memories of one bad input K of given-K, with a header of
+** 148 bytes, or of 200 for input 6. The order of the refusals: the header
+** first, then, memory by memory, a null one, another namespace, and a second
+** one. With a g after K, each memory is good, and the instance is made.
+*/
+static void given(twin_direct_t *t, const char *mode)
+{
+    backend_err_t err = {};
+    uint32_t k = (uint32_t)atoi(mode + 6);
+    bool good = mode[strlen(mode) - 1] == 'g';
+    backend_memory_t *m = t->memory;
+    const char *ns = good ? "bridge" : "other";
+    const char *again = good ? "shared" : BRIDGE_PRIVATE;
+    const backend_memory_import_t sets[6][2] = {
+        { { "bridge", "shared", good ? m : nullptr },
+            { "bridge", BRIDGE_PRIVATE, m } },
+        { { "bridge", "shared", m },
+            { "bridge", BRIDGE_PRIVATE, good ? m : nullptr } },
+        { { ns, BRIDGE_PRIVATE, m }, { "bridge", "shared", m } },
+        { { ns, BRIDGE_PRIVATE, m }, { "bridge", again, m } },
+        { { "bridge", BRIDGE_PRIVATE, m }, { "bridge", again, m } },
+        { { ns, BRIDGE_PRIVATE, m }, { "bridge", again, m } },
+    };
+    uint32_t size = k == 6 && !good ? 200u : 148u;
+    backend_instance_t *i = nullptr;
+
+    if (k < 1 || k > 6) {
+        printf("%s: no such input\n", mode);
+        return;
+    }
+    memcpy(t->block + offsetof(bridge_header_t, size), &size, sizeof(size));
+    i = t->api.instance_create(t->module, sets[k - 1], 2, &err);
+    printf("%s: %s\n", mode, i ? "made" : err.text);
+    if (i)
+        t->api.instance_destroy(i);
+}
+
 static const uint32_t DIRECT_SIZES[14] = { 0, 4, 136, 144, 147, 148, 149, 150,
     151, 152, 153, 156, 200, 0xFFFF'FFFFu };
 
@@ -94,7 +132,8 @@ static void gen(twin_direct_t *t, uint64_t seed)
 
 /*
 ** A mode gen-S runs the header rule of seed S, and a mode slice-S runs the
-** bound rule of seed S. A b after the seed drops the check of the rule.
+** bound rule of seed S. A b after the seed drops the check of the rule. A
+** mode given-K gives the memories of one input: given.
 */
 static int run(int argc, char **argv)
 {
@@ -114,6 +153,8 @@ static int run(int argc, char **argv)
         twin_bound(&t, seed);
     else if (seed)
         gen(&t, seed);
+    else if (!strncmp(argv[1], "given-", 6))
+        given(&t, argv[1]);
     else
         row(&t, argv[1]);
     twin_direct_close(&t);
