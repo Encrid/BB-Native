@@ -30,11 +30,22 @@ def compiled(zig, folder_out, source, args):
     return subprocess.run(command, capture_output=True, text=True, errors='replace')
 
 
+def row_answer(zig, folder_out, args, words):
+    wrong = [word for word in words if not word.startswith('-D')]
+    if wrong:
+        return 'compile_one: %s is not a define, and a row holds only -D<name> words\n' % wrong[0]
+    done = compiled(zig, folder_out, args[0], args[1:] + words)
+    said = [text for text in (done.stdout + done.stderr).splitlines() if text.strip()]
+    return ''.join(text + '\n' for text in said) + 'status %d\n' % done.returncode
+
+
 def main(args):
     rows = args[:1] == ['--rows']
     args = args[1:] if rows else args
     if not args:
         sys.exit(USAGE)
+    if '--rows' in args:
+        sys.exit('compile_one: --rows comes first, before the source')
     zig_config = tomllib.loads((ROOT / '.toolchain' / 'toolchain.toml').read_text(encoding='utf-8'))['zig']
     fetch, shared = toolchain_fetch()
     zig = fetch.zig_found(zig_config)
@@ -46,9 +57,7 @@ def main(args):
             sys.stdout.write(done.stdout + done.stderr)
             sys.exit(done.returncode)
         for line in sys.stdin:
-            done = compiled(zig, folder_out, args[0], args[1:] + line.split())
-            said = [text for text in (done.stdout + done.stderr).splitlines() if text.strip()]
-            sys.stdout.write(''.join(text + '\n' for text in said) + 'status %d\n\n' % done.returncode)
+            sys.stdout.write(row_answer(zig, folder_out, args, line.split()) + '\n')
             sys.stdout.flush()
 
 
