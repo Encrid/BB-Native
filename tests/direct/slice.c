@@ -58,8 +58,9 @@ static int32_t slice_walk(const backend_api_t *api, backend_module_t *m,
 int direct_slice(const backend_api_t *api, backend_t *be, const char *mode)
 {
     backend_err_t err = {};
-    backend_source_t source = { .path = strcmp(mode, "slice-old")
-        ? NSLICE_ROWS_PATH : NSLICE_ROWS_OLD_PATH };
+    backend_source_t source = { .path = !strcmp(mode, "slice-old")
+        ? NSLICE_ROWS_OLD_PATH : !strcmp(mode, "slice-blind")
+        ? NSLICE_ROWS_BLIND_PATH : NSLICE_ROWS_PATH };
     backend_module_t *m = api->module_compile(be, &source, &err);
 
     if (!m)
