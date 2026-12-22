@@ -8,6 +8,7 @@
 
 
     #include "bridge_native.h"
+    #include "bridge_native_column.h"
     #include "bridge_native_self.h"
     #include "bridge_native_sort.h"
 
@@ -202,6 +203,25 @@ static inline void bridge_native_start(const bridge_api_t *api, bool first)
         (*BRIDGE_NATIVE_FIELD(T, field, slot, (uint64_t)(id), false))
     #define BRIDGE_SET_ID(T, field, slot, id, value) \
         (*BRIDGE_NATIVE_FIELD(T, field, slot, (uint64_t)(id), true) = (value))
+    #define BRIDGE_COLUMN(T, field, slot, table, first, count) \
+        (&(bridge_native_column_t){ slot, table, first, count, \
+            (uint32_t)offsetof(T, field), (uint32_t)sizeof(((T *)0)->field) })
+    #define BRIDGE_COLUMN_GET(T, field, slot, table, first, count, to) \
+        bridge_native_column_get(BRIDGE_NATIVE_SELF, \
+            BRIDGE_COLUMN(T, field, slot, table, first, count), \
+            (typeof(((T *)0)->field) *){ to })
+    #define BRIDGE_COLUMN_SET(T, field, slot, table, first, count, from) \
+        bridge_native_column_set(BRIDGE_NATIVE_SELF, \
+            BRIDGE_COLUMN(T, field, slot, table, first, count), \
+            (const typeof(((T *)0)->field) *){ from })
+    #define BRIDGE_CELLS_GET(T, slot, table, first, count, to) \
+        bridge_native_column_get(BRIDGE_NATIVE_SELF, \
+            &(bridge_native_column_t){ slot, table, first, count, 0, \
+            (uint32_t)sizeof(T) }, (T *){ to })
+    #define BRIDGE_CELLS_SET(T, slot, table, first, count, from) \
+        bridge_native_column_set(BRIDGE_NATIVE_SELF, \
+            &(bridge_native_column_t){ slot, table, first, count, 0, \
+            (uint32_t)sizeof(T) }, (const T *){ from })
     #define BRIDGE_HAS(slot, id) bridge_native_has(BRIDGE_NATIVE_SELF, slot, id)
     #define BRIDGE_IS_ON(slot, table, row) \
         bridge_native_is_on(BRIDGE_NATIVE_SELF, slot, table, row)

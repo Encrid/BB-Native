@@ -4,7 +4,7 @@ A module includes this header to use the module API of Bridge.
 BB-Wasm has a header with the same name and the same macros. Thus one module source builds for each backend.
 The include path picks the backend. This header pulls in `include/bridge_native.h` and maps each macro onto the table of the module.
 
-This header pulls in the sort too: `docs/extern/bridge_native_sort.h.md`.
+This header pulls in the sort and the copy of a column too: `docs/extern/bridge_native_sort.h.md` and `docs/extern/bridge_native_column.h.md`.
 `BRIDGE_MODULE_NATIVE` is defined, so a module can test which backend it builds for.
 
 ## The table of the module
@@ -83,6 +83,9 @@ In a call that does not split, the slice is all the rows: 0 and `rows`.
 | `BRIDGE_SET(T, field, slot, a, b, value)` | Writes a field of a cell through `bridge_native_resolve`. |
 | `BRIDGE_GET_ID(T, field, slot, id)` | Reads a field of the cell of an id, in a sparse set, a direct-indexed type or a singleton. |
 | `BRIDGE_SET_ID(T, field, slot, id, value)` | Writes a field of the cell of an id. |
+| `BRIDGE_COLUMN(T, field, slot, table, first, count)` | Gives the address of a `bridge_native_column_t` of a span: `docs/extern/bridge_native_column.h.md`. |
+| `BRIDGE_COLUMN_GET(T, field, slot, table, first, count, to)`, `BRIDGE_COLUMN_SET(T, field, slot, table, first, count, from)` | Copy a field of each row of a span, through `bridge_native_column_get` and `bridge_native_column_set`, with one check. |
+| `BRIDGE_CELLS_GET(T, slot, table, first, count, to)`, `BRIDGE_CELLS_SET(T, slot, table, first, count, from)` | The same for each whole cell of `T`. |
 | `BRIDGE_HAS(slot, id)` | Calls `bridge_native_has`. |
 | `BRIDGE_IS_ON(slot, table, row)`, `BRIDGE_SET_TOGGLE(slot, table, row, on)` | Call `bridge_native_is_on` and `bridge_native_set_toggle`. |
 | `BRIDGE_NEXT_ON(slot, table, row)` | Calls `bridge_native_next_on`: `docs/extern/bridge_native_toggle.h.md`, *A walk of a toggle*. |
