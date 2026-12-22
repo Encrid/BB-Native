@@ -22,6 +22,8 @@ It finds zig as the toolchain does, with `zig_found` of `.toolchain/tools/fetch.
 
 `tests/refused/slice_cut.c` reads a slice. With `-DBRIDGE_NATIVE_TEST_CUT_BOUND` and no `-DBRIDGE_NATIVE_TEST_BUILD`, it must not compile: `docs/extern/bridge_native_slice.h.md`, *The cuts*. With both, it compiles: that is its false variant.
 
+`tests/refused/inside_cut.c` reads a cut of `src/native_inside.h`. With `-DNATIVE_CUT_LENGTH` and no `-DBRIDGE_NATIVE_TEST_BUILD`, it must not compile: `docs/intern/native_inside.h.md`. With both, it compiles: that is its false variant.
+
 ## Messages
 
 | Line | Cause |
