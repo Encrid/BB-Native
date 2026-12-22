@@ -168,6 +168,57 @@ void test_sweep_links(host_t *h)
     printf("links: %u refused, %u loads of %u\n", at - 1, loaded, at);
 }
 
+static int in_copy(const char *name)
+{
+    char path[600];
+    FILE *found = nullptr;
+    int last = 0;
+
+    for (int g = 1; g < 4096; g++) {
+        snprintf(path, sizeof(path), "%s/%d/nimports.module",
+            getenv("TEST_COPIES"), g);
+        found = fopen(path, "rb");
+        if (found) {
+            fclose(found);
+            last = g;
+        }
+    }
+    snprintf(path, sizeof(path), "%s/%d/%s", getenv("TEST_COPIES"), last,
+        name);
+    found = last ? fopen(path, "rb") : nullptr;
+    if (found)
+        fclose(found);
+    return (found ? 1 : 0);
+}
+
+/*
+** Loads nimports from a folder with its library and one other file, and
+** tells which of the two the folder of the copy holds. The argument is the
+** name of the other file: notes.txt, or a name with the suffix of a library.
+*/
+void test_run_beside(host_t *h)
+{
+    char folder[512];
+    char module[512];
+    bridge_artifact_t a;
+
+    if (!getenv("TEST_IMPORTS") || !getenv("TEST_COPIES"))
+        return;
+    snprintf(folder, sizeof(folder), "%s-beside", getenv("TEST_IMPORTS"));
+    snprintf(module, sizeof(module), "%s/nimports.module", folder);
+    make_folder(folder);
+    place(NIMPORTS_PATH, folder, "nimports.module");
+    place(NHELPER_PATH, folder, "nhelper" BUILT_SUFFIX);
+    make_empty(folder, h->arg);
+    if (host_open(h))
+        return;
+    host_state_native(&a, "test:imports@0.1.0", module);
+    host_load(h, &a);
+    printf("the copy holds the library %d, the other file %d\n",
+        in_copy("nhelper" BUILT_SUFFIX), in_copy(h->arg));
+    host_close(h);
+}
+
 void test_run_mover_alone(host_t *h)
 {
     char folder[512];

@@ -34,7 +34,7 @@ static void give_one(const char *from, const char *folder, const char *name)
     char *source = native_join(from, name, &err);
     char *to = source ? native_join(folder, name, &err) : nullptr;
 
-    if (to && os_file_link(source, to) && is_library(name))
+    if (to && os_file_link(source, to))
         (void)native_copy_file(source, to);
     free(source);
     free(to);
@@ -48,7 +48,7 @@ void native_give_beside(const char *from, const char *skip,
     const char *name = f ? os_folder_read_entry(f, &is_folder) : nullptr;
 
     for (; name; name = os_folder_read_entry(f, &is_folder))
-        if (!is_folder && strcmp(name, skip))
+        if (!is_folder && strcmp(name, skip) && is_library(name))
             give_one(from, folder, name);
     os_folder_close(f);
 }

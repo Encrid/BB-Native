@@ -39,9 +39,11 @@ The library is `bridge_native.dll`, `bridge_native.so` or `bridge_native.dylib`.
 
 The backend needs 1 setting, `copies`: the path of a folder, as a text. The backend makes the folder if it is not there.
 For each load and each reload, the backend makes the folder `<generation>` in it. It writes a copy of the library there under its own name, and opens it.
-Beside the copy, it makes a hard link of each other file of the folder of the library. So the loader finds a runtime such as SDL3.
+Beside the copy, it makes a hard link of each library of the folder of the library. So the loader finds a runtime such as SDL3.
 
-When the system refuses a link, it copies only a library of the system, and skips the other files.
+It gives no other file, since the loader needs only the libraries. A module that reads a file of that folder gets its path from the host, for example in a setting.
+
+When the system refuses a link, it copies the library.
 When the module unloads, the backend closes the copy and removes its folder.
 
 Each copy is a library of its own, with its own globals. Thus a reload runs side by side:
