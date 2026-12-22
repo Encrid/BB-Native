@@ -114,8 +114,10 @@ The private memory holds the whole header. The backend refuses a private memory 
 
 - `the private memory has <len> bytes, and its header needs <size>`
 
-The backend takes the memories `shared` and `private` of `bridge` only, and one of each, as BB-Wasm does. It refuses a memory of these names in another namespace, or a second one:
+The backend takes the memories `shared` and `private` of `bridge` only, and one of each. It refuses a null memory, a memory of these names in another namespace, or a second one.
+It checks the header first, then each memory in its order. BB-Wasm refuses with the same texts, in the same order:
 
+- `cannot give a module the memory it imports: the memory '<field>' is null`
 - `cannot give a module the memory it imports: the memory '<field>' is of '<ns>', not of '<namespace>'`
 - `cannot give a module the memory it imports: the memory '<field>' comes 2 times`
 

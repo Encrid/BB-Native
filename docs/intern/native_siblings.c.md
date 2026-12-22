@@ -12,13 +12,16 @@ So a tool replaces a library beside a module by a move, while the module is load
 
 If the system refuses the link, for example on 2 volumes, `give_one` copies the library.
 Thus the assets of a folder, which can be large, are never linked or copied.
+
 `is_library` takes a name that ends with `.dll` on Windows, `.dylib` on macOS, or `.so` on Linux. On Linux it also takes a name that holds `.so.`, for a versioned name.
+`same_suffix` compares the suffix with no case on Windows and macOS, since their loaders ignore case, for example in `OpenAL32.DLL`. Linux compares it as it is.
 A subfolder, a file that is not a library, and a library that cannot be linked or copied are skipped. The load then tells if the module needs one of them.
 
 ## Functions
 
 | Function | Result |
 | --- | --- |
+| `same_suffix(end, suffix)` | Tells if `end` is `suffix`, with no regard to case on Windows and macOS. |
 | `is_library(name)` | Tells if `name` is a library of the system, as *The files beside* tells. |
 | `give_one(from, folder, name)` | Links, or copies, the file `name` of `from` into `folder`. |
 | `native_give_beside(from, skip, folder)` | Gives `folder` each library of `from` but `skip`. |

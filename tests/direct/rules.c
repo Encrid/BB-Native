@@ -15,10 +15,11 @@
 ** rows that BB-Wasm gives for the same slice and count of slices.
 **
 ** The references copy the code of BB-Wasm v0.21.0: src/wasm_header.c, lines
-** 35 to 55, and include/bridge_wasm_slice.h, lines 11 to 42. The mode
-** rules-header-136 gives a reference that also knows a header of 136 bytes,
-** and the mode rules-slice-unbound gives a reference with no bound of the
-** slice. Both must fail.
+** 35 to 55, and include/bridge_wasm_slice.h, lines 11 to 42. Each false
+** cuts the code under test, not the reference: rules-header-longer runs the
+** backend bridge_native_longer, with no check of the length of the private
+** memory, and rules-slice-unbound runs nslice_rows_unbound, whose read of the
+** slice has no bound. Both must fail.
 */
 #include <stddef.h>
 #include <stdio.h>
@@ -37,7 +38,6 @@ typedef struct {
     const backend_api_t *api;
     backend_t *be;
     backend_module_t *m;
-    bool broken;
 } rule_run_t;
 
 typedef struct {
@@ -97,7 +97,7 @@ static uint32_t rule_size_of(const rule_put_t *put)
 ** that reads a header imports the private memory, so no private memory is
 ** refused.
 */
-static bool rule_wasm_header(const rule_put_t *put, bool broken, char *text)
+static bool rule_wasm_header(const rule_put_t *put, char *text)
 {
     uint32_t size = rule_size_of(put);
 
@@ -106,8 +106,7 @@ static bool rule_wasm_header(const rule_put_t *put, bool broken, char *text)
             "memory, so it has no header");
         return (false);
     }
-    if (size == sizeof(bridge_header_t) || size == BRIDGE_HEADER_SPLIT
-        || (broken && size == RULE_OLD))
+    if (size == sizeof(bridge_header_t) || size == BRIDGE_HEADER_SPLIT)
         return (true);
     snprintf(text, sizeof(put->text), "the header has %u bytes, and this "
         "backend knows only a header of %u or %u", size,
@@ -119,7 +118,7 @@ static bool rule_wasm_header(const rule_put_t *put, bool broken, char *text)
 ** Gives true for an instance, or false and the text of the refusal. BB-Wasm
 ** has no memory shorter than a header, as a memory holds a page of 64 KiB.
 */
-static bool rule_expect(const rule_put_t *put, bool broken, char *text)
+static bool rule_expect(const rule_put_t *put, char *text)
 {
     uint32_t needs = BRIDGE_HEADER_SPLIT;
 
@@ -128,7 +127,7 @@ static bool rule_expect(const rule_put_t *put, bool broken, char *text)
     if (!put->given || (needs == BRIDGE_HEADER_SPLIT
             && rule_size_of(put) != BRIDGE_HEADER_SPLIT)
         || put->len >= needs)
-        return (rule_wasm_header(put, broken, text));
+        return (rule_wasm_header(put, text));
     snprintf(text, sizeof(put->text), "the private memory has %u bytes, and "
         "its header needs %u", put->len, needs);
     return (false);
@@ -194,7 +193,7 @@ static bool rule_header_holds(const rule_run_t *r, rule_gen_t *g)
 
     rule_make_header(g, &put);
     made = rule_create(r, &put, nullptr);
-    expect = rule_expect(&put, r->broken, want);
+    expect = rule_expect(&put, want);
     if (expect == made && (made || !strcmp(put.text, want)))
         return (true);
     printf("seed %u, input %u: a private memory of %u bytes, given %u, with a "
@@ -208,7 +207,7 @@ static bool rule_header_holds(const rule_run_t *r, rule_gen_t *g)
 ** The slice read of BB-Wasm, include/bridge_wasm_slice.h, lines 11 to 42:
 ** the count of rows of RULE_ROWS that the slice walks.
 */
-static int32_t rule_wasm_rows(const rule_put_t *put, bool broken)
+static int32_t rule_wasm_rows(const rule_put_t *put)
 {
     uint32_t packed;
     bridge_slice_t s = { 0, 1 };
@@ -218,7 +217,7 @@ static int32_t rule_wasm_rows(const rule_put_t *put, bool broken)
         s.slice = (uint16_t)packed;
         s.slices = (uint16_t)(packed >> 16);
     }
-    if (!s.slices || (!broken && s.slice >= s.slices))
+    if (!s.slices || s.slice >= s.slices)
         return (0);
     return ((int32_t)((uint32_t)((uint64_t)RULE_ROWS * (s.slice + 1u)
         / s.slices) - (uint32_t)((uint64_t)RULE_ROWS * s.slice / s.slices)));
@@ -248,7 +247,7 @@ static bool rule_slice_holds(const rule_run_t *r, rule_gen_t *g)
 
     rule_make_slice(g, &put);
     rule_create(r, &put, &rows);
-    want = rule_wasm_rows(&put, r->broken);
+    want = rule_wasm_rows(&put);
     if (rows == want)
         return (true);
     memcpy(&s, put.own + BRIDGE_SLICE_AT, sizeof(s));
@@ -279,10 +278,9 @@ static uint32_t rule_seeds(const rule_run_t *r,
 int direct_rules(const backend_api_t *api, backend_t *be, const char *mode)
 {
     backend_err_t err = {};
-    backend_source_t source = { .path = NSLICE_ROWS_PATH };
-    rule_run_t r = { api, be, api->module_compile(be, &source, &err),
-        !strcmp(mode, "rules-header-136")
-        || !strcmp(mode, "rules-slice-unbound") };
+    backend_source_t source = { .path = strcmp(mode, "rules-slice-unbound")
+        ? NSLICE_ROWS_PATH : NSLICE_ROWS_UNBOUND_PATH };
+    rule_run_t r = { api, be, api->module_compile(be, &source, &err) };
     bool header = !strncmp(mode, "rules-header", 12);
     uint32_t held;
 

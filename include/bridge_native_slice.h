@@ -8,14 +8,32 @@
 
     #include "bridge_native_api.h"
 
+    #ifdef BRIDGE_NATIVE_CUT_SIZE
+constexpr bool BRIDGE_NATIVE_SIZE_CUT = true;
+    #else
+constexpr bool BRIDGE_NATIVE_SIZE_CUT = false;
+    #endif
+    #ifdef BRIDGE_NATIVE_CUT_EMPTY
+constexpr bool BRIDGE_NATIVE_EMPTY_CUT = true;
+    #else
+constexpr bool BRIDGE_NATIVE_EMPTY_CUT = false;
+    #endif
+    #ifdef BRIDGE_NATIVE_CUT_BOUND
+constexpr bool BRIDGE_NATIVE_BOUND_CUT = true;
+    #else
+constexpr bool BRIDGE_NATIVE_BOUND_CUT = false;
+    #endif
+
 static inline bridge_slice_t bridge_native_get_slice(const bridge_api_t *api)
 {
     bridge_slice_t s = { 0, 1 };
+    bridge_slice_t none = { 0, BRIDGE_NATIVE_EMPTY_CUT ? 1u : 0u };
+    uint32_t size = bridge_native_get_header(api)->size;
 
-    if (bridge_native_get_header(api)->size == BRIDGE_HEADER_SPLIT)
+    if (size == BRIDGE_HEADER_SPLIT || BRIDGE_NATIVE_SIZE_CUT)
         memcpy(&s, api->private_base + BRIDGE_SLICE_AT, sizeof(s));
-    if (!s.slices || s.slice >= s.slices)
-        return ((bridge_slice_t){ 0, 0 });
+    if (!s.slices || (s.slice >= s.slices && !BRIDGE_NATIVE_BOUND_CUT))
+        return (none);
     return (s);
 }
 
