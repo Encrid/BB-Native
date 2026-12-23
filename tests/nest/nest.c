@@ -40,7 +40,7 @@ static const char *const NEST_NAMES[NATIVE_ENTRIES] = {
     "resize", "send"
 };
 
-/* The 4 entries that the rule calls, and the result of each host. */
+/* The 4 entries that the rule calls. */
 static const uint32_t NEST_ENTRIES[4] = {
     NATIVE_DECLARE, NATIVE_SPAWN, NATIVE_ALLOC, NATIVE_DESCRIBE
 };
