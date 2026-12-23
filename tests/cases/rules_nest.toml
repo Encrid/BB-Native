@@ -1,4 +1,4 @@
-code = ["src/**", "tests/nest/**", "tests/cut.py", ".toolchain/config/**", ".toolchain/project.toml"]
+code = ["src/**", "tests/nest/**", ".toolchain/config/**", ".toolchain/project.toml"]
 
 # The nest rule: generated scripts of entries, refusals and calls made from inside a call, against a model of native_enter: a refusal ends its own call at once, and the call around it runs on.
 [[case]]
