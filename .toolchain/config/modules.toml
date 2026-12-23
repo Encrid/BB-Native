@@ -479,4 +479,78 @@ sources = ["tests/say/*.c"]
 include = ["{bridge}/include", "include", "tests/say", "{toolchain}/runtime"]
 defines = ['CUT_SAY_LEVEL="cut_say_level.h"', 'CUT_SAY_FULL="cut_say_full.h"', 'CUT_SAY_ERROR="cut_say_error.h"', 'CUT_SAY_ROOM="cut_say_room.h"', 'CUT_SAY_ALIGN="cut_say_align.h"', 'CUT_SAY_CLAMP="cut_say_clamp.h"', 'CUT_SAY_USED="cut_say_used.h"', 'CUT_SAY_A0="cut_say_a0.h"', 'CUT_SAY_SYSTEM="cut_say_system.h"', 'CUT_SAY_A1="cut_say_a1.h"']
 inputs = ["{out}/cuts/cut_say_level.h", "{out}/cuts/cut_say_full.h", "{out}/cuts/cut_say_error.h", "{out}/cuts/cut_say_room.h", "{out}/cuts/cut_say_align.h", "{out}/cuts/cut_say_clamp.h", "{out}/cuts/cut_say_used.h", "{out}/cuts/cut_say_a0.h", "{out}/cuts/cut_say_system.h", "{out}/cuts/cut_say_a1.h"]
+
+[[modules]]
+name = "cut_lend"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_api.h"]
+flags = ["len > h->scratch_len - used", "len > h->scratch_len - used + 8"]
+
+[[modules]]
+name = "cut_take"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_describe.h"]
+flags = ["len > h->scratch_len - used", "len > h->scratch_len - used + 8"]
+
+[[modules]]
+name = "cut_ask"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_describe.h"]
+flags = ["room > UINT32_MAX - 64u ? 0", "false ? 0"]
+
+[[modules]]
+name = "cut_bounds"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_value.h"]
+flags = ["len <= h->arena_hi - at", "len - len <= h->arena_hi - at"]
+
+[[modules]]
+name = "cut_alive"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_value.h"]
+flags = ["(uint32_t)id < h->entities\n        && ", ""]
+
+[[modules]]
+name = "cut_stale"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_value.h"]
+flags = ["e[(uint32_t)id].generation == (uint32_t)(id >> 32)", "(e[(uint32_t)id].generation | 1u) == ((uint32_t)(id >> 32) | 1u)"]
+
+[[modules]]
+name = "cut_lack"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_value.h"]
+flags = ["    if (!base)\n        return (0);\n    return (base + e->row", "    return (base + e->row"]
+
+[[modules]]
+name = "cut_room"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_entry.h"]
+flags = ["changes_left >= bytes", "changes_left > bytes"]
+
+[[modules]]
+name = "sdk-rule"
+kind = "program"
+test = true
+folder = ""
+sources = ["tests/rule_sdk/*.c"]
+include = ["{bridge}/include", "include", "tests/rule_sdk", "{toolchain}/runtime"]
+defines = ['CUT_LEND="cut_lend.h"', 'CUT_TAKE="cut_take.h"', 'CUT_ASK="cut_ask.h"', 'CUT_BOUNDS="cut_bounds.h"', 'CUT_ALIVE="cut_alive.h"', 'CUT_STALE="cut_stale.h"', 'CUT_LACK="cut_lack.h"', 'CUT_ROOM="cut_room.h"']
+inputs = ["{out}/cuts/cut_lend.h", "{out}/cuts/cut_take.h", "{out}/cuts/cut_ask.h", "{out}/cuts/cut_bounds.h", "{out}/cuts/cut_alive.h", "{out}/cuts/cut_stale.h", "{out}/cuts/cut_lack.h", "{out}/cuts/cut_room.h"]
 flags = ["{system_defines}"]
