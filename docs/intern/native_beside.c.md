@@ -11,13 +11,10 @@ It then looks for each library that those libraries import, and so on.
 A folder of game binaries can hold hundreds of files. A link of each one cost about 1.5 ms at each load, for no need.
 Thus a module that needs 2 of 170 libraries now gets 2 links, not 170.
 
-1. `read_one` reads the imports of the copy of the module: `docs/intern/native_imports.c.md`. It adds each name to the names that the copy looks for.
+1. `native_read_one` reads the imports of the copy of the module: `docs/intern/native_imports.c.md`. It adds each name to `wanted`: `docs/intern/native_wanted.c.md`.
 2. `give_wanted` lists the folder of the source 1 time. It links each library whose name the copy looks for, and that the copy does not hold yet.
-3. `read_one` reads the imports of each library that the pass gave, from the folder of the source.
-4. The passes stop when a pass gives no library. A cycle of imports thus ends, since a library is given 1 time.
-
-The names compare with no case on Windows and macOS, as their loaders do, for example `OpenAL32.DLL` against `openal32.dll`.
-Under `NATIVE_CUT_CASE`, `same_name` also compares with case, as `native_is_library` does: `docs/intern/native_siblings.c.md`.
+3. `read_given` reads the imports of each new library that a pass gave, from the folder of the source.
+4. The passes stop when a pass gives no library, or when `full` is set. A cycle of imports thus ends, since a library is given 1 time.
 
 ## When the chain cannot be followed
 
@@ -38,8 +35,6 @@ Its second cut sets `NATIVE_CUT_SHALLOW`, so `NATIVE_SHALLOW` follows no import 
 
 | Function | Result |
 | --- | --- |
-| `same_name(a, b)` | Tells if 2 names of files are the same. Windows and macOS ignore case. |
-| `among(names, count, name)` | Tells if `name` is one of the first `count` names. |
-| `read_one(g, folder, name)` | Reads the imports of the file `name` of `folder`, and adds each new name to the names that the copy looks for. It sets `full` if it cannot read the file, or if the names pass `NATIVE_IMPORTS`. |
-| `give_wanted(g, from, folder)` | Links each library of `from` that the copy looks for and does not hold. It gives the count of the libraries it gave, and sets `full` past `NATIVE_IMPORTS` libraries. |
+| `give_wanted(g, from, folder)` | Links each library of `from` that the copy looks for and does not hold. It gives the count of the libraries it gave. |
+| `read_given(g, from)` | Reads the imports of each given library that it did not read yet. |
 | `native_give_beside(from, skip, folder)` | Gives `folder` each library of `from` that the module `skip` needs. |

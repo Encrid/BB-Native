@@ -216,10 +216,10 @@ typedef struct {
 } native_elf_heads_t;
 
 typedef struct {
-    char given[NATIVE_IMPORTS][NATIVE_IMPORT_NAME];
     char wanted[NATIVE_IMPORTS][NATIVE_IMPORT_NAME];
+    char files[NATIVE_IMPORTS][NATIVE_IMPORT_NAME];
     char read[NATIVE_IMPORTS][NATIVE_IMPORT_NAME];
-    uint32_t given_count;
+    bool done[NATIVE_IMPORTS];
     uint32_t wanted_count;
     bool full;
     native_imports_t im;
@@ -227,11 +227,14 @@ typedef struct {
 
 void native_give_beside(const char *from, const char *skip,
     const char *folder);
+void native_read_one(native_given_t *g, const char *folder, const char *name);
+uint32_t native_wanted_at(const native_given_t *g, const char *name);
 void native_give_all(const char *from, const char *skip, const char *folder);
 bool native_give_one(const char *from, const char *folder, const char *name);
 bool native_is_library(const char *name);
 
 int native_read_imports(const char *path, native_imports_t *im);
+size_t native_read_some(FILE *f, uint64_t at, void *to, size_t len);
 bool native_read_at(FILE *f, uint64_t at, void *to, size_t len);
 void native_add_import(native_imports_t *im, uint64_t at);
 int native_imports_pe(native_imports_t *im);

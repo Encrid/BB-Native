@@ -14,7 +14,7 @@ static uint64_t pe_offset(FILE *f, const native_pe_map_t *map, uint32_t rva)
     uint32_t k = 0;
     uint32_t size;
 
-    while (k < map->count && k < 96) {
+    while (k < map->count) {
         if (!native_read_at(f, map->sections + 40ull * k + 8, s, sizeof(s)))
             return (0);
         size = s[0] && s[0] < s[2] ? s[0] : s[2];

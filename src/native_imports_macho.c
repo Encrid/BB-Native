@@ -22,11 +22,14 @@ int native_imports_macho(native_imports_t *im)
 
     if (!native_read_at(im->f, 16, &count, 4))
         return (1);
-    while (k++ < count && k < 4'096 && native_read_at(im->f, at, cmd,
-        sizeof(cmd)) && cmd[1] >= 12) {
-        if (macho_loads(cmd[0]) && cmd[2] >= 12 && cmd[2] < cmd[1])
+    while (k < count && native_read_at(im->f, at, cmd, sizeof(cmd))
+        && cmd[1] >= 12) {
+        im->full = im->full || (macho_loads(cmd[0])
+            && (cmd[2] < 12 || cmd[2] >= cmd[1]));
+        if (macho_loads(cmd[0]))
             native_add_import(im, at + cmd[2]);
         at += cmd[1];
+        k++;
     }
-    return (0);
+    return (k < count);
 }
