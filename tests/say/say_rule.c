@@ -26,8 +26,8 @@
 
 #include "rows.h"
 #include "say_rule.h"
+#include "seeds.h"
 
-constexpr uint32_t SAY_SEEDS = 64;
 constexpr uint32_t SAY_CALLS = 64;
 constexpr uint32_t SAY_OWN = 4'096;
 constexpr uint32_t SAY_RING = 512;
@@ -47,6 +47,13 @@ typedef struct {
     uint32_t full;
     uint32_t cut;
     uint32_t error;
+    uint32_t says;
+    uint32_t wides;
+    uint32_t logs;
+    uint32_t at_level;
+    uint32_t log_fits;
+    uint32_t log_past;
+    uint32_t empty;
 } say_seen_t;
 
 static const char *const FORMATS[] = {
@@ -58,6 +65,7 @@ static const char *const WORDS[] = {
     "ab\tcd"
 };
 static const wchar_t *const WIDES[] = { L"\xD800", L"wide", L"" };
+static seeds_t seeds;
 static const char BYTES[] = "the bytes of a line that bridge_native_log puts";
 
 /* Gives the length of the full text, as vsnprintf gives it. */
@@ -115,6 +123,7 @@ static bridge_log_record_t *model_record(uint8_t *want, uint32_t level,
     *taken = false;
     if (level > h->log_level)
         return (seen->dropped++, nullptr);
+    seen->at_level += level == h->log_level;
     h->ring_head = head + 1;
     if (head - h->ring_tail >= h->ring_len)
         return (seen->full++, nullptr);
@@ -152,6 +161,7 @@ static void model_say(uint8_t *want, bool *free_byte, uint32_t level,
         return;
     seen->cut += a0 > len;
     seen->error += full < 0;
+    seen->empty += full == 0;
     r->text = h->scratch + at;
     r->arg[0] = a0;
     r->arg[1] = 0;
@@ -177,6 +187,8 @@ static void model_log(uint8_t *want, uint32_t level, uint32_t len,
 
     if (!taken)
         return;
+    seen->log_fits += fits;
+    seen->log_past += !fits;
     r->text = fits ? h->scratch + used : 0;
     if (fits && len)
         memcpy(want + h->scratch + used, BYTES, len);
@@ -209,6 +221,9 @@ static int one_call(say_world_t *w, const say_build_t *b, say_seen_t *seen,
     make_header(w);
     memcpy(want, w->own, SAY_OWN);
     memset(free_byte, 0, sizeof(free_byte));
+    seen->says += kind < 6;
+    seen->wides += kind >= 6 && kind < 8;
+    seen->logs += kind >= 8;
     if (kind < 6) {
         full = model_text(text, format, s, u, d);
         sprintf(what, "say level %u, format \"%s\"", level, format);
@@ -269,7 +284,7 @@ static bool seed_holds(const say_build_t *b, uint64_t seed, say_seen_t *seen)
     for (uint32_t i = 0; i < SAY_CALLS; i++) {
         k = one_call(&w, b, seen, what);
         if (k >= 0 && held)
-            printf("seed %llu, input %u: %s: %s at byte %d is not what the "
+            printf("seed %llu: input %u: %s: %s at byte %d is not what the "
                 "model gives\n", (unsigned long long)seed, i, what,
                 say_place(&w, (uint32_t)k), k);
         held &= k < 0;
@@ -279,7 +294,7 @@ static bool seed_holds(const say_build_t *b, uint64_t seed, say_seen_t *seen)
 
 static const say_build_t *const BUILDS[] = {
     &SAY_WHOLE, &SAY_LEVEL, &SAY_FULL, &SAY_ERROR, &SAY_ROOM, &SAY_ALIGN,
-    &SAY_CLAMP, &SAY_USED, &SAY_A0, &SAY_SYSTEM, &SAY_A1
+    &SAY_CLAMP, &SAY_USED, &SAY_A0, &SAY_SYSTEM, &SAY_A1, &SAY_LENGTH, &SAY_KEEP
 };
 
 /*
@@ -299,17 +314,24 @@ static int run(int argc, char **argv)
             b = BUILDS[i];
     if (!b)
         return (printf("FAIL: give the name of a build\n"), 1);
-    for (uint64_t seed = 1; seed <= SAY_SEEDS; seed++)
-        held += seed_holds(b, seed, &seen);
-    each = seen.kept && seen.dropped && seen.full && seen.cut && seen.error;
+    for (uint32_t k = 0; k < seeds.count; k++)
+        held += seed_holds(b, seeds.at[k], &seen);
+    each = seen.kept && seen.dropped && seen.full && seen.cut && seen.error
+        && seen.says && seen.wides && seen.logs && seen.at_level
+        && seen.log_fits && seen.log_past && seen.empty;
     if (!each)
         printf("the seeds made %u kept, %u dropped, %u full, %u cut, %u "
-            "error calls, and the rule needs each\n", seen.kept, seen.dropped,
-            seen.full, seen.cut, seen.error);
+            "error, %u say, %u wide, %u log, %u at the level, %u fitted log, "
+            "%u log past the scratch and %u empty calls, and the rule needs "
+            "each\n", seen.kept, seen.dropped, seen.full, seen.cut,
+            seen.error, seen.says, seen.wides, seen.logs, seen.at_level,
+            seen.log_fits, seen.log_past, seen.empty);
+    else
+        printf("the say rule reached each kind of input\n");
     printf("the say rule %s for the %s build: %u seeds hold of %u\n",
-        held == SAY_SEEDS && each ? "held" : "failed", b->name, held,
-        SAY_SEEDS);
-    return (held == SAY_SEEDS && each ? 0 : 1);
+        held == seeds.count && each ? "held" : "failed", b->name, held,
+        seeds.count);
+    return (held == seeds.count && each ? 0 : 1);
 }
 
 static int run_row(int argc, char **argv)
@@ -321,5 +343,8 @@ static int run_row(int argc, char **argv)
 int main(int argc, char **argv)
 {
     setvbuf(stdout, nullptr, _IONBF, 0);
-    return (argc > 1 ? run(argc, argv) : rows_run(run_row));
+    if (argc < 2 || !seeds_read(&seeds, argv[1]))
+        return (printf("FAIL: give the file of the seeds, then a build or none\n"),
+            1);
+    return (argc > 2 ? run(argc - 1, argv + 1) : rows_run(run_row));
 }

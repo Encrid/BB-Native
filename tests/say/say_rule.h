@@ -34,5 +34,7 @@ extern const say_build_t SAY_USED;
 extern const say_build_t SAY_A0;
 extern const say_build_t SAY_SYSTEM;
 extern const say_build_t SAY_A1;
+extern const say_build_t SAY_LENGTH;
+extern const say_build_t SAY_KEEP;
 
 #endif

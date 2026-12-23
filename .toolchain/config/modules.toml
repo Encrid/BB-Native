@@ -265,14 +265,41 @@ flags = ['''
 ''']
 
 [[modules]]
+name = "cut_field"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_resolve.h"]
+flags = ["c->field + (uint64_t)c->width", "c->field + c->width"]
+
+[[modules]]
+name = "cut_table"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_cell.h"]
+flags = ['''
+    if (table >= h->tables)
+        bridge_native_fail(api, BRIDGE_NATIVE_CHECK_TABLE);
+    base =''', "    base ="]
+
+[[modules]]
+name = "cut_row"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_column.h"]
+flags = ["        > bridge_native_get_table_rows(api, s->table))", "        >= bridge_native_get_table_rows(api, s->table))"]
+
+[[modules]]
 name = "column-rule"
 kind = "program"
 test = true
 folder = ""
 sources = ["tests/rule/*.c"]
-include = ["{bridge}/include", "include", "tests/rule", "{toolchain}/runtime"]
-defines = ['CUT_WIDE="cut_wide.h"', 'CUT_ORDER="cut_order.h"', 'CUT_KIND="cut_kind.h"', 'CUT_STRIDE="cut_stride.h"', 'CUT_COLUMN="cut_column.h"']
-inputs = ["{out}/cuts/cut_wide.h", "{out}/cuts/cut_order.h", "{out}/cuts/cut_kind.h", "{out}/cuts/cut_stride.h", "{out}/cuts/cut_column.h"]
+include = ["{bridge}/include", "include", "tests/rule", "{toolchain}/runtime", "tests/seeds"]
+defines = ['CUT_WIDE="cut_wide.h"', 'CUT_ORDER="cut_order.h"', 'CUT_KIND="cut_kind.h"', 'CUT_STRIDE="cut_stride.h"', 'CUT_COLUMN="cut_column.h"', 'CUT_FIELD="cut_field.h"', 'CUT_TABLE="cut_table.h"', 'CUT_ROW="cut_row.h"']
+inputs = ["{out}/cuts/cut_wide.h", "{out}/cuts/cut_order.h", "{out}/cuts/cut_kind.h", "{out}/cuts/cut_stride.h", "{out}/cuts/cut_column.h", "{out}/cuts/cut_field.h", "{out}/cuts/cut_table.h", "{out}/cuts/cut_row.h"]
 flags = ["{system_defines}"]
 
 [[modules]]
@@ -483,14 +510,30 @@ sources = ["include/bridge_native_log.h"]
 flags = ["r->arg[1] = line->a1;", "r->arg[1] = 0;"]
 
 [[modules]]
+name = "cut_say_length"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_log.h"]
+flags = ["r->arg[0] = full < 0 ? 0 : (uint32_t)full;", "r->arg[0] = (uint32_t)(full - full);"]
+
+[[modules]]
+name = "cut_say_keep"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_log.h"]
+flags = ["if (level > h->log_level)", "if (level >= h->log_level)"]
+
+[[modules]]
 name = "say-rule"
 kind = "program"
 test = true
 folder = ""
 sources = ["tests/say/*.c"]
-include = ["{bridge}/include", "include", "tests/say", "{toolchain}/runtime"]
-defines = ['CUT_SAY_LEVEL="cut_say_level.h"', 'CUT_SAY_FULL="cut_say_full.h"', 'CUT_SAY_ERROR="cut_say_error.h"', 'CUT_SAY_ROOM="cut_say_room.h"', 'CUT_SAY_ALIGN="cut_say_align.h"', 'CUT_SAY_CLAMP="cut_say_clamp.h"', 'CUT_SAY_USED="cut_say_used.h"', 'CUT_SAY_A0="cut_say_a0.h"', 'CUT_SAY_SYSTEM="cut_say_system.h"', 'CUT_SAY_A1="cut_say_a1.h"']
-inputs = ["{out}/cuts/cut_say_level.h", "{out}/cuts/cut_say_full.h", "{out}/cuts/cut_say_error.h", "{out}/cuts/cut_say_room.h", "{out}/cuts/cut_say_align.h", "{out}/cuts/cut_say_clamp.h", "{out}/cuts/cut_say_used.h", "{out}/cuts/cut_say_a0.h", "{out}/cuts/cut_say_system.h", "{out}/cuts/cut_say_a1.h"]
+include = ["{bridge}/include", "include", "tests/say", "{toolchain}/runtime", "tests/seeds"]
+defines = ['CUT_SAY_LEVEL="cut_say_level.h"', 'CUT_SAY_FULL="cut_say_full.h"', 'CUT_SAY_ERROR="cut_say_error.h"', 'CUT_SAY_ROOM="cut_say_room.h"', 'CUT_SAY_ALIGN="cut_say_align.h"', 'CUT_SAY_CLAMP="cut_say_clamp.h"', 'CUT_SAY_USED="cut_say_used.h"', 'CUT_SAY_A0="cut_say_a0.h"', 'CUT_SAY_SYSTEM="cut_say_system.h"', 'CUT_SAY_A1="cut_say_a1.h"', 'CUT_SAY_LENGTH="cut_say_length.h"', 'CUT_SAY_KEEP="cut_say_keep.h"']
+inputs = ["{out}/cuts/cut_say_level.h", "{out}/cuts/cut_say_full.h", "{out}/cuts/cut_say_error.h", "{out}/cuts/cut_say_room.h", "{out}/cuts/cut_say_align.h", "{out}/cuts/cut_say_clamp.h", "{out}/cuts/cut_say_used.h", "{out}/cuts/cut_say_a0.h", "{out}/cuts/cut_say_system.h", "{out}/cuts/cut_say_a1.h", "{out}/cuts/cut_say_length.h", "{out}/cuts/cut_say_keep.h"]
 
 [[modules]]
 name = "cut_lend"
@@ -562,7 +605,7 @@ kind = "program"
 test = true
 folder = ""
 sources = ["tests/rule_sdk/*.c"]
-include = ["{bridge}/include", "include", "tests/rule_sdk", "{toolchain}/runtime"]
+include = ["{bridge}/include", "include", "tests/rule_sdk", "{toolchain}/runtime", "tests/seeds"]
 defines = ['CUT_LEND="cut_lend.h"', 'CUT_TAKE="cut_take.h"', 'CUT_ASK="cut_ask.h"', 'CUT_BOUNDS="cut_bounds.h"', 'CUT_ALIVE="cut_alive.h"', 'CUT_STALE="cut_stale.h"', 'CUT_LACK="cut_lack.h"', 'CUT_ROOM="cut_room.h"']
 inputs = ["{out}/cuts/cut_lend.h", "{out}/cuts/cut_take.h", "{out}/cuts/cut_ask.h", "{out}/cuts/cut_bounds.h", "{out}/cuts/cut_alive.h", "{out}/cuts/cut_stale.h", "{out}/cuts/cut_lack.h", "{out}/cuts/cut_room.h"]
 flags = ["{system_defines}"]

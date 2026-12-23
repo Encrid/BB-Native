@@ -13,7 +13,9 @@
 ** backend_create, the path of module_compile, the block of memory_adopt, the
 ** imported memories of instance_create, the entries of define_func, and the
 ** exports of instance_get_func. A refused create makes no folder. After the
-** inputs of a seed, the backend still makes an instance of a module.
+** inputs of a seed, the backend still makes an instance of a module. The
+** rule fails also when the seeds reach no input of a text of the table, or
+** of an accepted create, instance or entry.
 **
 ** The false, rules-refusals-unchecked, runs the backend
 ** bridge_native_unchecked, which adopts a null block. It must fail.
@@ -61,6 +63,18 @@ static const char *const REFUSE_TABLE[] = {
     "the native SDK has no entry '%.100s'",
     "no exported function 'bridge_%.150s'"
 };
+
+constexpr uint32_t REFUSE_TEXTS = sizeof(REFUSE_TABLE) / sizeof(*REFUSE_TABLE);
+constexpr uint32_t REFUSE_CREATED = REFUSE_TEXTS;
+constexpr uint32_t REFUSE_MADE = REFUSE_TEXTS + 1;
+constexpr uint32_t REFUSE_KEPT = REFUSE_TEXTS + 2;
+constexpr uint32_t REFUSE_REACH = REFUSE_TEXTS + 3;
+
+/*
+** The count of the inputs of each text of the table, and of the 3 accepted
+** paths: a create, an instance and an entry. The rule fails when one is 0.
+*/
+static uint32_t refuse_reached[REFUSE_REACH];
 
 static const char *const REFUSE_ENTRIES[] = {
     "declare", "add_system", "observe", "spawn", "destroy", "attach", "detach",
@@ -137,23 +151,28 @@ static bool refuse_create(const refuse_run_t *r, refuse_gen_t *g)
         if (pick == 2)
             s[k].v.s = "";
         if (pick == 3)
-            s[k] = (backend_setting_t){ "copies", BACKEND_INT, {}, { .i = 1 } };
+            s[k].kind = BACKEND_INT;
         if (pick == 4)
             s[k].key = nullptr;
     }
     for (uint32_t k = 0; k < count && !*want; k++) {
         const char *name = s[k].key ? s[k].key : "";
 
-        if (strcmp(name, "copies"))
-            snprintf(want, sizeof(want), REFUSE_TABLE[0], name);
-        else if (found)
-            snprintf(want, sizeof(want), REFUSE_TABLE[1], name);
-        else if (s[k].kind != BACKEND_STRING || !s[k].v.s || !*s[k].v.s)
-            snprintf(want, sizeof(want), REFUSE_TABLE[2], name);
+        uint32_t text = strcmp(name, "copies") ? 0 : found ? 1
+            : s[k].kind != BACKEND_STRING || !s[k].v.s || !*s[k].v.s ? 2
+            : REFUSE_REACH;
+
+        if (text < REFUSE_REACH) {
+            snprintf(want, sizeof(want), REFUSE_TABLE[text], name);
+            refuse_reached[text]++;
+        }
         found = s[k].v.s;
     }
-    if (!*want && !found)
+    if (!*want && !found) {
         snprintf(want, sizeof(want), "%s", REFUSE_TABLE[3]);
+        refuse_reached[3]++;
+    }
+    refuse_reached[REFUSE_CREATED] += !*want;
     be = r->api->backend_create(s, count, &err);
     made = refuse_exists(folder);
     if (be)
@@ -183,6 +202,7 @@ static bool refuse_compile(const refuse_run_t *r, refuse_gen_t *g)
         snprintf(want, sizeof(want), "%s", REFUSE_TABLE[4]);
     else
         snprintf(want, sizeof(want), REFUSE_TABLE[5], path);
+    refuse_reached[pick < 2 ? 4 : 5]++;
     m = r->api->module_compile(r->be, &source, &err);
     if (m)
         r->api->module_destroy(m);
@@ -195,6 +215,7 @@ static bool refuse_adopt(const refuse_run_t *r, refuse_gen_t *g)
     backend_memory_t *p = r->api->memory_adopt(r->be, nullptr,
         refuse_below(g, 4096), &err);
 
+    refuse_reached[6]++;
     if (p) {
         r->api->memory_release(p);
         printf("seed %u, input %u: memory_adopt: the backend adopts a null "
@@ -212,6 +233,8 @@ static bool refuse_adopt(const refuse_run_t *r, refuse_gen_t *g)
 static void refuse_model_imports(const backend_memory_import_t *in,
     uint32_t count, char *want, size_t size)
 {
+    uint32_t text = REFUSE_REACH;
+
     bool shared = false;
     bool own = false;
     bool *taken;
@@ -221,6 +244,7 @@ static void refuse_model_imports(const backend_memory_import_t *in,
         k++;
     if (k < count && !in[k].memory) {
         snprintf(want, size, REFUSE_TABLE[7], in[k].field);
+        refuse_reached[7]++;
         return;
     }
     for (k = 0; k < count; k++) {
@@ -228,16 +252,16 @@ static void refuse_model_imports(const backend_memory_import_t *in,
             : !strcmp(in[k].field, "private") ? &own : nullptr;
         if (!taken)
             continue;
-        if (!in[k].memory)
-            snprintf(want, size, REFUSE_TABLE[7], in[k].field);
-        else if (strcmp(in[k].ns, "bridge"))
-            snprintf(want, size, REFUSE_TABLE[8], in[k].field, in[k].ns);
-        else if (*taken)
-            snprintf(want, size, REFUSE_TABLE[9], in[k].field);
-        if (*want)
+        text = !in[k].memory ? 7 : strcmp(in[k].ns, "bridge") ? 8
+            : *taken ? 9 : REFUSE_REACH;
+        if (text < REFUSE_REACH) {
+            snprintf(want, size, REFUSE_TABLE[text], in[k].field, in[k].ns);
+            refuse_reached[text]++;
             return;
+        }
         *taken = true;
     }
+    refuse_reached[REFUSE_MADE]++;
 }
 
 /*
@@ -259,11 +283,11 @@ static bool refuse_imports(const refuse_run_t *r, refuse_gen_t *g)
 
     memcpy(own + offsetof(bridge_header_t, size), &size, sizeof(size));
     p = r->api->memory_adopt(r->be, own, sizeof(own), &err);
-    for (uint32_t k = 0; k < count; k++)
-        in[k] = (backend_memory_import_t){
-            refuse_below(g, 5) ? "bridge" : "other",
-            REFUSE_FIELDS[refuse_below(g, 3)],
-            refuse_below(g, 6) ? p : nullptr };
+    for (uint32_t k = 0; k < count; k++) {
+        in[k].ns = refuse_below(g, 5) ? "bridge" : "other";
+        in[k].field = REFUSE_FIELDS[refuse_below(g, 3)];
+        in[k].memory = refuse_below(g, 6) ? p : nullptr;
+    }
     in[first].field = "private";
     in[first].memory = p;
     refuse_model_imports(in, count, want, sizeof(want));
@@ -320,6 +344,7 @@ static bool refuse_entry(const refuse_run_t *r, refuse_gen_t *g)
     refuse_word(g, word, REFUSE_WORD);
     if (!known || strcmp(entry.ns, "bridge"))
         snprintf(want, sizeof(want), REFUSE_TABLE[10], entry.field);
+    refuse_reached[*want ? 10 : REFUSE_KEPT]++;
     got = r->api->define_func(i, &entry, &err);
     held = *want ? got && refuse_same(g, "define_func", err.text, want) : !got;
     if (!held && !*want)
@@ -345,6 +370,7 @@ static bool refuse_export(const refuse_run_t *r, refuse_gen_t *g)
             false);
     refuse_word(g, word, REFUSE_WORD);
     snprintf(want, sizeof(want), REFUSE_TABLE[11], word);
+    refuse_reached[11]++;
     f = r->api->instance_get_func(i, word, &err);
     r->api->instance_destroy(i);
     r->api->memory_release(p);
@@ -378,11 +404,11 @@ int direct_refusals(const backend_api_t *api, backend_t *be)
     refuse_run_t r = { api, be, api->module_compile(be, &source, &err),
         getenv("TEST_COPIES") };
     uint32_t held = 0;
-    uint32_t kinds[REFUSE_KINDS] = {};
     bool all;
 
     if (!r.m || !r.copies)
         return (printf("FAIL: %s\n", err.text), 1);
+    memset(refuse_reached, 0, sizeof(refuse_reached));
     for (uint32_t seed = 1; seed <= REFUSE_SEEDS; seed++) {
         refuse_gen_t g = { seed, seed, 0 };
 
@@ -390,15 +416,18 @@ int direct_refusals(const backend_api_t *api, backend_t *be)
         for (; g.put < REFUSE_PUTS; g.put++) {
             uint32_t kind = refuse_below(&g, REFUSE_KINDS);
 
-            kinds[kind]++;
             all &= REFUSE_MAKERS[kind](&r, &g);
         }
         held += all && refuse_still_works(&r, seed);
     }
     api->module_destroy(r.m);
-    for (uint32_t k = 0; k < REFUSE_KINDS; k++)
-        if (!kinds[k])
+    for (uint32_t k = 0; k < REFUSE_REACH; k++)
+        if (!refuse_reached[k]) {
+            printf("the refusal rule reached no input of %s %u\n",
+                k < REFUSE_TEXTS ? "the text" : "the accepted path",
+                k < REFUSE_TEXTS ? k : k - REFUSE_TEXTS);
             held = 0;
+        }
     printf("the refusal rule: %u seeds hold of %u\n", held, REFUSE_SEEDS);
     return (held != REFUSE_SEEDS);
 }

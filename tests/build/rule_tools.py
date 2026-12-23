@@ -5,6 +5,7 @@
 import importlib.util
 import sys
 import types
+from pathlib import Path
 
 MASK = (1 << 64) - 1
 
@@ -45,6 +46,11 @@ def loaded(path, name, cut=None):
     return module
 
 
+def seeds_of(path):
+    """The seeds of a rule case: the file {seeds} of the case holds 1 whole number on each line."""
+    return [int(one) for one in Path(path).read_text(encoding='utf-8').split()]
+
+
 def summary(rule, failed, count):
     print('the %s rule: %d seeds hold of %d' % (rule, count - len(failed), count))
     return 1 if failed else 0
@@ -56,3 +62,32 @@ def chosen(argv, cuts):
     if name != 'rule' and name not in cuts:
         sys.exit('unknown variant %s: the variants are rule, %s' % (name, ', '.join(cuts)))
     return None if name == 'rule' else cuts[name]
+
+
+def rows(run_variant):
+    """Runs 1 variant for each line of the input, as a table: rule, or the name of a cut.
+
+    As .toolchain/runtime/rows.h does, each answer starts with the line row <n>:, and ends with the line status <s>,
+    the line row <n> done and an empty line.
+    """
+    for number, line in enumerate(sys.stdin, 1):
+        print('row %d:' % number, flush=True)
+        status = run_variant(line.strip() or 'rule')
+        print('status %d' % status)
+        print('row %d done' % number)
+        print('', flush=True)
+    return 0
+
+
+def told(name, status):
+    """The claim line of a cut: a cut must fail a rule."""
+    if name != 'rule':
+        print('the cut %s %s the rules' % (name, 'fails' if status else 'holds'))
+
+
+def reached(rule, wanted, seen):
+    """Prints each kind of input that no seed reached, and gives the count of them."""
+    missing = [one for one in wanted if one not in seen]
+    for one in missing:
+        print('the %s rule reached no input of %s' % (rule, one))
+    return len(missing)

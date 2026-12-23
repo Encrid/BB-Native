@@ -34,5 +34,8 @@ extern const rule_build_t RULE_ORDER;
 extern const rule_build_t RULE_KIND;
 extern const rule_build_t RULE_STRIDE;
 extern const rule_build_t RULE_COLUMN;
+extern const rule_build_t RULE_FIELD;
+extern const rule_build_t RULE_TABLE;
+extern const rule_build_t RULE_ROW;
 
 #endif

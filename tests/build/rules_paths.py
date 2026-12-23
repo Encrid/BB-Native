@@ -3,7 +3,8 @@
 # Under the GNU Affero General Public License, version 3 only: see license.
 """The rules of paths.py over generated files and exceptions.
 
-Usage: rules_paths.py <root> [rule | <cut>]. A cut replaces 1 text of paths.py, and the rules must fail.
+Usage: rules_paths.py <root> <seeds> [rule | <cut>]. The file seeds holds 1 seed on each line. With no variant, each line of the input is a variant, as a table.
+A cut replaces 1 text of paths.py, and the rules must fail.
 The path rule: a fault is given for each generated path of a machine, at its line, with its text, and for no other text.
 The exception rule: a path is excused iff an exception names its file and its whole text; each unused text is a fault.
 The refusal rule: an exception is refused iff it is not a list of paths, 1 list of texts or of keys, and why.
@@ -12,9 +13,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from rule_tools import Mix, chosen, loaded, summary  # noqa: E402
+from rule_tools import Mix, chosen, loaded, reached, rows, seeds_of, summary, told  # noqa: E402
 
-SEEDS = 64
 BS = chr(92)
 CUTS = {
     'lowercase': ("[A-Za-z]:(?:/", "[A-Z]:(?:/"),
@@ -29,21 +29,34 @@ CUTS = {
     'why': ("                or not exception.get('why'):", ":"),
 }
 REFUSED = 'each exception states a list of paths, a list of texts or of keys, and why'
+KINDS = ['drive', 'drive in lower case', 'drive after a flag', 'escaped drive', 'root', 'var/folders', 'git-bash drive',
+         'share', 'wsl share', 'excused path', 'unexcused path', 'unused text', 'kept exception', 'refused exception',
+         'exception with no why']
+SEEN = set()
 
 
-def machine_token(mix):
-    """A generated path of a machine: (the text in the file, the text of its fault)."""
-    kind = mix.below(7)
+def machine_token(mix, kind=None, root=None):
+    """A generated path of a machine: (the text in the file, the text of its fault). A kind or a root forces it."""
+    kind = mix.below(7) if kind is None else kind
     name = mix.pick(['Work', 'notes', 'x1', 'Sdk', 'a.b', 'one-two'])
     if kind == 0:
         drive = mix.pick('CDEZcdez')
         sep = mix.pick(['/', BS, BS * 2, BS * 4])
         flag = mix.pick(['', '-I', '-L'])
+        SEEN.add('drive')
+        if drive.islower():
+            SEEN.add('drive in lower case')
+        if flag:
+            SEEN.add('drive after a flag')
+        if sep in (BS * 2, BS * 4):
+            SEEN.add('escaped drive')
         return flag + drive + ':' + sep + name, drive + ':' + sep
     if kind == 1:
-        root = mix.pick(['home', 'Users', 'root', 'var/folders', 'mnt/' + mix.pick('cdz')])
+        root = root or mix.pick(['home', 'Users', 'root', 'var/folders', 'mnt/' + mix.pick('cdz')])
+        SEEN.add('var/folders' if root == 'var/folders' else 'root')
         return '/' + root + '/' + name, '/' + root + '/'
     if kind == 2:
+        SEEN.add('git-bash drive')
         top = mix.pick(['Users', 'Windows', 'Work', 'Projects'])
         drive = mix.pick('cdz')
         return '/%s/%s/%s' % (drive, top, name), '/%s/%s/' % (drive, top)
@@ -51,9 +64,11 @@ def machine_token(mix):
         lead = mix.pick([BS * 2, BS * 4])
         sep = BS if lead == BS * 2 else mix.pick([BS, BS * 2])
         server = mix.pick(['server', 'host-2', 'Nas'])
+        SEEN.add('share')
         return lead + server + sep + name, lead + server + sep
     if kind == 4:
         share = mix.pick(['wsl$', 'wsl.localhost'])
+        SEEN.add('wsl share')
         lead = mix.pick([BS * 2, BS * 4])
         return lead + share + BS + 'Ubuntu', lead + share
     return None
@@ -76,6 +91,12 @@ def generated_file(mix):
             else:
                 words.append(plain_token(mix))
         lines.append(' '.join(words) + '.')
+    words = []
+    for kind, root in ((0, None), (1, 'var/folders'), (1, None), (2, None), (3, None), (4, None)):
+        token = machine_token(mix, kind, root)
+        words.append(token[0])
+        wanted.append((len(lines) + 1, 'a path of a machine: ' + token[1]))
+    lines.append(' '.join(words) + '.')
     return '\n'.join(lines) + '\n', wanted
 
 
@@ -117,9 +138,13 @@ def exception_rule(paths, seed):
             excusing = [(at, one) for at, e in enumerate(listed) if path in PATTERNS[e['paths'][0]] and one in e['texts']]
             if excusing:
                 used.add(excusing[0])
+                SEEN.add('excused path')
             else:
-                wanted.append((path, 'a path of a machine: D:/'))
+                wanted.append((path, 'a path of a machine: D' + chr(58) + '/'))
+                SEEN.add('unexcused path')
     wanted += [('unused', at, one) for at, e in enumerate(listed) for one in e['texts'] if (at, one) not in used]
+    if any(one[0] == 'unused' for one in wanted):
+        SEEN.add('unused text')
     if sorted(got) != sorted(wanted):
         return 'input files %r, exceptions %r: faults %r, the rule wants %r' % (
             files, [(e['paths'], e['texts']) for e in listed], sorted(got), sorted(wanted))
@@ -127,7 +152,16 @@ def exception_rule(paths, seed):
 
 
 def refusal_rule(paths, seed, folder):
+    """Each seed checks 1 generated shape, 1 shape that is whole but for its why, and 1 whole shape."""
     mix = Mix(seed)
+    for forced in (None, 'no why', 'whole'):
+        fault = one_shape(paths, mix, folder, forced)
+        if fault:
+            return fault
+    return None
+
+
+def one_shape(paths, mix, folder, forced):
     exception = {}
     shape = {}
     for key, values in (('paths', [['docs/a.md'], 'docs/a.md', [], None]),
@@ -135,6 +169,11 @@ def refusal_rule(paths, seed, folder):
                         ('keys', [['engine.path'], [], None, None]),
                         ('why', ['A case.', '', None])):
         value = mix.pick(values)
+        if forced:
+            listed = mix.pick(['texts', 'keys'])
+            value = {'paths': ['docs/a.md'], 'texts': ['D' + chr(58) + '/Work/notes'] if listed == 'texts' else None,
+                     'keys': ['engine.path'] if listed == 'keys' else None,
+                     'why': mix.pick(['', None]) if forced == 'no why' else 'A case.'}[key]
         shape[key] = value
         if value is not None:
             exception[key] = value
@@ -148,27 +187,43 @@ def refusal_rule(paths, seed, folder):
     except SystemExit as stop:
         said = str(stop.code)
     wanted = None if valid else '%s: [[paths.exception]]: %s' % (Path(sys.argv[0]).name, REFUSED)
+    SEEN.add('kept exception' if valid else 'refused exception')
+    if forced == 'no why':
+        SEEN.add('exception with no why')
     if said != wanted:
         return 'input %r: the check said %r, the rule wants %r' % (shape, said, wanted)
     return None
 
 
-def main(argv):
-    root = Path(argv[1])
-    cut = chosen(argv[2:], CUTS)
-    paths = loaded(root / '.toolchain' / 'tools' / 'paths.py', 'paths_rule', cut)
+def variant(root, seeds, name):
+    """Runs the 3 rules on 1 variant: rule, or a cut. Gives 1 if a rule fails."""
+    cut = chosen([name], CUTS)
+    paths = loaded(root / '.toolchain' / 'tools' / 'paths.py', 'paths_rule_' + name, cut)
+    SEEN.clear()
     status = 0
     for rule, check in (('path', lambda seed: path_rule(paths, seed)),
                         ('exception', lambda seed: exception_rule(paths, seed)),
                         ('refusal', lambda seed: refusal_rule(paths, seed, root))):
         failed = []
-        for seed in range(1, SEEDS + 1):
+        for seed in seeds:
             fault = check(seed)
             if fault:
                 failed.append(seed)
-                print('seed %d, %s' % (seed, fault))
-        status |= summary(rule, failed, SEEDS)
+                print('seed %d: %s' % (seed, fault))
+        status |= summary(rule, failed, len(seeds))
+    if reached('paths', KINDS, SEEN):
+        status = 1
+    else:
+        print('the paths rules reached each kind of input')
+    told(name, status)
     return status
+
+
+def main(argv):
+    root, seeds = Path(argv[1]), seeds_of(argv[2])
+    if len(argv) > 3:
+        return variant(root, seeds, argv[3])
+    return rows(lambda name: variant(root, seeds, name))
 
 
 if __name__ == '__main__':
