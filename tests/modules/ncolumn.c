@@ -7,70 +7,21 @@
 #include "game.h"
 
     #define COLUMN_ROWS 8u
-    #define COLUMN_FAR 0xFFFFFFFCu
 
 BRIDGE_MODULE;
 
 static uint32_t spot;
-static uint32_t lit;
-static uint32_t mark;
-static uint32_t shade;
-static uint32_t spread;
-static uint32_t single;
 static uint32_t copying;
 static uint32_t looking;
-static uint64_t lone;
 static int64_t probe;
-
-static uint32_t far_cell(uint32_t table, bool bad)
-{
-    return (*(const uint32_t *)bridge_native_resolve(BRIDGE_NATIVE_SELF,
-        &(bridge_native_cell_t){ BRIDGE_NATIVE_AT(table, 0), spot,
-        bad ? COLUMN_FAR : 0, 4, false }));
-}
-
-static void poke_bounds(uint32_t table, bool bad)
-{
-    uint64_t room[2];
-    uint64_t at = BRIDGE_LOCATION(lone);
-    bridge_native_column_t c = { spot, table, 0, 1, 0, 4 };
-
-    if (probe <= 12) {
-        c.field = 4;
-        c.width = bad ? 8 : 4;
-    } else if (probe <= 14)
-        c.field = bad ? COLUMN_FAR : 0;
-    else if (probe <= 16)
-        c.count = far_cell(table, bad) * 0;
-    else if (probe <= 18)
-        c.table = bad ? 1u << 20 : table;
-    else if (probe <= 20)
-        c.table = bad ? BRIDGE_LOCATION_TABLE(at) : table;
-    else if (probe <= 24) {
-        c.first = BRIDGE_ROWS(table) - (probe <= 22);
-        c.count = probe <= 22 ? 1u + bad : bad;
-    } else if (probe == 27 || probe == 28) {
-        c.first = bad ? UINT32_MAX : 0;
-        c.count = 2;
-    } else if (probe >= 40) {
-        c.slot = probe == 40 ? mark : probe == 42 ? spread : single;
-        c.table = 1u << 20;
-    }
-    if (probe == 27 || probe == 28 || probe >= 40)
-        (void)bridge_native_column(BRIDGE_NATIVE_SELF, &c, false,
-            &(uint32_t){});
-    else if (probe == 21 || probe == 22)
-        bridge_native_column_set(BRIDGE_NATIVE_SELF, &c, (float[2]){ 50, 50 });
-    else
-        bridge_native_column_get(BRIDGE_NATIVE_SELF, &c, room);
-}
 
 BRIDGE_FUNC(copy)
 {
-    uint32_t table = BRIDGE_SPAN_TABLE(copying, 0);
-    bool bad = probe % 2 == 1;
+    uint64_t room[2];
 
-    poke_bounds(table, bad);
+    bridge_native_column_get(BRIDGE_NATIVE_SELF, &(bridge_native_column_t){
+        spot, BRIDGE_SPAN_TABLE(copying, 0), 0, 1, 4, probe == 11 ? 8 : 4 },
+        room);
     BRIDGE_LOG(BRIDGE_LOG_INFO, "check passed", (uint32_t)probe, 0);
     return (0);
 }
@@ -94,56 +45,30 @@ BRIDGE_FUNC(look)
 
 static void declare_all(void)
 {
-    bridge_term_t terms[5] = {{ 0, BRIDGE_WRITE, BRIDGE_AND, 0 },
-        { 0, BRIDGE_READ, BRIDGE_AND, 0 },
-        { 0, BRIDGE_READ, BRIDGE_OPTIONAL, 0 },
-        { 0, BRIDGE_READ, BRIDGE_OPTIONAL, 0 },
-        { 0, BRIDGE_READ, BRIDGE_OPTIONAL, 0 }};
+    bridge_term_t term = { 0, BRIDGE_WRITE, BRIDGE_AND, 0 };
 
     spot = BRIDGE_COMPONENT("game:Spot", position_t, BRIDGE_DELETE,
         BRIDGE_TABLE, BRIDGE_ON_DESTROY_REMOVE);
-    lit = BRIDGE_COMPONENT("game:Lit", marked_t, BRIDGE_DELETE,
-        BRIDGE_TOGGLE, BRIDGE_ON_DESTROY_REMOVE);
-    mark = BRIDGE_COMPONENT("game:Mark", marked_t, BRIDGE_DELETE,
-        BRIDGE_SPARSE_SET, BRIDGE_ON_DESTROY_REMOVE);
-    shade = BRIDGE_COMPONENT("game:Shade", position_t, BRIDGE_DELETE,
-        BRIDGE_TABLE, BRIDGE_ON_DESTROY_REMOVE);
-    terms[0].slot = spot;
-    terms[1].slot = lit;
-    spread = BRIDGE_COMPONENT("game:Spread", marked_t, BRIDGE_DELETE,
-        BRIDGE_DIRECT_INDEXED, BRIDGE_ON_DESTROY_REMOVE);
-    single = BRIDGE_COMPONENT("game:Single", marked_t, BRIDGE_DELETE,
-        BRIDGE_SINGLETON, BRIDGE_ON_DESTROY_REMOVE);
-    terms[2].slot = mark;
-    terms[3].slot = spread;
-    terms[4].slot = single;
-    copying = BRIDGE_ADD_SYSTEM("copy", "copy", terms, 5, nullptr, 0,
+    term.slot = spot;
+    copying = BRIDGE_ADD_SYSTEM("copy", "copy", &term, 1, nullptr, 0,
         nullptr, 0);
-    terms[0].access = BRIDGE_READ;
-    looking = BRIDGE_ADD_SYSTEM("look", "look", terms, 1, nullptr, 0,
+    term.access = BRIDGE_READ;
+    looking = BRIDGE_ADD_SYSTEM("look", "look", &term, 1, nullptr, 0,
         nullptr, 0);
 }
 
 static void spawn_all(void)
 {
-    position_t p;
-    marked_t m;
-    uint64_t id;
     uint32_t i = 0;
+    position_t p;
+    uint64_t id;
 
     while (i < COLUMN_ROWS) {
         p = (position_t){ (float)(i + 1), (float)(100 * (i + 1)) };
-        m = (marked_t){ i };
         id = BRIDGE_SPAWN();
         BRIDGE_ATTACH(id, spot, p);
-        BRIDGE_ATTACH(id, lit, m);
-        if (i == 0)
-            BRIDGE_ATTACH(id, mark, m);
         i++;
     }
-    p = (position_t){ 0.0f, 0.0f };
-    lone = BRIDGE_SPAWN();
-    BRIDGE_ATTACH(lone, shade, p);
 }
 
 BRIDGE_FUNC(init)

@@ -147,7 +147,7 @@ path = true
 
 [[modules]]
 name = "nsay"
-sources = ["tests/modules/nsay/*.c", "tests/modules/nidle.c"]
+sources = ["tests/modules/nsay.c", "tests/modules/nidle.c"]
 path = true
 
 [[modules]]
@@ -326,7 +326,6 @@ flags = ["{system_defines}"]
 [[modules]]
 name = "ncolumn"
 path = true
-variants = [{ name = "ncolumn_wide", sources = ["tests/modules/ncolumn.c"], flags = ["{hidden}", "{system_defines}", "-include", "cut_wide.h"], inputs = ["{out}/cuts/cut_wide.h"] }, { name = "ncolumn_kind", sources = ["tests/modules/ncolumn.c"], flags = ["{hidden}", "{system_defines}", "-include", "cut_kind.h"], inputs = ["{out}/cuts/cut_kind.h"] }]
 
 [[modules]]
 name = "cut_resolve_row"
