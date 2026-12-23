@@ -15,7 +15,7 @@ An entry of the old form gives 1, so the caller gives each library. LLD and MSVC
 An entry of only zeros ends a table.
 
 A place in a table is a relative virtual address. `pe_offset` finds the section that holds it, and gives the offset in the file.
-It reads at most 96 sections, so a damaged count cannot make it read long.
+The count of sections has 16 bits, so a damaged count cannot make it read long.
 A section holds the smaller of its size in memory and its size in the file, so it does not reach into the next section.
 
 The reader takes only the signature `PE` and the optional header of PE32+, magic `0x20b`. The targets of BB-Native are 64-bit only.
@@ -25,5 +25,5 @@ The reader takes only the signature `PE` and the optional header of PE32+, magic
 | Function | Result |
 | --- | --- |
 | `pe_offset(f, map, rva)` | Gives the offset in the file of the place `rva`, or 0 if no section holds it. |
-| `pe_names(im, map, rva, size)` | Adds the name of each entry of a table of entries of `size` bytes. |
-| `native_imports_pe(im)` | Adds the names of both tables of the PE file. It gives 1 if the header is not a PE header. |
+| `pe_names(im, map, rva, size)` | Adds the name of each entry of a table of entries of `size` bytes. It gives false if it cannot read the table, if an entry has the old form, or past `NATIVE_IMPORTS` entries. |
+| `native_imports_pe(im)` | Adds the names of both tables of the PE file. It gives 1 if the header is not a PE32+ header, or if `pe_names` gives false. |

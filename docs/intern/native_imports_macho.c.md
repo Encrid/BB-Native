@@ -11,12 +11,13 @@ These kinds name a library: `LC_LOAD_DYLIB`, `LC_LOAD_WEAK_DYLIB`, `LC_REEXPORT_
 Their field at offset 8 is the place of the name, from the start of the command.
 A name such as `@rpath/libfoo.dylib` keeps only its last part: `docs/intern/native_imports.c.md`.
 
-A command smaller than 12 bytes ends the read. The reader reads at most 4096 commands.
-A command whose name starts outside the command is skipped.
+A command smaller than 12 bytes, or a file that ends before the count of commands, gives 1.
+Each command moves the read by at least 12 bytes, so the end of the file bounds the reads.
+A command that names a library, but whose name starts outside the command, sets `full`.
 
 ## Functions
 
 | Function | Result |
 | --- | --- |
 | `macho_loads(cmd)` | Tells if a kind of load command names a library. |
-| `native_imports_macho(im)` | Adds the name of each library that the load commands name. |
+| `native_imports_macho(im)` | Adds the name of each library that the load commands name. It gives 1 if it cannot read each command. |

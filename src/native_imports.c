@@ -3,34 +3,22 @@
 **
 ** Under the GNU Affero General Public License, version 3 only: see license.
 */
-#include <limits.h>
 #include <stdio.h>
 #include <string.h>
 
 #include "native_inside.h"
 
-bool native_read_at(FILE *f, uint64_t at, void *to, size_t len)
-{
-    if (at > (uint64_t)LONG_MAX || fseek(f, (long)at, SEEK_SET))
-        return (false);
-    return (fread(to, 1, len, f) == len);
-}
-
 void native_add_import(native_imports_t *im, uint64_t at)
 {
     char name[NATIVE_IMPORT_NAME] = {};
-    size_t got = 0;
-    const char *base;
+    size_t got = at ? native_read_some(im->f, at, name, sizeof(name)) : 0;
+    const char *end = memchr(name, '\0', got);
+    const char *base = name;
 
-    im->full = im->full || im->count >= NATIVE_IMPORTS;
-    if (!at || im->full || at > (uint64_t)LONG_MAX
-        || fseek(im->f, (long)at, SEEK_SET))
-        return;
-    got = fread(name, 1, sizeof(name) - 1, im->f);
-    name[got] = '\0';
-    base = strrchr(name, '/') ? strrchr(name, '/') + 1 : name;
-    base = strrchr(base, '\\') ? strrchr(base, '\\') + 1 : base;
-    if (*base && strlen(name) < sizeof(name) - 1)
+    for (const char *c = name; end && c < end; c++)
+        base = *c == '/' || *c == '\\' ? c + 1 : base;
+    im->full = im->full || !end || !*base || im->count >= NATIVE_IMPORTS;
+    if (!im->full)
         snprintf(im->names[im->count++], NATIVE_IMPORT_NAME, "%s", base);
 }
 
