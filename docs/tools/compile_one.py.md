@@ -24,9 +24,9 @@ It reads all the rows, then compiles the source with the arguments and the defin
 It compiles as many rows at the same time as the machine has processors, `os.cpu_count()`. Thus a long table starts no more compilers than that.
 When that count is not known, it compiles 1 row at a time. The bound is for 1 process: `test` starts several copies of a table at once, and each copy has a bound of its own. A compile that fails is not cached, so one compile after the other would make a table slow.
 
-For each row, it prints the lines that the compiler writes and that are not empty, then `status <status of the compiler>`, then an empty line.
+For each row, it prints `row <n>:`, the lines that the compiler writes and that are not empty, `status <status of the compiler>`, then `row <n> done`. `<n>` counts the rows from 1.
 
-A row with a word that does not start with `-D` is not compiled. Its answer is a line that names the word, then an empty line. Thus a word with no `-D` never becomes an include folder, and a define is never lost.
+A row with a word that does not start with `-D` is not compiled. Its answer is a line that names the word, between the same 2 marks. Thus a word with no `-D` never becomes an include folder, and a define is never lost.
 It answers the rows in their order, and exits with 0.
 `--rows` in any other place, or 2 times, stops the tool before it compiles.
 
