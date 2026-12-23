@@ -1,4 +1,4 @@
-code = ["include/**", "tests/rule/**", "tests/cut.py", ".toolchain/config/**", ".toolchain/project.toml"]
+code = ["include/**", "tests/rule/**", "tests/rule_order/**", "tests/twin/order/**", "tests/cut.py", ".toolchain/config/**", ".toolchain/project.toml"]
 
 # The column rule: generated worlds and calls of the column copy against a model of its checks and its copy.
 [[case]]
@@ -16,4 +16,14 @@ rows = [
     { name = "bridge_native_column-a-sum-of-32-bits-for-the-field-and-the-width-fails-the-rule", in = "field", claims = { line = ["status 1"], has = ["the column rule failed for the field build: "] }, false = "whole" },
     { name = "bridge_native_column-no-check-of-the-table-fails-the-rule", in = "table", claims = { line = ["status 1"], has = ["the column rule failed for the table build: "] }, false = "whole" },
     { name = "bridge_native_column-a-refused-span-to-the-last-row-fails-the-rule", in = "row", claims = { line = ["status 1"], has = ["the column rule failed for the row build: "] }, false = "whole" },
+]
+
+# The order rule of tests/twin/order/twin_order.h: BB-Wasm runs the same rule on its accessors.
+[[case]]
+name = "the order rule"
+run = ["{out}/order-rule{exe}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+claims = { status = 0 }
+rows = [
+    { name = "bridge_native-each-accessor-column-and-toggle-call-fails-the-first-check-that-fails-in-the-order-of-bridge_native_check_cell", in = "whole", claims = { line = ["status 0"], matches = ["the order of the checks: [0-9]+ seeds, [0-9]+ calls, 0 fail"] }, false = "toggle" },
 ]

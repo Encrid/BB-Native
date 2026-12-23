@@ -5,7 +5,8 @@ This header reads and turns the bits of a toggle, and walks the rows that are on
 ## A bit
 
 `bridge_native_get_toggle_column(api, c)` gives the column of a toggle in a table.
-It checks the slot, that the slot is a toggle, the access, and the table. For a write, it checks that the module can write the slot.
+It checks the slot and the access, and for a write the write grant. Then it checks the kind, the table and the column.
+That is the order of `bridge_native_check_cell`, and BB-Wasm checks in the same order. The order rule of `tests/twin/order/twin_order.h` holds both backends to it.
 A failed check fails the call: `docs/extern/bridge_native_api.h.md`, *A failed check*.
 
 `bridge_native_get_toggle_word(api, c, column)` gives the word of the column that holds the bit of a row, and checks the row too. It writes the column into `column`.
