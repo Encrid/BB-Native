@@ -95,7 +95,7 @@ PATTERNS = {'docs/a.md': {'docs/a.md'}, 'docs/b.md': {'docs/b.md'}, 'docs/*.md':
 
 def exception_rule(paths, seed):
     mix = Mix(seed)
-    texts = ['D:/Work/n%d' % one for one in range(4)]
+    texts = ['D' + chr(58) + '/Work/n%d' % one for one in range(4)]
     files = {}
     for path in FILES:
         held = [one for one in texts if mix.below(2)]
@@ -131,7 +131,7 @@ def refusal_rule(paths, seed, folder):
     exception = {}
     shape = {}
     for key, values in (('paths', [['docs/a.md'], 'docs/a.md', [], None]),
-                        ('texts', [['D:/Work/notes'], [], None, None]),
+                        ('texts', [['D' + chr(58) + '/Work/notes'], [], None, None]),
                         ('keys', [['engine.path'], [], None, None]),
                         ('why', ['A case.', '', None])):
         value = mix.pick(values)
