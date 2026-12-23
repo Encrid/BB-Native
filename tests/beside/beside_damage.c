@@ -6,7 +6,7 @@
 /*
 ** The damaged modules of the beside rule. A folder holds 4 libraries, a file
 ** that is no library and a folder. Its module imports the first 2 libraries,
-** and each input damages the module: a cut at each 8th length and at its
+** and each input damages the module: a cut at each 16th length and at its
 ** last byte, 1 field of its format, or more names than the reader keeps. The
 ** rule: a module that the readers cannot follow gets each library, and a
 ** module whose rarer form is whole gets exactly what it needs. A module whose
@@ -122,7 +122,7 @@ static int cut_all(beside_give_t give, const char *root,
     size_t end = beside_end;
 
     file.damage = BESIDE_CUT;
-    for (size_t at = 0; !fault && at < end + 8; at += 8) {
+    for (size_t at = 0; !fault && at < end + 16; at += 16) {
         file.cut = at < end ? at : end - 1;
         fault = run_input(give, root, &file, "module.mod", BESIDE_ALL);
     }

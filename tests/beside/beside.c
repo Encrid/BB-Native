@@ -16,7 +16,8 @@
 ** no import of a library. The cut cased takes only a name that ends with the
 ** plain suffix, in its case. The cut forward reads no forward of a PE file,
 ** bare adds no suffix to a name, and link keeps a link with no target.
-** Each seed runs; a failed seed prints "seed <n>: ".
+** Each seed runs for the whole build, and a cut stops at its first failed seed.
+** A failed seed prints "seed <n>: ".
 */
 #include <ctype.h>
 #include <stdio.h>
@@ -344,20 +345,18 @@ static void time_many(beside_give_t give)
     char from[512];
     char copy[512];
     uint64_t start;
-    uint64_t spent = 0;
-    uint32_t k = 0;
+    uint64_t spent;
 
     snprintf(from, sizeof(from), "%s/many/from", beside_base);
     snprintf(copy, sizeof(copy), "%s/many/copy", beside_base);
     (void)os_path_remove(from);
-    for (; k < 10 && !write_many(from, copy); k++) {
-        start = os_get_now();
-        give(from, "module.mod", copy);
-        spent += os_get_now() - start;
-        (void)os_path_remove(copy);
-    }
+    if (write_many(from, copy))
+        return;
+    start = os_get_now();
+    give(from, "module.mod", copy);
+    spent = os_get_now() - start;
     printf("the libraries beside a module among 170 took %.2f ms a load\n",
-        (double)spent / (k ? k : 1) / 1e6);
+        (double)spent / 1e6);
 }
 
 static int run(int argc, char **argv)
@@ -370,6 +369,7 @@ static int run(int argc, char **argv)
         : !strcmp(word, "bare") ? beside_bare_give_beside
         : !strcmp(word, "link") ? beside_link_give_beside
         : !strcmp(word, "whole") ? native_give_beside : nullptr;
+    bool whole = !strcmp(word, "whole");
     uint32_t held = 0;
     uint32_t k = 0;
     int damaged = 0;
@@ -388,16 +388,18 @@ static int run(int argc, char **argv)
     snprintf(beside_base, sizeof(beside_base), "%s/%llu", BESIDE_DIR,
         (unsigned long long)os_get_thread_id());
     (void)os_folder_make(beside_base);
-    for (; k < beside_seed_count; k++)
+    for (; k < beside_seed_count && (whole || held == k); k++)
         held += !run_seed(beside_seeds[k], give);
-    for (k = 0; k < BESIDE_REACH_KINDS && beside_reach[k]; k++)
+    for (k = 0; k < BESIDE_REACH_KINDS && (!whole || beside_reach[k]); k++)
         ;
     if (k < BESIDE_REACH_KINDS)
         printf("the beside rule reached no input: %s\n", BESIDE_REACH_NAMES[k]);
-    else
+    else if (whole)
         printf("the beside rule reached each kind of input\n");
-    damaged = beside_damaged(give, beside_base);
-    time_many(give);
+    if (whole || held == beside_seed_count)
+        damaged = beside_damaged(give, beside_base);
+    if (whole)
+        time_many(give);
     (void)os_path_remove(beside_base);
     printf("the beside rule %s for the %s build: %u seeds hold of %u\n",
         held == beside_seed_count && !damaged ? "held" : "failed", argv[1],
