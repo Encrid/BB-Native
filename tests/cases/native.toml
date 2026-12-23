@@ -206,6 +206,7 @@ false = { run = ["{python}", "{root}/tools/compile_one.py", "{root}/tests/refuse
 [[case]]
 name = "a cut of the slice with no test build stops the compile"
 run = ["{python}", "{root}/tools/compile_one.py", "--rows", "{root}/tests/refused/slice_cut.c", "{root}/include", "{bridge}/include"]
+alone = true
 claims = { status = 0 }
 rows = [
     { name = "BRIDGE_NATIVE_TEST_CUT_SIZE-with-no-test-build-stops-the-compile", in = "-DBRIDGE_NATIVE_TEST_CUT_SIZE=1", claims = { has = ["error: BRIDGE_NATIVE_TEST_CUT_* is for the test build of BB-Native only"], line = ["status 1"] }, false = "-DBRIDGE_NATIVE_TEST_CUT_SIZE=1 -DBRIDGE_NATIVE_TEST_BUILD=1" },
@@ -216,6 +217,7 @@ rows = [
 [[case]]
 name = "a cut of the backend with no test build stops the compile"
 run = ["{python}", "{root}/tools/compile_one.py", "--rows", "{root}/tests/refused/inside_cut.c", "{root}/src", "{root}/include", "{bridge}/include", "{bridge_os}/include"]
+alone = true
 claims = { status = 0 }
 rows = [
     { name = "NATIVE_CUT_LENGTH-with-no-test-build-stops-the-compile", in = "-DNATIVE_CUT_LENGTH=1", claims = { has = ["error: NATIVE_CUT_* is for the test build of BB-Native only"], line = ["status 1"] }, false = "-DNATIVE_CUT_LENGTH=1 -DNATIVE_TEST_BUILD=1" },
