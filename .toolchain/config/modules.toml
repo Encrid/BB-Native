@@ -232,6 +232,34 @@ flags = ['''
 ''']
 
 [[modules]]
+name = "cut_toggle_order"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_toggle.h"]
+flags = ['''
+    uint32_t column;
+    uint64_t *word = bridge_native_get_toggle_word(api, c, &column);
+''', '''
+    uint32_t column;
+    if (!bridge_native_get_own(api, bridge_native_get_header(api)->write,
+            c->slot))
+        bridge_native_fail(api, BRIDGE_NATIVE_CHECK_WRITE);
+    uint64_t *word = bridge_native_get_toggle_word(api, c, &column);
+''']
+
+[[modules]]
+name = "order-rule"
+kind = "program"
+test = true
+folder = ""
+sources = ["tests/rule_order/*.c"]
+include = ["{bridge}/include", "include", "tests/rule_order", "tests/twin/order", "{toolchain}/runtime", "tests/seeds"]
+defines = ['CUT_TOGGLE_ORDER="cut_toggle_order.h"']
+inputs = ["{out}/cuts/cut_toggle_order.h"]
+flags = ["{system_defines}"]
+
+[[modules]]
 name = "cut_kind"
 kind = "cut"
 test = true
