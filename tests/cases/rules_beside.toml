@@ -8,5 +8,6 @@ seeds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 
 claims = { status = 0 }
 rows = [
     { name = "native_give_beside-the-copy-of-a-module-holds-exactly-the-libraries-it-imports-and-the-libraries-they-import", in = "whole", claims = { line = ["status 0", "the beside rule reached each kind of input"], has = ["the beside rule held for the whole build: "] }, false = "every" },
+    { name = "native_give_beside-a-copy-that-follows-no-import-of-a-library-fails-the-rule", in = "shallow", claims = { line = ["status 1"], has = ["the beside rule failed for the shallow build: ", "the copy lacks a library that the module needs"] }, false = "whole" },
     { name = "native_give_beside-a-copy-that-gets-every-library-beside-its-module-fails-the-rule", in = "every", claims = { line = ["status 1"], has = ["the beside rule failed for the every build: ", "the copy holds a library that the module does not need"] }, false = "whole" },
 ]

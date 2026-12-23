@@ -49,8 +49,9 @@ bool native_give_one(const char *from, const char *folder, const char *name)
     backend_err_t err = {};
     char *source = native_join(from, name, &err);
     char *to = source ? native_join(folder, name, &err) : nullptr;
-    bool given = to && (!os_file_link(source, to)
-        || !native_copy_file(source, to));
+    os_file_info_t info;
+    bool given = to && (!os_get_file_info(to, &info)
+        || !os_file_link(source, to) || !native_copy_file(source, to));
 
     free(source);
     free(to);

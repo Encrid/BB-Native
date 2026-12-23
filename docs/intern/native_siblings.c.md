@@ -12,6 +12,7 @@ A hard link needs no right of an administrator. A move onto the file of the sour
 So a tool replaces a library beside a module by a move, while the module is loaded. A write in place would change the bytes of the loaded copy.
 
 If the system refuses the link, for example on 2 volumes, `native_give_one` copies the library.
+If the folder of the copy already holds the name, `native_give_one` leaves it. A copy onto a link would write into the source.
 Thus the assets of a folder, which can be large, are never linked or copied.
 
 `native_is_library` takes a name that ends with `.dll` on Windows, `.dylib` on macOS, or `.so` on Linux. On Linux it also takes a name that holds `.so.`, for a versioned name.

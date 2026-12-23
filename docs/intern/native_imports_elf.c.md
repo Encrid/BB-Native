@@ -8,7 +8,9 @@ The reader takes only a 64-bit file in little-endian order, as the targets of BB
 The program headers give the segment `PT_DYNAMIC`, which holds the entries of the dynamic section.
 
 Each entry `DT_NEEDED` names a library that the file needs. Its value is a place in the table of strings.
-The entry `DT_STRTAB` gives the address of that table. `elf_offset` finds the segment `PT_LOAD` that holds the address, and gives the offset in the file.
+The entry `DT_STRTAB` gives the address of that table. After the walk, `elf_offset` finds the segment `PT_LOAD` that holds the address 1 time, and gives the offset in the file.
+
+The reader walks only the first segment `PT_DYNAMIC`. Entries `DT_NEEDED` with no table of strings set `full`.
 An entry `DT_NULL` ends the section.
 
 ## Functions

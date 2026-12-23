@@ -10,8 +10,10 @@
 ** of itself and of the module. The rule: the folder of the copy holds the
 ** module and exactly the libraries that the module needs, through the imports
 ** of each library it needs, and no other file. A module of no known format
-** gets each library. The first row word names the build: whole, or every (the
-** cut that gives every library). Each seed runs; a failed seed prints
+** gets each library, and so does a module that needs a library of no known
+** format, whose imports cannot be followed. The first row word names the
+** build: whole, every (the cut that gives every library) or shallow (the cut
+** that follows no import of a library). Each seed runs; a failed seed prints
 ** "seed <n>: ".
 */
 #include <ctype.h>
@@ -25,11 +27,15 @@
 static const char *const BESIDE_REACH_NAMES[BESIDE_REACH_KINDS] = {
     "a module in the PE format", "a module in the ELF format",
     "a module in the Mach-O format", "a library needed only through another",
-    "a cycle of imports", "an import of a name that is no file",
+    "a library imported again", "an import of a name that is no file",
     "an import of a file that is no library",
     "a needed library of no known format", "a module of no known format",
-    "a library that the module does not need"
+    "a library that the module does not need",
+    "a PE file with delayed imports", "a Mach-O name under @rpath"
 };
+
+typedef void (*beside_give_t)(const char *from, const char *skip,
+    const char *folder);
 
 static uint64_t beside_seeds[BESIDE_SEEDS];
 static uint32_t beside_seed_count;
@@ -131,6 +137,7 @@ static void mark_needed(beside_world_t *w, uint32_t from, uint32_t depth)
         beside_reach[BESIDE_REACH_DEEP] += depth > 0;
         beside_reach[BESIDE_REACH_JUNK_SIBLING] += w->formats[code]
             == BESIDE_JUNK;
+        w->all = w->all || w->formats[code] == BESIDE_JUNK;
         if (w->formats[code] != BESIDE_JUNK)
             mark_needed(w, code, depth + 1);
     }
@@ -153,6 +160,10 @@ static int write_file(const beside_world_t *w, const char *folder,
     snprintf(path, sizeof(path), "%s/%s", folder, name);
     if (k >= w->libraries && k != BESIDE_MOST)
         return (beside_write(path, BESIDE_JUNK, names, 0, seed));
+    beside_reach[BESIDE_REACH_DELAY] += w->formats[k] == BESIDE_PE
+        && w->counts[k] && seed % (w->counts[k] + 1);
+    beside_reach[BESIDE_REACH_RPATH] += w->formats[k] == BESIDE_MACHO
+        && (seed & ((1ull << w->counts[k]) - 1));
     return (beside_write(path, w->formats[k], names, w->counts[k], seed));
 }
 
@@ -179,6 +190,7 @@ static const char *check_copy(const beside_world_t *w, const char *copy,
     const char *fault = f ? nullptr : "the folder of the copy does not list";
     unsigned k = BESIDE_MOST;
     char tail[16];
+    bool every = w->format == BESIDE_JUNK || w->all;
 
     for (; !fault && name; name = os_folder_read_entry(f, &is_folder)) {
         if (!strcmp(name, "module.mod"))
@@ -186,13 +198,13 @@ static const char *check_copy(const beside_world_t *w, const char *copy,
         snprintf(bad, size, "%s", name);
         if (sscanf(name, "%*[sS]%u%15s", &k, tail) != 2 || k >= w->libraries)
             fault = "the copy holds a file that is no library of the folder";
-        else if (w->format != BESIDE_JUNK && !w->needed[k])
+        else if (!every && !w->needed[k])
             fault = "the copy holds a library that the module does not need";
         else
             held[k] = true;
     }
     for (k = 0; !fault && k < w->libraries; k++)
-        if ((w->needed[k] || w->format == BESIDE_JUNK) && !held[k]) {
+        if ((w->needed[k] || every) && !held[k]) {
             snprintf(bad, size, "s%u" BESIDE_LIBRARY, k);
             fault = "the copy lacks a library that the module needs";
         }
@@ -201,7 +213,7 @@ static const char *check_copy(const beside_world_t *w, const char *copy,
     return (fault);
 }
 
-static int run_seed(uint64_t seed, bool every)
+static int run_seed(uint64_t seed, beside_give_t give)
 {
     static beside_world_t w;
     char from[512];
@@ -220,13 +232,12 @@ static int run_seed(uint64_t seed, bool every)
     if (!os_folder_make(root) && !write_world(&w, from, copy, seed)) {
         if (w.format != BESIDE_JUNK)
             mark_needed(&w, BESIDE_MOST, 0);
-        (every ? beside_cut_give_beside : native_give_beside)(from,
-            "module.mod", copy);
+        give(from, "module.mod", copy);
         fault = check_copy(&w, copy, bad, sizeof(bad));
     }
     beside_reach[w.format == BESIDE_JUNK ? BESIDE_REACH_JUNK_MODULE
         : (enum beside_reach)w.format] += 1;
-    for (; w.format != BESIDE_JUNK && k < w.libraries; k++)
+    for (; w.format != BESIDE_JUNK && !w.all && k < w.libraries; k++)
         beside_reach[BESIDE_REACH_LEFT] += !w.needed[k];
     (void)os_path_remove(root);
     if (fault)
@@ -260,7 +271,7 @@ static int write_many(const char *from, const char *copy)
 ** Times the libraries that a module gets among the 170 beside it. It prints
 ** the time of 1 load, and claims nothing.
 */
-static void time_many(bool every)
+static void time_many(beside_give_t give)
 {
     char from[512];
     char copy[512];
@@ -273,8 +284,7 @@ static void time_many(bool every)
     (void)os_path_remove(from);
     for (; k < 10 && !write_many(from, copy); k++) {
         start = os_get_now();
-        (every ? beside_cut_give_beside : native_give_beside)(from,
-            "module.mod", copy);
+        give(from, "module.mod", copy);
         spent += os_get_now() - start;
         (void)os_path_remove(copy);
     }
@@ -284,26 +294,30 @@ static void time_many(bool every)
 
 static int run(int argc, char **argv)
 {
-    bool every = argc > 1 && !strcmp(argv[1], "every");
+    const char *word = argc > 1 ? argv[1] : "";
+    beside_give_t give = !strcmp(word, "every") ? beside_cut_give_beside
+        : !strcmp(word, "shallow") ? beside_shallow_give_beside
+        : !strcmp(word, "whole") ? native_give_beside : nullptr;
     uint32_t held = 0;
     uint32_t k = 0;
 
-    if (argc < 2 || (strcmp(argv[1], "whole") && !every))
-        return (printf("FAIL: name the build: whole or every\n"), 1);
+    if (!give)
+        return (printf("FAIL: name the build: whole, every or shallow\n"),
+            1);
     memset(beside_reach, 0, sizeof(beside_reach));
     (void)os_folder_make(BESIDE_DIR);
     snprintf(beside_base, sizeof(beside_base), "%s/%llu", BESIDE_DIR,
         (unsigned long long)os_get_thread_id());
     (void)os_folder_make(beside_base);
     for (; k < beside_seed_count; k++)
-        held += !run_seed(beside_seeds[k], every);
+        held += !run_seed(beside_seeds[k], give);
     for (k = 0; k < BESIDE_REACH_KINDS && beside_reach[k]; k++)
         ;
     if (k < BESIDE_REACH_KINDS)
         printf("the beside rule reached no input: %s\n", BESIDE_REACH_NAMES[k]);
     else
         printf("the beside rule reached each kind of input\n");
-    time_many(every);
+    time_many(give);
     (void)os_path_remove(beside_base);
     printf("the beside rule %s for the %s build: %u seeds hold of %u\n",
         held == beside_seed_count ? "held" : "failed", argv[1], held,

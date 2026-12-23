@@ -23,9 +23,10 @@ It records the jump point of the call, and the first check that failed during it
 The defines `NATIVE_CUT_LENGTH`, `NATIVE_CUT_ADOPT` and `NATIVE_CUT_CASE` make the constants `NATIVE_LONGER`, `NATIVE_ANY_BLOCK` and `NATIVE_CASED` true, for the false of a row.
 The define `NATIVE_CUT_RUN_ON` makes the constant `NATIVE_RUN_ON` true: a refused entry then answers zero and the module runs on.
 The define `NATIVE_CUT_EVERY` makes the constant `NATIVE_EVERY` true: a copy then gets each library beside its module.
+The define `NATIVE_CUT_SHALLOW` makes the constant `NATIVE_SHALLOW` true: a copy then gets the imports of the module, and no import of a library.
 The define `NATIVE_CUT_NESTED` makes the constant `NATIVE_NESTED_LEAKS` true. Then `call` keeps the refusal of a nested call, and the outer call answers zero at each later entry.
 
-A compile that sets one without `BRIDGE_NATIVE_TEST_BUILD` stops with `#error NATIVE_CUT_* is for the test build of BB-Native only`. Thus no build outside the tests holds a cut: the case `a cut of the backend with no test build stops the compile`. Its table tests the 6 defines, one in a row.
+A compile that sets one without `BRIDGE_NATIVE_TEST_BUILD` stops with `#error NATIVE_CUT_* is for the test build of BB-Native only`. Thus no build outside the tests holds a cut: the case `a cut of the backend with no test build stops the compile`. Its table tests the 8 defines, one in a row.
 
 ## The invariant
 

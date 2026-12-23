@@ -12,6 +12,7 @@ Their field at offset 8 is the place of the name, from the start of the command.
 A name such as `@rpath/libfoo.dylib` keeps only its last part: `docs/intern/native_imports.c.md`.
 
 A command smaller than 12 bytes ends the read. The reader reads at most 4096 commands.
+A command whose name starts outside the command is skipped.
 
 ## Functions
 
