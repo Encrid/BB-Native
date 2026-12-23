@@ -3,8 +3,8 @@
 # Under the GNU Affero General Public License, version 3 only: see license.
 """The check-text rule: each check of BB-Native fails a module with the text that BRIDGE_CHECK_TEXTS gives its code.
 
-python tests/rule/check_text.py <root> <out> <exe> <seed>           runs the rule.
-python tests/rule/check_text.py <root> <out> <exe> <seed> --swap    swaps the names of 2 ids: the false variant.
+python tests/rule/check_text.py <root> <seed> <twin-host> <native-host> <native-direct>           runs the rule.
+python tests/rule/check_text.py <root> <seed> <twin-host> <native-host> <native-direct> --swap    swaps the names of 2 ids: the false variant.
 
 The ids are the values of enum bridge_check in include/bridge_check.h, and the names are the texts of
 BRIDGE_CHECK_TEXTS in the same file, which BB-Wasm holds too. The id 0 is the unknown check. The seed shuffles
@@ -12,7 +12,8 @@ the ids. A check that BB-Native never makes, as it has no memory of its own for 
 For each id, the rule makes the input that triggers the check: a twin-host input with --raw, which turns off
 the fault mask, or a native-host or native-direct input for a check that no twin module triggers. It runs the hosts at the same time,
 each once with its inputs in the shuffled order, and claims that the first failed check of the run of an id has the text
-of the id. A later check can follow from the first. An id with no input fails the rule. An id whose input
+of the id. A later check can follow from the first. An id with no input fails the rule.
+A check of an unset entry, and the unknown check, need no input here: the nest rule, tests/nest/nest.c, claims their texts. An id whose input
 runs on one system only is skipped on the other systems, and the rule names it.
 """
 import random
@@ -23,13 +24,12 @@ from pathlib import Path
 
 # The input of each check: the host, and the input that triggers the check.
 TRIGGERS = {
-    'BRIDGE_CHECK_UNKNOWN': ('host', 'check-51'),
     'BRIDGE_CHECK_SLOT': ('twin', 'check-1'),
     'BRIDGE_CHECK_WRITE': ('twin', 'column-25'),
     'BRIDGE_CHECK_FIELD': ('host', 'column-11'),
-    'BRIDGE_CHECK_TABLE': ('host', 'column-17'),
-    'BRIDGE_CHECK_COLUMN': ('host', 'column-19'),
-    'BRIDGE_CHECK_ROW': ('host', 'column-23'),
+    'BRIDGE_CHECK_TABLE': ('twin', 'check-5'),
+    'BRIDGE_CHECK_COLUMN': ('twin', 'column-5'),
+    'BRIDGE_CHECK_ROW': ('twin', 'column-1'),
     'BRIDGE_CHECK_ID': ('twin', 'check-9'),
     'BRIDGE_CHECK_KEPT': ('twin', 'check-11'),
     'BRIDGE_CHECK_TOGGLE': ('twin', 'check-27'),
@@ -45,21 +45,15 @@ TRIGGERS = {
     'BRIDGE_CHECK_SORT': ('twin', 'sort-4096-times-in-a-call'),
     'BRIDGE_CHECK_SORTED': ('twin', 'check-57'),
     'BRIDGE_CHECK_ACCESS': ('twin', 'check-55'),
-    'BRIDGE_CHECK_FIND': ('direct', 'find-unset'),
-    'BRIDGE_CHECK_QUEUED': ('direct', 'find-queued-unset'),
     'BRIDGE_CHECK_SCRATCH_FIND': ('twin', 'check-77'),
     'BRIDGE_CHECK_SCRATCH_QUEUED': ('twin', 'sched-113'),
-    'BRIDGE_CHECK_HOLDERS': ('direct', 'find-holders-unset'),
-    'BRIDGE_CHECK_CLONE': ('direct', 'find-clone-unset'),
     'BRIDGE_CHECK_SCRATCH_HOLDERS': ('twin', 'ref-11'),
     'BRIDGE_CHECK_SCRATCH_CLONE': ('twin', 'ref-12'),
     'BRIDGE_CHECK_LISTED': ('twin', 'ref-13'),
-    'BRIDGE_CHECK_RESIZE': ('direct', 'find-resize-unset'),
     'BRIDGE_CHECK_LIST': ('twin', 'list-11'),
     'BRIDGE_CHECK_SCRATCH_LIST': ('twin', 'list-12'),
     'BRIDGE_CHECK_NO_LIST': ('twin', 'list-14'),
     'BRIDGE_CHECK_HEAP': ('host', 'list-raw-30'),
-    'BRIDGE_CHECK_SEND': ('direct', 'find-send-unset'),
     'BRIDGE_CHECK_MESSAGE': ('twin', 'post-12'),
     'BRIDGE_CHECK_REMOVED': ('twin', 'leave-11'),
     'BRIDGE_CHECK_KEY': ('direct', 'key-none'),
@@ -73,7 +67,9 @@ WASM = {
     'BRIDGE_CHECK_PRIVATE': 'a module of BB-Native writes the private memory with no accessor',
     'BRIDGE_CHECK_SCRATCH_ROOM': 'bridge_native_lend and bridge_native_put give 0 for a take past the room',
 }
-PROGRAMS = {'twin': 'twin-host', 'host': 'native-host', 'direct': 'native-direct'}
+# The checks that tests/nest triggers for each seed: the nest rule claims the text of each from the same table.
+NEST = {'BRIDGE_CHECK_UNKNOWN', 'BRIDGE_CHECK_FIND', 'BRIDGE_CHECK_QUEUED', 'BRIDGE_CHECK_HOLDERS', 'BRIDGE_CHECK_CLONE',
+    'BRIDGE_CHECK_RESIZE', 'BRIDGE_CHECK_SEND'}
 
 
 def read_ids(root):
@@ -95,21 +91,20 @@ def read_names(root):
     return texts
 
 
-def start_host(out, exe, host, inputs):
+def start_host(path, host, inputs):
     """Starts one host on the inputs, and returns the process and the text it reads."""
     given = ''.join(i + (' --raw' if host == 'twin' else '') + '\n' for i in inputs)
-    path = Path(out) / (PROGRAMS[host] + exe)
-    return subprocess.Popen([str(path)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+    return subprocess.Popen([path], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
         stderr=subprocess.DEVNULL, text=True), given
 
 
-def run_hosts(out, exe, inputs):
+def run_hosts(programs, inputs):
     """Runs the hosts at the same time, each once on its inputs, and returns the output of each input."""
-    started = {h: start_host(out, exe, h, inputs[h]) for h in PROGRAMS}
+    started = {h: start_host(programs[h], h, inputs[h]) for h in programs}
     runs = {}
     for host, (process, given) in started.items():
         text, _ = process.communicate(given, timeout=100)
-        print('%s ran %d inputs' % (PROGRAMS[host], len(inputs[host])), flush=True)
+        print('%s ran %d inputs' % (Path(programs[host]).stem, len(inputs[host])), flush=True)
         runs[host] = dict(zip(inputs[host], re.split(r'^status -?\d+\n', text, flags=re.M)))
     return runs
 
@@ -121,22 +116,26 @@ def held(output, name):
 
 
 def main(argv):
-    root, out, exe, seed = Path(argv[1]), argv[2], argv[3], int(argv[4])
+    root, seed = Path(argv[1]), int(argv[2])
+    programs = dict(zip(('twin', 'host', 'direct'), argv[3:6]))
     ids, names = read_ids(root), read_names(root)
     order = list(range(len(ids)))
     random.Random(seed).shuffle(order)
     if '--swap' in argv:
         a, b = [i for i in order if ids[i] in TRIGGERS and ids[i] not in ONLY][:2]
         names[a], names[b] = names[b], names[a]
-    if len(names) != len(ids) or set(ids) - set(TRIGGERS) - set(WASM):
-        print('the check-text rule has no input for: %s' % sorted(set(ids) - set(TRIGGERS) - set(WASM)))
+    if len(names) != len(ids) or set(ids) - set(TRIGGERS) - set(WASM) - NEST:
+        print('the check-text rule has no input for: %s' % sorted(set(ids) - set(TRIGGERS) - set(WASM) - NEST))
         return 1
-    runs = run_hosts(out, exe, {h: [TRIGGERS[ids[i]][1] for i in order if ids[i] in TRIGGERS and TRIGGERS[ids[i]][0] == h]
-        for h in PROGRAMS})
+    runs = run_hosts(programs, {h: [TRIGGERS[ids[i]][1] for i in order if ids[i] in TRIGGERS and TRIGGERS[ids[i]][0] == h]
+        for h in programs})
     bad = 0
     for i in order:
         if ids[i] in WASM:
             print('skipped id %d %s: a check of BB-Wasm only, as %s' % (i, ids[i], WASM[ids[i]]))
+            continue
+        if ids[i] in NEST:
+            print('skipped id %d %s: the nest rule triggers it and claims its text' % (i, ids[i]))
             continue
         host, given = TRIGGERS[ids[i]]
         if ONLY.get(ids[i], sys.platform) != sys.platform:
