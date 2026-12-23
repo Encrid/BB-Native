@@ -9,8 +9,8 @@ python tests/rule/check_text.py <root> <out> <exe> <seed> --swap    swaps the na
 The ids are the values of enum bridge_native_check in include/bridge_native_api.h, and the names are the
 texts of NATIVE_CHECK_NAMES in src/native_check.c. The id 0 is the unknown check. The seed shuffles the ids.
 For each id, the rule makes the input that triggers the check: a twin-host input with --raw, which turns off
-the fault mask, or a native-host or native-direct input for a check that no twin module triggers. It runs each host once with
-its inputs in the shuffled order, and claims that the first failed check of the run of an id has the text
+the fault mask, or a native-host or native-direct input for a check that no twin module triggers. It runs the hosts at the same time,
+each once with its inputs in the shuffled order, and claims that the first failed check of the run of an id has the text
 of the id. A later check can follow from the first. An id with no input fails the rule. An id whose input
 runs on one system only is skipped on the other systems, and the rule names it.
 """
@@ -84,13 +84,23 @@ def read_names(root):
     return re.findall(r'^\s*"([^"]+)",?$', body, re.M)
 
 
-def run_host(out, exe, host, inputs):
-    """Runs one host once on the inputs, and returns the output of each input."""
+def start_host(out, exe, host, inputs):
+    """Starts one host on the inputs, and returns the process and the text it reads."""
     given = ''.join(i + (' --raw' if host == 'twin' else '') + '\n' for i in inputs)
     path = Path(out) / (PROGRAMS[host] + exe)
-    done = subprocess.run([str(path)], input=given, capture_output=True, text=True, timeout=600)
-    parts = re.split(r'^status -?\d+\n', done.stdout, flags=re.M)
-    return dict(zip(inputs, parts))
+    return subprocess.Popen([str(path)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL, text=True), given
+
+
+def run_hosts(out, exe, inputs):
+    """Runs the hosts at the same time, each once on its inputs, and returns the output of each input."""
+    started = {h: start_host(out, exe, h, inputs[h]) for h in PROGRAMS}
+    runs = {}
+    for host, (process, given) in started.items():
+        text, _ = process.communicate(given, timeout=100)
+        print('%s ran %d inputs' % (PROGRAMS[host], len(inputs[host])), flush=True)
+        runs[host] = dict(zip(inputs[host], re.split(r'^status -?\d+\n', text, flags=re.M)))
+    return runs
 
 
 def held(output, name):
@@ -109,8 +119,8 @@ def main(argv):
     if len(names) != len(ids) or set(ids) - set(TRIGGERS):
         print('the check-text rule has no input for: %s' % sorted(set(ids) - set(TRIGGERS)))
         return 1
-    runs = {h: run_host(out, exe, h, [TRIGGERS[ids[i]][1] for i in order if TRIGGERS[ids[i]][0] == h])
-        for h in PROGRAMS}
+    runs = run_hosts(out, exe, {h: [TRIGGERS[ids[i]][1] for i in order if TRIGGERS[ids[i]][0] == h]
+        for h in PROGRAMS})
     bad = 0
     for i in order:
         host, given = TRIGGERS[ids[i]]
