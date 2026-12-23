@@ -1,12 +1,12 @@
 code = ["src/**", "tests/nest/**", "tests/cut.py", ".toolchain/config/**", ".toolchain/project.toml"]
 
-# The nest rule: generated scripts of entries, refusals and calls made from inside a call, against a model of the refusal of each call.
+# The nest rule: generated scripts of entries, refusals and calls made from inside a call, against a model of native_enter: a refusal ends its own call at once, and the call around it runs on.
 [[case]]
 name = "the nest rule"
 run = ["{out}/nest-rule{exe}", "{seeds}"]
 seeds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64]
 claims = { status = 0 }
 rows = [
-    { name = "call-a-refusal-holds-only-for-the-entries-of-its-own-call", in = "whole", claims = { line = ["status 0", "the nest rule reached each kind of input"], has = ["the nest rule held for the whole build: "] }, false = "cut" },
-    { name = "call-a-call-that-does-not-give-back-the-refusal-of-the-call-around-it-fails-the-rule", in = "cut", claims = { line = ["status 1"], has = ["the nest rule failed for the cut build: "] }, false = "whole" },
+    { name = "call-a-refusal-ends-only-its-own-call-and-the-call-around-it-runs-on", in = "whole", claims = { line = ["status 0", "the nest rule reached each kind of input"], has = ["the nest rule held for the whole build: "] }, false = "cut" },
+    { name = "call-a-call-that-does-not-give-back-the-refusal-of-the-call-around-it-fails-the-rule", in = "cut", claims = { line = ["status 1"], has = ["the nest rule failed for the cut build: ", "an entry of a call that did not refuse did not run"] }, false = "whole" },
 ]

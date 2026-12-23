@@ -8,12 +8,13 @@
 ** {seeds}, NEST_CALLS invocations of a generated script on 1 instance. A step
 ** calls an entry, calls an entry that refuses, or calls an entry whose host
 ** makes a call of the same instance from inside it, with its own script.
-** The rule: in each invocation, an entry runs and gives its result until an
-** entry of that invocation refuses, and from then on each entry of that
-** invocation gives 0 and runs nothing. A call made from inside a call keeps
-** its own refusal: it does not give its refusal to the call around it. A
-** call inside starts only from an entry that runs, so the call around it has
-** not refused then. A failed step prints "seed <n>: ".
+** The rule follows native_enter of src/native_inside.h: an entry runs and
+** gives its result, and an entry that refuses ends its invocation at once.
+** The module then runs no more step, call gives 0, and the status stays as
+** the caller set it. A call made from inside a call keeps its own refusal:
+** the call around it sees the refusal end the inner call, and its own later
+** entries still run and give their results. A failed step prints
+** "seed <n>: ".
 **
 ** A row gives a build: whole runs call of src/native_func.c, and cut runs
 ** nest_cut.c, the copy of src/native_func.c without the line that gives back
@@ -76,7 +77,7 @@ enum {
 
 static const char *const REACH_NAMES[REACH_KINDS] = {
     "an entry that runs", "an entry that refuses",
-    "an entry after a refusal of its call",
+    "a refusal before the last step of its call",
     "a call from inside a call",
     "an entry of a call after a refusal in a call inside it",
     "a refusal at depth 3, then an entry at depth 2 and one at depth 1"
@@ -96,7 +97,7 @@ typedef struct {
     uint32_t used;
     const nest_script_t *running[NEST_DEPTH + 1];
     uint32_t depth;
-    bool refused[NEST_DEPTH + 1];
+    uint32_t reached[NEST_DEPTH + 1];
     bool inner_refused;
     uint32_t deep;
 } nest_t;
@@ -168,32 +169,38 @@ static int nest_module(const bridge_api_t *api)
 
     for (uint32_t k = 0; k < s->count; k++) {
         const nest_step_t *step = &s->steps[k];
-        bool runs = !n.refused[level];
         uint32_t ran = n.ran;
         uint64_t got;
 
-        n.reach[REACH_ENTRY] += runs && step->kind == NEST_ENTRY;
-        n.reach[REACH_REFUSE] += runs && step->kind == NEST_REFUSE;
-        n.reach[REACH_AFTER_REFUSE] += !runs;
+        n.reached[level] = k;
+        n.reach[REACH_ENTRY] += step->kind == NEST_ENTRY;
         n.reach[REACH_AFTER_INNER_REFUSE] += n.inner_refused;
         n.inner_refused = false;
-        if (runs && level == 2 && n.deep == 1)
+        if (level == 2 && n.deep == 1)
             n.deep = 2;
-        n.reach[REACH_DEEP] += runs && level == 1 && n.deep == 2;
-        n.deep = runs && level == 1 ? 0 : n.deep;
+        n.reach[REACH_DEEP] += level == 1 && n.deep == 2;
+        n.deep = level == 1 ? 0 : n.deep;
         n.step = step;
         got = nest_call_entry(api, step->entry);
         n.step = nullptr;
-        if (n.ran != ran + (runs ? 1u : 0u))
-            nest_fault(runs ? "an entry of a call that did not refuse did not "
-                "run" : "an entry ran after a refusal of its call");
-        if (got != (runs && step->kind != NEST_REFUSE ? 1000u + step->entry
-            : 0u))
-            nest_fault("an entry gave another result than the model");
-        if (runs && step->kind == NEST_REFUSE)
-            n.refused[level] = true;
+        if (step->kind == NEST_REFUSE)
+            nest_fault("a call went on after an entry of it refused");
+        if (n.ran != ran + 1u)
+            nest_fault("an entry of a call that did not refuse did not run");
+        if (got != 1000u + step->entry)
+            nest_fault("an entry gave another result than its host");
     }
     return (5);
+}
+
+/* The place of the first refusal of a script, or its count if none. */
+static uint32_t nest_first_refusal(const nest_script_t *s)
+{
+    uint32_t k = 0;
+
+    while (k < s->count && s->steps[k].kind != NEST_REFUSE)
+        k++;
+    return (k);
 }
 
 /* Runs a script as a call of the instance, 1 level deeper. */
@@ -203,18 +210,27 @@ static void nest_run(const nest_script_t *s)
     backend_err_t err = {};
     int32_t status = -7;
     uint32_t level = ++n.depth;
+    uint32_t at = nest_first_refusal(s);
+    bool refuses = at < s->count;
     int got;
 
-    n.refused[level] = false;
     n.running[level] = s;
+    n.reached[level] = UINT32_MAX;
     got = n.call(&f, &status, &err);
+    n.step = nullptr;
     n.depth--;
-    if (level > 1 && n.refused[level])
-        n.inner_refused = true;
-    if (level == 3 && n.refused[level])
+    n.reach[REACH_REFUSE] += refuses;
+    n.reach[REACH_AFTER_REFUSE] += refuses && at + 1 < s->count;
+    n.inner_refused = level > 1 && refuses;
+    if (level == 3 && refuses)
         n.deep = 1;
-    if (got || status != 5)
-        nest_fault("a call gave another result than its module");
+    if (got)
+        nest_fault("a call gave a failed check");
+    if (status != (refuses ? -7 : 5))
+        nest_fault(refuses ? "a call that a refusal ended gave a status"
+            : "a call gave another status than its module");
+    if (refuses && n.reached[level] != at)
+        nest_fault("a refusal did not end its call at its own step");
 }
 
 /* Makes a script of 1 to NEST_STEPS steps, with calls inside down to depth. */
