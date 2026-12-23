@@ -1,0 +1,20 @@
+code = ["include/**", "tests/rule_sdk/**", "tests/cut.py", ".toolchain/config/**", ".toolchain/project.toml"]
+
+# The rules of the lookup and arena functions of the SDK: generated header worlds and calls against a model of each contract.
+[[case]]
+name = "the sdk rules"
+run = ["{out}/sdk-rule{exe}"]
+rows = [
+    { name = "the-arena-rule-holds-for-seeds-1-to-64", in = "arena", claims = { status = 0, has = ["the arena rule held: 64 seeds hold of 64"] }, false = "arena-lend" },
+    { name = "the-lend-cut-fails-the-arena-rule", in = "arena-lend", claims = { status = 1, has = ["the arena rule failed:"] }, false = "arena" },
+    { name = "the-take-cut-fails-the-arena-rule", in = "arena-take", claims = { status = 1, has = ["the arena rule failed:"] }, false = "arena" },
+    { name = "the-ask-cut-fails-the-arena-rule", in = "arena-ask", claims = { status = 1, has = ["the arena rule failed:"] }, false = "arena" },
+    { name = "the-bounds-rule-holds-for-seeds-1-to-64", in = "bounds", claims = { status = 0, has = ["the bounds rule held: 64 seeds hold of 64"] }, false = "bounds-length" },
+    { name = "the-length-cut-fails-the-bounds-rule", in = "bounds-length", claims = { status = 1, has = ["the bounds rule failed:"] }, false = "bounds" },
+    { name = "the-value-rule-holds-for-seeds-1-to-64", in = "value", claims = { status = 0, has = ["the value rule held: 64 seeds hold of 64"] }, false = "value-index" },
+    { name = "the-index-cut-fails-the-value-rule", in = "value-index", claims = { status = 1, has = ["the value rule failed:"] }, false = "value" },
+    { name = "the-stale-cut-fails-the-value-rule", in = "value-stale", claims = { status = 1, has = ["the value rule failed:"] }, false = "value" },
+    { name = "the-lack-cut-fails-the-value-rule", in = "value-lack", claims = { status = 1, has = ["the value rule failed:"] }, false = "value" },
+    { name = "the-room-rule-holds-for-seeds-1-to-64", in = "room", claims = { status = 0, has = ["the room rule held: 64 seeds hold of 64"] }, false = "room-more" },
+    { name = "the-more-cut-fails-the-room-rule", in = "room-more", claims = { status = 1, has = ["the room rule failed:"] }, false = "room" },
+]
