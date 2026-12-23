@@ -235,6 +235,8 @@ def sources(config, values, tests=False):
         if 'target' in artifact:
             continue
         kind, mine = build.planned(config, values, artifact)
+        if 'each' not in kind:
+            continue
         Path(mine['work']).parent.mkdir(parents=True, exist_ok=True)
         tops = ('src/', 'tests/') if tests and artifact['kind'] in TESTED else ('src/',)
         for source in mine['sources']:
