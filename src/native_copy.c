@@ -44,9 +44,10 @@ void *native_copy_open(const backend_t *b, const backend_source_t *source,
 
     *copy = from ? make_generation(b, err) : nullptr;
     path = *copy ? native_join(*copy, name, err) : nullptr;
-    if (path)
+    if (path && !write_copy(source, path)) {
         native_give_beside(from, name, *copy);
-    lib = path && !write_copy(source, path) ? os_lib_open(path) : nullptr;
+        lib = os_lib_open(path);
+    }
     if (path && !lib)
         snprintf(err->text, sizeof(err->text),
             "cannot open the library '%.180s'", source->path);

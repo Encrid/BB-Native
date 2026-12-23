@@ -9,6 +9,7 @@
     #include <setjmp.h>
     #include <stdatomic.h>
     #include <stddef.h>
+    #include <stdio.h>
 
     #include "bridge_backend.h"
     #include "bridge_native.h"
@@ -16,7 +17,8 @@
 
     #if (defined(NATIVE_CUT_LENGTH) || defined(NATIVE_CUT_ADOPT) \
         || defined(NATIVE_CUT_CASE) || defined(NATIVE_CUT_RUN_ON) \
-        || defined(NATIVE_CUT_NESTED) || defined(NATIVE_CUT_HEADER_SIZE)) \
+        || defined(NATIVE_CUT_NESTED) || defined(NATIVE_CUT_HEADER_SIZE) \
+        || defined(NATIVE_CUT_EVERY)) \
         && !defined(BRIDGE_NATIVE_TEST_BUILD)
         #error NATIVE_CUT_* is for the test build of BB-Native only
     #endif
@@ -49,6 +51,11 @@ constexpr bool NATIVE_NESTED_LEAKS = false;
 constexpr bool NATIVE_ANY_HEADER = true;
     #else
 constexpr bool NATIVE_ANY_HEADER = false;
+    #endif
+    #ifdef NATIVE_CUT_EVERY
+constexpr bool NATIVE_EVERY = true;
+    #else
+constexpr bool NATIVE_EVERY = false;
     #endif
 
     #ifdef _WIN32
@@ -182,8 +189,47 @@ void native_drop_key(void *lib);
 
 [[nodiscard]] int native_copy_file(const char *path, const char *copy);
 
+constexpr uint32_t NATIVE_IMPORTS = 256;
+constexpr size_t NATIVE_IMPORT_NAME = 256;
+
+typedef struct {
+    FILE *f;
+    char (*names)[NATIVE_IMPORT_NAME];
+    uint32_t count;
+} native_imports_t;
+
+typedef struct {
+    uint64_t sections;
+    uint32_t count;
+} native_pe_map_t;
+
+typedef struct {
+    uint64_t at;
+    uint16_t size;
+    uint16_t count;
+} native_elf_heads_t;
+
+typedef struct {
+    char given[NATIVE_IMPORTS][NATIVE_IMPORT_NAME];
+    char wanted[NATIVE_IMPORTS][NATIVE_IMPORT_NAME];
+    char read[NATIVE_IMPORTS][NATIVE_IMPORT_NAME];
+    uint32_t given_count;
+    uint32_t wanted_count;
+    native_imports_t im;
+} native_given_t;
+
 void native_give_beside(const char *from, const char *skip,
     const char *folder);
+void native_give_all(const char *from, const char *skip, const char *folder);
+bool native_give_one(const char *from, const char *folder, const char *name);
+bool native_is_library(const char *name);
+
+int native_read_imports(const char *path, native_imports_t *im);
+bool native_read_at(FILE *f, uint64_t at, void *to, size_t len);
+void native_add_import(native_imports_t *im, uint64_t at);
+int native_imports_pe(native_imports_t *im);
+int native_imports_elf(native_imports_t *im);
+int native_imports_macho(native_imports_t *im);
 
 uint64_t native_spawn(const bridge_api_t *api);
 void native_destroy(const bridge_api_t *api, uint64_t id);

@@ -1,0 +1,24 @@
+# src/native_imports_pe.c
+
+This file reads the imports of a PE file, the format of a library on Windows.
+
+## The tables
+
+The value at offset `0x3c` gives the place of the PE header. The optional header follows its file header of 20 bytes.
+After the data folders count, entry 1 of the folders is the import table, and entry 13 is the table of delayed imports.
+The PE format names both tables: "Import Table" and "Delay Import Descriptor".
+
+Each entry of the import table has 20 bytes, and its field at offset 12 is the place of the name.
+An entry of the delayed table is 32 bytes long. Its field at offset 4 is the place of the name. Bit 0 of its first field marks the new form, which holds places and not addresses.
+An entry of only zeros ends a table.
+
+A place in a table is a relative virtual address. `pe_offset` finds the section that holds it, and gives the offset in the file.
+It reads at most 96 sections, so a damaged count cannot make it read long.
+
+## Functions
+
+| Function | Result |
+| --- | --- |
+| `pe_offset(f, map, rva)` | Gives the offset in the file of the place `rva`, or 0 if no section holds it. |
+| `pe_names(im, map, rva, size)` | Adds the name of each entry of a table of entries of `size` bytes. |
+| `native_imports_pe(im)` | Adds the names of both tables of the PE file. It gives 1 if the header is not a PE header. |
