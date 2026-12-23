@@ -329,3 +329,12 @@ run = ["{out}/native-host{exe}", "BRIDGE_FUNC-a-function-before-the-table-is-set
 env = { TEST_COPIES = "{case}/copies" }
 claims = { status = 0, has = ["game:unstarted@0.1.0/tell: system 'tell' failed: the module failed a check: a function before an init or a reload of BRIDGE_FUNC"], lacks = ["unstarted told"] }
 false = { run = ["{out}/native-host{exe}", "unstarted-init-sets-the-table"] }
+
+# The check-text rule: tests/rule/check_text.py. The seed shuffles the ids, and the false variant swaps 2 names.
+[[case]]
+name = "each check of BB-Native fails a module with the text that NATIVE_CHECK_NAMES gives its id"
+process = "command"
+run = ["{python}", "{root}/tests/rule/check_text.py", "{root}", "{out}", "{exe}", "1"]
+env = { TEST_COPIES = "{case}/copies", TEST_CONTENT = "{case}/nbuild.module", TEST_IMPORTS = "{case}/m", TEST_ALONE = "{case}/alone" }
+claims = { status = 0, has = ["the check-text rule held for seed 1: 40 ids"], lacks = ["FAILED"] }
+false = { run = ["{python}", "{root}/tests/rule/check_text.py", "{root}", "{out}", "{exe}", "1", "--swap"] }
