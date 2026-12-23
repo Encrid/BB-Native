@@ -1,0 +1,20 @@
+code = ["include/**", "tests/say/**", "tests/cut.py", ".toolchain/config/**", ".toolchain/project.toml"]
+
+# The say rule: generated headers and calls of bridge_native_say and bridge_native_log against a model of the ring and the scratch.
+[[case]]
+name = "the say rule"
+run = ["{out}/say-rule{exe}"]
+claims = { status = 0 }
+rows = [
+    { name = "bridge_native_say-each-call-of-the-64-seeds-gives-what-the-model-gives", in = "whole", claims = { has = ["the say rule held for the whole build: "] }, false = "level" },
+    { name = "bridge_native_say-a-line-of-each-level-fails-the-say-rule", in = "level", claims = { has = ["the say rule failed for the level build: "] }, false = "whole" },
+    { name = "bridge_native_say-a-line-into-a-full-ring-fails-the-say-rule", in = "full", claims = { has = ["the say rule failed for the full build: "] }, false = "whole" },
+    { name = "bridge_native_say-the-error-of-vsnprintf-in-a0-fails-the-say-rule", in = "error", claims = { has = ["the say rule failed for the error build: "] }, false = "whole" },
+    { name = "bridge_native_say-a-text-of-the-whole-room-fails-the-say-rule", in = "room", claims = { has = ["the say rule failed for the room build: "] }, false = "whole" },
+    { name = "bridge_native_say-a-text-at-the-used-end-fails-the-say-rule", in = "align", claims = { has = ["the say rule failed for the align build: "] }, false = "whole" },
+    { name = "bridge_native_say-a-text-past-the-scratch-fails-the-say-rule", in = "clamp", claims = { has = ["the say rule failed for the clamp build: "] }, false = "whole" },
+    { name = "bridge_native_say-a-text-not-counted-in-the-used-scratch-fails-the-say-rule", in = "used", claims = { has = ["the say rule failed for the used build: "] }, false = "whole" },
+    { name = "bridge_native_say-the-cut-length-in-a0-fails-the-say-rule", in = "a0", claims = { has = ["the say rule failed for the a0 build: "] }, false = "whole" },
+    { name = "bridge_native_say-a-record-with-no-system-fails-the-say-rule", in = "system", claims = { has = ["the say rule failed for the system build: "] }, false = "whole" },
+    { name = "bridge_native_log-a-line-with-no-a1-fails-the-say-rule", in = "a1", claims = { has = ["the say rule failed for the a1 build: "] }, false = "whole" },
+]

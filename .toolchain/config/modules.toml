@@ -381,3 +381,102 @@ sources = ["tests/modules/nreach.c"]
 defines = ["DIR=7"]
 variants = [{ name = "nreach_bare", defines = ["DIR=0"] }]
 path = true
+
+[[modules]]
+name = "cut_say_level"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_log.h"]
+flags = ['''
+    if (level > h->log_level)
+        return (nullptr);
+''']
+
+[[modules]]
+name = "cut_say_full"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_log.h"]
+flags = ['''
+    if (head - h->ring_tail >= h->ring_len)
+        return (nullptr);
+''']
+
+[[modules]]
+name = "cut_say_error"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_log.h"]
+flags = ["r->arg[0] = full < 0 ? 0 : (uint32_t)full;", "r->arg[0] = (uint32_t)full;"]
+
+[[modules]]
+name = "cut_say_room"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_log.h"]
+flags = ["uint32_t most = room ? room - 1u : 0;", "uint32_t most = room;"]
+
+[[modules]]
+name = "cut_say_align"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_log.h"]
+flags = ["uint32_t used = bridge_native_get_free(h);", "uint32_t used = h->scratch_used;"]
+
+[[modules]]
+name = "cut_say_clamp"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_log.h"]
+flags = ["uint32_t at = used < h->scratch_len ? used : h->scratch_len;", "uint32_t at = used;"]
+
+[[modules]]
+name = "cut_say_used"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_log.h"]
+flags = ["h->scratch_used = at + r->len;", "h->scratch_used = at;"]
+
+[[modules]]
+name = "cut_say_a0"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_log.h"]
+flags = ["r->arg[0] = full < 0 ? 0 : (uint32_t)full;", "r->arg[0] = full < 0 ? 0 : (uint32_t)full < most ? (uint32_t)full : most;"]
+
+[[modules]]
+name = "cut_say_system"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_log.h"]
+flags = ['''
+    r->system = h->system;
+''']
+
+[[modules]]
+name = "cut_say_a1"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_log.h"]
+flags = ["r->arg[1] = line->a1;", "r->arg[1] = 0;"]
+
+[[modules]]
+name = "say-rule"
+kind = "program"
+test = true
+folder = ""
+sources = ["tests/say/*.c"]
+include = ["{bridge}/include", "include", "tests/say", "{toolchain}/runtime"]
+defines = ['CUT_SAY_LEVEL="cut_say_level.h"', 'CUT_SAY_FULL="cut_say_full.h"', 'CUT_SAY_ERROR="cut_say_error.h"', 'CUT_SAY_ROOM="cut_say_room.h"', 'CUT_SAY_ALIGN="cut_say_align.h"', 'CUT_SAY_CLAMP="cut_say_clamp.h"', 'CUT_SAY_USED="cut_say_used.h"', 'CUT_SAY_A0="cut_say_a0.h"', 'CUT_SAY_SYSTEM="cut_say_system.h"', 'CUT_SAY_A1="cut_say_a1.h"']
+inputs = ["{out}/cuts/cut_say_level.h", "{out}/cuts/cut_say_full.h", "{out}/cuts/cut_say_error.h", "{out}/cuts/cut_say_room.h", "{out}/cuts/cut_say_align.h", "{out}/cuts/cut_say_clamp.h", "{out}/cuts/cut_say_used.h", "{out}/cuts/cut_say_a0.h", "{out}/cuts/cut_say_system.h", "{out}/cuts/cut_say_a1.h"]
+flags = ["{system_defines}"]
