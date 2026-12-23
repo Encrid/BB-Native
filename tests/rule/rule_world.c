@@ -55,7 +55,9 @@ static bool in_columns(const rule_world_t *w, uint32_t slot)
 /*
 ** Places the cells of each table, as Bridge does: only a type that keeps its
 ** cells in the columns has a column. Of those, column 0 of table 0 and 3 of
-** 4 others have cells, and the rest have the column base 0.
+** 4 others have cells, and the rest have the column base 0. Column 0 of the
+** last table has the base 0, so each world has a table without a column of a
+** type that keeps its cells in the columns.
 */
 static void place_cells(rule_world_t *w, const bridge_header_t *h)
 {
@@ -64,7 +66,7 @@ static void place_cells(rule_world_t *w, const bridge_header_t *h)
 
     for (uint32_t t = 0; t < h->tables; t++) {
         for (uint32_t s = 0; s < h->types; s++) {
-            has = in_columns(w, s)
+            has = in_columns(w, s) && !(t == h->tables - 1 && s == 0)
                 && ((t == 0 && s == 0) || rule_next(w) % 4 != 0);
             put(w->own, RULE_COLUMNS, t * h->types + s, has ? at : 0);
             at += has ? rule_get(w, RULE_ROWS, t)
@@ -77,7 +79,7 @@ static void place_cells(rule_world_t *w, const bridge_header_t *h)
 
 /*
 ** Makes the world of a seed: 2 to 4 types with a stride of 4 to 16 bytes and
-** a kind of storage, and 1 to 3 tables of 0 to 8 rows. Type 0 is a table
+** a kind of storage, and 2 to 3 tables of 0 to 8 rows. Type 0 is a table
 ** type, and table 0 has 2 to 8 rows, so each world has a span to copy. Type 1
 ** keeps its cells out of the columns.
 */
@@ -91,7 +93,7 @@ void rule_make_world(rule_world_t *w, uint64_t seed)
     w->api.private_base = w->own;
     w->api.shared_base = w->shared;
     h->types = 2 + rule_next(w) % 3;
-    h->tables = 1 + rule_next(w) % 3;
+    h->tables = 2 + rule_next(w) % 2;
     h->column_base = RULE_COLUMNS;
     h->stride = RULE_STRIDES;
     h->write = RULE_WRITES;
@@ -174,9 +176,25 @@ static void make_span(rule_world_t *w, rule_call_t *c)
 }
 
 /*
+** Makes a call of type 0 in the last table, which has no column of it, with
+** the access and the write grant and a field and a width in the stride.
+*/
+static void make_hole(rule_world_t *w, rule_call_t *c)
+{
+    const bridge_header_t *h = (const bridge_header_t *)w->own;
+
+    c->s.slot = 0;
+    c->s.table = h->tables - 1;
+    grant(w, c, rule_get(w, RULE_STRIDES, 0));
+    c->s.first = 0;
+    c->s.count = 1;
+}
+
+/*
 ** Makes a call, in a system with an access of none, read or write for each
-** type or out of a system, and with a write grant or none for each type. Half
-** of the calls copy a span that has cells. The rest pick a slot or the slot
+** type or out of a system, and with a write grant or none for each type. One
+** call in 8 is in a table without a column of its type. Half of the rest copy
+** a span that has cells. The rest pick a slot or the slot
 ** past the last, a table or the table past the last, and a first row and a
 ** count near the rows or near 2 to the 32. Half of those grant the slot and
 ** pick a field in the stride, and the rest pick a field and a width in or
@@ -195,6 +213,10 @@ rule_call_t rule_make_call(rule_world_t *w)
         w->own[RULE_ACCESS + k] = (uint8_t)(rule_next(w) % 3);
     }
     c.store = rule_next(w) % 2 != 0;
+    if (rule_next(w) % 8 == 0) {
+        make_hole(w, &c);
+        return (c);
+    }
     if (rule_next(w) % 2) {
         make_span(w, &c);
         return (c);
