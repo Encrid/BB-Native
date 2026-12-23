@@ -1,10 +1,10 @@
-code = ["tests/build/shape_rule.py", ".toolchain/tools/build.py", ".toolchain/tools/scan.py"]
+code = ["tests/build/shape_rule.py", "tests/build/oracle.py", ".toolchain/tools/build.py", ".toolchain/tools/scan.py"]
 
 # The shape rule: the command that shaped gives each source of a drawn project and tree preprocesses to the text of
 # the whole command. Each cut of shaped is a row of its own, and each row claims its reach.
 [[case]]
 name = "the shape rule"
-run = ["{python}", "{root}/tests/build/shape_rule.py", "{root}", "{zig}", "1,2,3", "{case}"]
+run = ["{python}", "{root}/tests/build/shape_rule.py", "{root}", "{zig}", "1,2,3", "{case}", "{build}"]
 alone = true
 claims = { status = 0 }
 rows = [
