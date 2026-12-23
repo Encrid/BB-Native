@@ -36,13 +36,14 @@ static const char *const BESIDE_REACH_NAMES[BESIDE_REACH_KINDS] = {
     "a library that the module does not need",
     "a PE file with delayed imports", "a Mach-O name under @rpath",
     "a library whose suffix is not the plain one",
-    "a library named by a forward of the exports of a PE file",
-    "a library named with no suffix", "a library that is a relative link"
+    "a needed library named by a forward of a PE file",
+    "a needed library named with no suffix",
+    "a needed library that is a relative link"
 };
 
 static uint64_t beside_seeds[BESIDE_SEEDS];
 static uint32_t beside_seed_count;
-uint32_t beside_reach[BESIDE_REACH_KINDS];
+static uint32_t beside_reach[BESIDE_REACH_KINDS];
 static char beside_base[400];
 
 static uint64_t next(uint64_t *rng)
@@ -135,6 +136,36 @@ static void make_world(beside_world_t *w, uint64_t seed)
     w->formats[BESIDE_MOST] = w->format;
 }
 
+/* Tells if library k is a link: only on Linux and macOS, in some seeds. */
+static bool is_link(uint32_t k, uint64_t seed)
+{
+#ifdef _WIN32
+    (void)k;
+    (void)seed;
+    return (false);
+#else
+    uint64_t rng = seed * 131 + k;
+
+    return (next(&rng) % 4 == 0);
+#endif
+}
+
+/*
+** Counts how a file that the code reads names the needed library code, and if
+** that library is a link.
+*/
+static void count_way(const beside_world_t *w, uint32_t from, uint32_t j)
+{
+    char name[BESIDE_NAME];
+    int way;
+
+    import_name(w->imports[from][j], w->seed, name, sizeof(name));
+    way = w->formats[from] == BESIDE_PE ? beside_way(name, w->seed, j) : 0;
+    beside_reach[BESIDE_REACH_FORWARD] += way == 1;
+    beside_reach[BESIDE_REACH_BARE] += way == 2;
+    beside_reach[BESIDE_REACH_LINK] += is_link(w->imports[from][j], w->seed);
+}
+
 static bool direct(const beside_world_t *w, uint32_t code)
 {
     uint32_t j = 0;
@@ -162,6 +193,7 @@ static void mark_needed(beside_world_t *w, uint32_t from, uint32_t depth)
         beside_reach[BESIDE_REACH_NOT_LIBRARY] += code >= 2'000;
         if (code >= w->libraries)
             continue;
+        count_way(w, from, j);
         beside_reach[BESIDE_REACH_DELAY] += w->formats[from] == BESIDE_PE
             && j >= count - delayed;
         beside_reach[BESIDE_REACH_RPATH] += w->formats[from] == BESIDE_MACHO
@@ -187,21 +219,15 @@ static void mark_needed(beside_world_t *w, uint32_t from, uint32_t depth)
 static int write_library(const beside_world_t *w, const char *folder,
     const char *path, uint32_t k, char names[][BESIDE_NAME], uint64_t seed)
 {
-#ifndef _WIN32
-    uint64_t rng = seed * 131 + k;
     char target[32];
     char whole[600];
 
-    if (k < w->libraries && next(&rng) % 4 == 0) {
-        beside_reach[BESIDE_REACH_LINK]++;
+    if (k < w->libraries && is_link(k, seed)) {
         snprintf(target, sizeof(target), "v%u.bin", k);
         snprintf(whole, sizeof(whole), "%s/%s", folder, target);
         return (os_link_make(path, target) || beside_write(whole,
             w->formats[k], names, w->counts[k], seed));
     }
-#else
-    (void)folder;
-#endif
     return (beside_write(path, w->formats[k], names, w->counts[k], seed));
 }
 
@@ -395,7 +421,7 @@ static int run(int argc, char **argv)
     if (k < BESIDE_REACH_KINDS)
         printf("the beside rule reached no input: %s\n", BESIDE_REACH_NAMES[k]);
     else if (whole)
-        printf("the beside rule reached each kind of input\n");
+        printf("the beside rule reached each kind of input of this system\n");
     if (whole || held == beside_seed_count)
         damaged = beside_damaged(give, beside_base);
     if (whole)

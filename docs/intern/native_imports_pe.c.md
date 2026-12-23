@@ -16,7 +16,10 @@ An entry of the old form gives 1, so the caller gives each library. LLD and MSVC
 An entry of only zeros ends a table.
 
 A place in a table is a relative virtual address. `native_pe_offset` finds the section that holds it, and gives the offset in the file.
-The count of sections has 16 bits, so a damaged count cannot make it read long.
+The reader refuses more than `NATIVE_SECTIONS` sections, so a damaged count cannot make it read long.
+The loader of Windows has the same limit of 96.
+The page of the format states it: https://learn.microsoft.com/en-us/windows/win32/debug/pe-format
+
 A section holds the smaller of its size in memory and its size in the file, so it does not reach into the next section.
 
 The reader takes only the signature `PE` and the optional header of PE32+, magic `0x20b`. The targets of BB-Native are 64-bit only.

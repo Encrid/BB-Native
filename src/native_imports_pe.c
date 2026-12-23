@@ -65,10 +65,10 @@ int native_imports_pe(native_imports_t *im)
         || !native_read_at(im->f, e + 24ull, &magic, 2) || magic != 0x20b
         || !native_read_at(im->f, e + 24ull + 108, dirs, sizeof(dirs)))
         return (1);
-    map.sections = e + 24ull + coff[8];
-    map.count = coff[1];
-    if (!pe_names(im, &map, dirs[0] > 1 ? dirs[3] : 0, 20)
-        || (dirs[0] && !native_pe_forwards(im, &map, dirs[1], dirs[2])))
+    map = (native_pe_map_t){ e + 24ull + coff[8], coff[1],
+        dirs[0] ? dirs[1] : 0, dirs[2] };
+    if (map.count > NATIVE_SECTIONS || !native_pe_forwards(im, &map)
+        || !pe_names(im, &map, dirs[0] > 1 ? dirs[3] : 0, 20))
         return (1);
     return (!pe_names(im, &map, dirs[0] > 13 ? dirs[27] : 0, 32));
 }

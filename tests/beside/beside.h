@@ -47,6 +47,8 @@ enum beside_damage {
     BESIDE_FAR_EXPORT,
     BESIDE_DOTTED,
     BESIDE_HIGH_BYTE,
+    BESIDE_FLOOD,
+    BESIDE_SECTIONS,
     BESIDE_ELF32,
     BESIDE_BIG,
     BESIDE_SMALL_HEAD,
@@ -111,10 +113,10 @@ typedef void (*beside_give_t)(const char *from, const char *skip,
     const char *folder);
 
 extern size_t beside_end;
-extern uint32_t beside_reach[BESIDE_REACH_KINDS];
 
 int beside_write(const char *path, enum beside_format format,
     char names[][BESIDE_NAME], uint32_t count, uint64_t seed);
+int beside_way(const char *name, uint64_t seed, uint32_t k);
 int beside_put(const char *path, const beside_file_t *file);
 const char *beside_check(const beside_world_t *w, const char *copy, char *bad,
     size_t size);
