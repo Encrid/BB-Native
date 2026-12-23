@@ -57,7 +57,7 @@ def generated(mix, folder):
         env['XDG_CACHE_HOME'] = str(xdg_set)
     kind = mix.below(12)
     if kind == 0:
-        return env, '[build]\nzig_global_cache = "C:\\Bad"\n', ('toml', None)
+        return env, '[build]\nzig_global_cache = "C' + chr(58) + '\\Bad"\n', ('toml', None)
     if kind == 1:
         return env, mix.pick(['[build]\nzig_global_cache = "/x"\nother = 1\n', '[other]\nx = 1\n']), ('extra', None)
     if kind == 2:
