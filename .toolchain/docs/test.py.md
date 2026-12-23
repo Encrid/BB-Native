@@ -74,7 +74,7 @@
 | `told(named, ends, broken)` | Writes the verdict of each case or row, and the output of a run that failed. |
 | `probed_tree(args)` | Builds the tree of `--branches` with `changed`. |
 | `counted_tree(args)` | Builds the tree of `--leaks` with `changed`. |
-| `failing_of(args, config, values, groups, both)` | Builds the layer of `fail.py` if a case of the groups states `fail`, `sweep` or `hold`, and gives its outputs. With `both`, it reads each case and its false variant. |
+| `failing_of(args, config, values, groups, both)` | Builds the layer of `fail.py` if a case of the groups states `fail`, `sweep` or `hold`, and gives its outputs. It builds only the test programs that those cases name. With `both`, it reads each case and its false variant. |
 | `trees_built(args, config, values)` | For `--build`: builds the tree of `fail` if a case of the groups of the run, or its false variant, needs it. With `--branches` and `--leaks`, it builds their trees too. It gives the text `, and the trees <names>`, or nothing. |
 | `workers_of(args, config)` | Gives `--workers`, or `[test] workers`, or the count of the processors. It stops if the count is not 1 or more: `[test] workers and --workers are a count of 1 or more`. |
 | `narrowed(case, text)` | Gives a case whose name contains `text`, or a table with only its rows whose name contains it, or nothing. |
@@ -84,7 +84,11 @@
 | `rowed(case, path)` | Checks the rows of a table, and stops at a fault: *A table*. |
 | `ruled(path, cases)` | Stops for a group that breaks a rule of `[test] tables`: `docs/contributing/tests.md`, *Its own process*. |
 | `groups_of(config, values, folder)` | Reads and checks the groups of a folder: `tests/cases`, or `.toolchain/tests/cases` of the repository `mc23t`. |
-| `changed(args, run, write, prepared)` | Does the steps of a changed run, as *A changed run* tells. It gives the config, the variables, what `write` gave, the artifacts and the groups. |
+| `strings(item)` | Gives each text in a value of a case: a text, a table or a list. |
+| `stem(text)` | Gives the file name of a path, with no `{exe}` and no `.exe`. |
+| `needed_only(config, values, uses, shipped)` | Gives the configuration with each module and library, and only the test programs that `uses` names, with what they link or read. With `shipped`, it keeps each shipped program too. |
+| `cases_of(config, values, args)` | Gives each case of the groups that the run picks. |
+| `changed(args, run, write, prepared, uses)` | Does the steps of a changed run, as *A changed run* tells. It gives the config, the variables, what `write` gave, the artifacts and the groups. |
 | `scoped(args, entries, key, names)` | Gives the exemptions whose `key` matches one of the names, with `*`. With no `--part` and no `--group`, it gives all the exemptions. |
 | `measured(args)` | Runs the command `test --branches`, as *The branches* tells. |
 | `tallied(args)` | Runs the command `test --leaks`, as *The leaks* tells. |
@@ -98,6 +102,10 @@ Else `main` does these steps:
 
 1. It builds with `build`, which stops if the target does not run on this machine, and writes `the build took <seconds> s`. With `--toolchain`, it only calls `prepared` of `build.py`, and builds nothing.
    With `--toolchain`, the configuration has each target of `.toolchain/toolchain.toml`, so a test of the toolchain runs on each target.
+
+   It builds only what the picked cases use. It skips each test program that no picked case names.
+   A module or a library stays with what it links or reads: a scan at run time can find it.
+   With `--build`, it builds each artifact. The tree of the faults, `build/fail`, builds by the same rule for the cases with `fail`, `sweep` or `hold`.
 2. It stops if an artifact is not linked: `the cases need what is linked: <names>`.
    With `--build`, it then builds the trees of `trees_built`, writes `built <count> artifacts`, and ends.
    The line ends with `, and the trees <names>`, for example `, and the trees fail, branches`, when it built a tree. Thus a project can prove that each artifact builds, the test ones too, with no case.
