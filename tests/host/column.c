@@ -13,17 +13,15 @@ void test_run_column(host_t *h)
 {
     bridge_artifact_t a;
     bridge_setting_t probe = { .key = "probe", .kind = BRIDGE_INT };
-    char *end = nullptr;
 
     h->cfg.phases = TEST_COLUMN_PHASES;
     h->cfg.phase_count = 2;
     h->cfg.budget.sparse_sets = 1;
     h->cfg.budget.direct_indexed = 1;
-    probe.v.i = strtol(h->arg, &end, 10);
+    probe.v.i = strtol(h->arg, nullptr, 10);
     if (host_open(h))
         return;
-    host_state_native(&a, "game:column@0.1.0", *end == 'w' ? NCOLUMN_WIDE_PATH
-        : *end == 'k' ? NCOLUMN_KIND_PATH : NCOLUMN_PATH);
+    host_state_native(&a, "game:column@0.1.0", NCOLUMN_PATH);
     a.cfg.spawns = 16;
     a.cfg.settings = &probe;
     a.cfg.setting_count = 1;
