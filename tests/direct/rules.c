@@ -275,7 +275,8 @@ static uint32_t rule_seeds(const rule_run_t *r,
     return (held);
 }
 
-int direct_rules(const backend_api_t *api, backend_t *be, const char *mode)
+static int direct_rule(const backend_api_t *api, backend_t *be,
+    const char *mode)
 {
     backend_err_t err = {};
     backend_source_t source = { .path = strcmp(mode, "rules-slice-unbound")
@@ -291,4 +292,11 @@ int direct_rules(const backend_api_t *api, backend_t *be, const char *mode)
     printf("the %s rule: %u seeds hold of %u\n", header ? "header" : "slice",
         held, RULE_SEEDS);
     return (held != RULE_SEEDS);
+}
+
+int direct_rules(const backend_api_t *api, backend_t *be, const char *mode)
+{
+    if (!strncmp(mode, "rules-refusals", 14))
+        return (direct_refusals(api, be));
+    return (direct_rule(api, be, mode));
 }
