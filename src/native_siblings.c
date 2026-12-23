@@ -32,7 +32,7 @@ static bool same_suffix(const char *end, const char *suffix)
 #endif
 }
 
-static bool is_library(const char *name)
+bool native_is_library(const char *name)
 {
     size_t len = strlen(name);
     size_t suffix = sizeof(LIBRARY) - 1;
@@ -44,27 +44,27 @@ static bool is_library(const char *name)
     return (len > suffix && same_suffix(name + len - suffix, LIBRARY));
 }
 
-static void give_one(const char *from, const char *folder, const char *name)
+bool native_give_one(const char *from, const char *folder, const char *name)
 {
     backend_err_t err = {};
     char *source = native_join(from, name, &err);
     char *to = source ? native_join(folder, name, &err) : nullptr;
+    bool given = to && (!os_file_link(source, to)
+        || !native_copy_file(source, to));
 
-    if (to && os_file_link(source, to))
-        (void)native_copy_file(source, to);
     free(source);
     free(to);
+    return (given);
 }
 
-void native_give_beside(const char *from, const char *skip,
-    const char *folder)
+void native_give_all(const char *from, const char *skip, const char *folder)
 {
     os_folder_t *f = os_folder_open(from);
     bool is_folder = false;
     const char *name = f ? os_folder_read_entry(f, &is_folder) : nullptr;
 
     for (; name; name = os_folder_read_entry(f, &is_folder))
-        if (!is_folder && strcmp(name, skip) && is_library(name))
-            give_one(from, folder, name);
+        if (!is_folder && strcmp(name, skip) && native_is_library(name))
+            (void)native_give_one(from, folder, name);
     os_folder_close(f);
 }
