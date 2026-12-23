@@ -72,6 +72,7 @@ BACKEND_EXPORT int call(backend_func_t *f, int32_t *status, backend_err_t *err)
     backend_instance_t *i = f->instance;
     uint64_t before = i->calling;
     jmp_buf *outer = i->jump;
+    int refused = i->refused;
     uint32_t failed = atomic_exchange(&i->failed, 0);
     jmp_buf jump;
 
@@ -82,5 +83,6 @@ BACKEND_EXPORT int call(backend_func_t *f, int32_t *status, backend_err_t *err)
         *status = f->fn(&i->api);
     i->jump = outer;
     i->calling = before;
+    i->refused = refused;
     return (native_tell_failed(i, failed, err));
 }

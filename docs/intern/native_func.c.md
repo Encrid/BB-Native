@@ -13,7 +13,8 @@ An unknown name, or another namespace, is refused by name.
 
 `call` records the calling thread and a jump point, runs the function, and gives the status it returned.
 A failed check of the SDK jumps back to that point: `docs/intern/native_check.c.md`. `call` then gives -1 with the name of the check.
-`call` keeps the jump point, and the failed check, of a call around it, and gives them back when it returns.
+`call` keeps the jump point, the failed check and the refusal of a call around it, and gives them back when it returns.
+Thus an entry that refuses in an inner call does not refuse the entries of the call around it.
 Nothing catches a fault of the processor, so a native module that faults ends the process.
 
 ## Functions

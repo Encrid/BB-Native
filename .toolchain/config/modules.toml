@@ -381,3 +381,11 @@ sources = ["tests/modules/nreach.c"]
 defines = ["DIR=7"]
 variants = [{ name = "nreach_bare", defines = ["DIR=0"] }]
 path = true
+
+[[modules]]
+name = "cut_nest"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["src/native_func.c"]
+flags = ["    i->refused = refused;\n", "    (void)refused;\n"]
