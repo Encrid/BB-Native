@@ -17,8 +17,7 @@ It records the jump point of the call, and the first check that failed during it
 `NATIVE_SET_JUMP` and `NATIVE_JUMP` are `setjmp` and `longjmp` on Windows, and `_setjmp` and `_longjmp` elsewhere, which keep the signal mask as it is.
 `native_end_thread` ends the thread that runs it: `ExitThread` on Windows, and `pthread_exit` elsewhere.
 
-The defines `NATIVE_CUT_LENGTH`, `NATIVE_CUT_ADOPT` and `NATIVE_CUT_CASE` make the constants `NATIVE_LONGER`, `NATIVE_ANY_BLOCK` and `NATIVE_CASED` true, for the false of a row.
-A compile that sets one without `BRIDGE_NATIVE_TEST_BUILD` stops with `#error NATIVE_CUT_* is for the test build of BB-Native only`. Thus no build outside the tests holds a cut: the case `a cut of the backend with no test build stops the compile`. Its table tests the 3 defines, one in a row.
+The cuts of the tests are in headers of their own: `docs/intern/native_cut_length.h.md`.
 
 ## The invariant
 

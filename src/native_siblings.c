@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "native_cut_case.h"
 #include "native_inside.h"
 
 #if defined(_WIN32)

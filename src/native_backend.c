@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#include "native_cut_adopt.h"
 #include "native_inside.h"
 
 BACKEND_EXPORT void backend_destroy(backend_t *b)

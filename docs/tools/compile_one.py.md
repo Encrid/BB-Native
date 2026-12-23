@@ -38,7 +38,7 @@ It answers the rows in their order, and exits with 0.
 
 `tests/refused/slice_cut.c` reads a slice. With one of `-DBRIDGE_NATIVE_TEST_CUT_SIZE`, `-DBRIDGE_NATIVE_TEST_CUT_EMPTY` or `-DBRIDGE_NATIVE_TEST_CUT_BOUND`, and no `-DBRIDGE_NATIVE_TEST_BUILD`, it must not compile: `docs/extern/bridge_native_slice.h.md`, *The cuts*. Each define is a row of a table. With the define and the test build, it compiles: that is the false variant of the row.
 
-`tests/refused/inside_cut.c` reads a cut of `src/native_inside.h`. With one of `-DNATIVE_CUT_LENGTH`, `-DNATIVE_CUT_ADOPT` or `-DNATIVE_CUT_CASE`, and no `-DBRIDGE_NATIVE_TEST_BUILD`, it must not compile: `docs/intern/native_inside.h.md`. Each define is a row of a table. With the define and the test build, it compiles: that is the false variant of the row.
+`tests/refused/inside_cut.c` reads the 3 cuts of the backend. With one of `-DNATIVE_CUT_LENGTH`, `-DNATIVE_CUT_ADOPT` or `-DNATIVE_CUT_CASE`, and no `-DNATIVE_TEST_BUILD`, it must not compile: `docs/intern/native_cut_length.h.md`. Each define is a row of a table. With the define and the test build, it compiles: that is the false variant of the row.
 
 The same table holds a row of a word with no `-D`: the tool refuses it and compiles nothing. Its false variant is the word with `-D`, which compiles.
 The case `compile_one refuses --rows after the source` gives `--rows` after the source. Its false variant gives it first.

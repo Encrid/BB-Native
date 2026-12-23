@@ -571,9 +571,9 @@ name = "a cut of the backend with no test build stops the compile"
 run = ["{python}", "{root}/tools/compile_one.py", "--rows", "{root}/tests/refused/inside_cut.c", "{root}/src", "{root}/include", "{bridge}/include", "{bridge_os}/include"]
 claims = { status = 0 }
 rows = [
-    { name = "NATIVE_CUT_LENGTH-with-no-test-build-stops-the-compile", in = "-DNATIVE_CUT_LENGTH=1", claims = { has = ["error: NATIVE_CUT_* is for the test build of BB-Native only"], line = ["status 1"] }, false = "-DNATIVE_CUT_LENGTH=1 -DBRIDGE_NATIVE_TEST_BUILD=1" },
-    { name = "NATIVE_CUT_ADOPT-with-no-test-build-stops-the-compile", in = "-DNATIVE_CUT_ADOPT=1", claims = { has = ["error: NATIVE_CUT_* is for the test build of BB-Native only"], line = ["status 1"] }, false = "-DNATIVE_CUT_ADOPT=1 -DBRIDGE_NATIVE_TEST_BUILD=1" },
-    { name = "NATIVE_CUT_CASE-with-no-test-build-stops-the-compile", in = "-DNATIVE_CUT_CASE=1", claims = { has = ["error: NATIVE_CUT_* is for the test build of BB-Native only"], line = ["status 1"] }, false = "-DNATIVE_CUT_CASE=1 -DBRIDGE_NATIVE_TEST_BUILD=1" },
+    { name = "NATIVE_CUT_LENGTH-with-no-test-build-stops-the-compile", in = "-DNATIVE_CUT_LENGTH=1", claims = { has = ["error: NATIVE_CUT_* is for the test build of BB-Native only"], line = ["status 1"] }, false = "-DNATIVE_CUT_LENGTH=1 -DNATIVE_TEST_BUILD=1" },
+    { name = "NATIVE_CUT_ADOPT-with-no-test-build-stops-the-compile", in = "-DNATIVE_CUT_ADOPT=1", claims = { has = ["error: NATIVE_CUT_* is for the test build of BB-Native only"], line = ["status 1"] }, false = "-DNATIVE_CUT_ADOPT=1 -DNATIVE_TEST_BUILD=1" },
+    { name = "NATIVE_CUT_CASE-with-no-test-build-stops-the-compile", in = "-DNATIVE_CUT_CASE=1", claims = { has = ["error: NATIVE_CUT_* is for the test build of BB-Native only"], line = ["status 1"] }, false = "-DNATIVE_CUT_CASE=1 -DNATIVE_TEST_BUILD=1" },
     { name = "compile_one-a-row-word-with-no-D-is-refused-and-not-compiled", in = "BRIDGE_NATIVE_TEST_BUILD=1", claims = { line = ["compile_one: BRIDGE_NATIVE_TEST_BUILD=1 is not a define, and a row holds only -D<name> words"], lacks = ["status"] }, false = "-DBRIDGE_NATIVE_TEST_BUILD=1" },
 ]
 

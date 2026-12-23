@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "native_cut_length.h"
 #include "native_inside.h"
 
 static bool refuse_header(uint64_t len, uint32_t size, uint32_t needs,

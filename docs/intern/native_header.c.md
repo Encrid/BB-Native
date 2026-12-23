@@ -11,7 +11,7 @@ A null private memory is refused first, with the text of a null memory.
 It checks that the private memory holds 148 bytes, and 152 for a header of 152 bytes. It reads `size` from it, and writes the line of `docs/extern/bridge_native_api.h.md`, *The size of the header*, for another size.
 It refuses an instance with no private memory with the other line there, since each accessor would read the header through a null `private_base`.
 
-The define `NATIVE_CUT_LENGTH` makes the constant `NATIVE_LONGER` of `src/native_inside.h` true, else it is false.
+The define `NATIVE_CUT_LENGTH` makes the constant `NATIVE_LONGER` of `src/native_cut_length.h` true, else it is false.
 The test build `bridge_native_longer` sets it, and the test program loads that build for the mode `rules-header-longer`. Then the check reads each private memory as a long one, and the case of the generated headers must fail.
 
 ## The memories
