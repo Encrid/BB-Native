@@ -3,10 +3,12 @@
 # Under the GNU Affero General Public License, version 3 only: see license.
 import random
 import shutil
-import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import oracle
 
 # The rule of the key of a compile: for a drawn project of sources, headers, macros and -D flags, and a drawn copy
 # of it in a tree with a changed source, and in half of the seeds a changed header too, the command that shaped of build.py gives each source preprocesses to the
@@ -22,6 +24,8 @@ from pathlib import Path
 MACROS = ('SHAPE_A', 'SHAPE_B', 'SHAPE_C', 'SHAPE_D')
 DEFINES = ('SHAPE_A=1', 'SHAPE_B=2', 'SHAPE_C', 'SHAPE_D=4', 'MK_TAIL=1', 'NDEBUG')
 COUNT = 4
+# With no target, zig can read the headers of the machine, which the digest of the store does not hold.
+TARGET = ['-target', 'x86_64-linux-gnu']
 WORKERS = 8
 
 
@@ -68,16 +72,16 @@ def drawn(seed, home):
     return defines, tree
 
 
-def preprocessed(zig, home, source, include, defines, memo):
-    argv = [zig, 'cc', '-E', '-P'] + include + defines + [source]
+def preprocessed(store, home, source, include, defines, memo):
+    argv = TARGET + ['-E', '-P'] + include + defines + [source]
     known = (str(home),) + tuple(argv)
     if known not in memo:
-        done = subprocess.run(argv, cwd=home, capture_output=True, text=True)
-        memo[known] = done.stdout if done.returncode == 0 else 'error: ' + done.stderr
+        memo[known] = oracle.stored(store, home, argv, argv)[0]
     return memo[known]
 
 
-def checked(build, scan, zig, home, seed, memo, counts):
+def checked(build, scan, store, home, seed, memo, counts):
+    zig = store['zig']
     defines, tree = drawn(seed, home)
     plain = ['src/c%d.c' % n for n in range(COUNT)]
     clean = {'root': home.as_posix(), 'sources': plain, 'plain': plain, 'include': ['-Iinclude'],
@@ -88,13 +92,13 @@ def checked(build, scan, zig, home, seed, memo, counts):
     failed = []
     made = [(mine, number, build.shaped(mine, number, shape)) for mine in (clean, copied) for number in range(COUNT)]
     wanted = [(mine['sources'][number], mine['include'], defines) for mine, number, _ in made] + [one for *_, one in made]
-    fresh = {(str(home), zig, 'cc', '-E', '-P', *include, *kept, source): (source, include, kept)
+    fresh = {(*include, *kept, source): (source, include, kept)
              for source, include, kept in wanted}
     with ThreadPoolExecutor(WORKERS) as pool:
-        list(pool.map(lambda one: preprocessed(zig, home, *one, memo), fresh.values()))
+        list(pool.map(lambda one: preprocessed(store, home, *one, memo), fresh.values()))
     for mine, number, (source, include, kept) in made:
-        whole = preprocessed(zig, home, mine['sources'][number], mine['include'], defines, memo)
-        given = preprocessed(zig, home, source, include, kept, memo)
+        whole = preprocessed(store, home, mine['sources'][number], mine['include'], defines, memo)
+        given = preprocessed(store, home, source, include, kept, memo)
         counts['drops'] += len(defines) - len(kept)
         counts['moves'] += source != mine['sources'][number]
         reached = build.reach(scan.full(home), source, include, shape)
@@ -122,7 +126,7 @@ def main():
     import build
     import scan
     kept = (scan.used, build.changed_in, scan.system_read)
-    memo = {}
+    store, memo = oracle.opened(zig, Path(sys.argv[5]) / 'shape' / 'oracle'), {}
     for number, line in enumerate(sys.stdin):
         mode = line.strip()
         print('row %d:' % (number + 1), flush=True)
@@ -130,7 +134,7 @@ def main():
         cut(build, scan, mode)
         counts, failed, failing = {'drops': 0, 'moves': 0, 'system': 0}, [], 0
         for seed in seeds:
-            found = checked(build, scan, zig, work / 'shape' / str(seed), seed, memo, counts)
+            found = checked(build, scan, store, work / 'shape' / str(seed), seed, memo, counts)
             failed, failing = failed + found, failing + bool(found)
         for one in failed[:3]:
             print(one)
