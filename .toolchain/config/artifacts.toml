@@ -52,3 +52,12 @@ defines = ["{paths}"]
 flags = ["{system_defines}", "{system_libraries}"]
 link = ["{bridge}/bridge{library}"]
 beside = ["{bridge}/bridge{library}"]
+
+[[artifact]]
+name = "nest-rule"
+kind = "program"
+test = true
+sources = ["src/*.c", "tests/nest/*.c"]
+include = ["{bridge}/include", "src", "include", "{bridge_os}/include", "tests/nest", "{toolchain}/runtime"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{bridge_os}/os.a"]
