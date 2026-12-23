@@ -8,6 +8,8 @@
 ** names, so they link beside the ones of src. A source sets NEST_AS(name) and
 ** its cut first, then includes this file 1 time. NEST_INSIDE, NEST_FILE_FUNC
 ** and NEST_FILE_CHECK can name a cut copy of a file.
+** The paths name src itself, not the copy of --branches: 8 copies with their
+** probes do not fit in 1 source.
 */
 #define native_allocate NEST_AS(native_allocate)
 #define native_describe NEST_AS(native_describe)
@@ -31,13 +33,13 @@
 #define native_send NEST_AS(native_send)
 
 #ifndef NEST_INSIDE
-    #define NEST_INSIDE "native_inside.h"
+    #define NEST_INSIDE "../../src/native_inside.h"
 #endif
 #ifndef NEST_FILE_FUNC
-    #define NEST_FILE_FUNC "native_func.c"
+    #define NEST_FILE_FUNC "../../src/native_func.c"
 #endif
 #ifndef NEST_FILE_CHECK
-    #define NEST_FILE_CHECK "native_check.c"
+    #define NEST_FILE_CHECK "../../src/native_check.c"
 #endif
 
 #include NEST_INSIDE
@@ -46,12 +48,12 @@
 #endif
 #include NEST_FILE_CHECK
 #include NEST_FILE_FUNC
-#include "native_allocate.c"
-#include "native_ask.c"
-#include "native_load.c"
-#include "native_phase.c"
-#include "native_resize.c"
-#include "native_send.c"
+#include "../../src/native_allocate.c"
+#include "../../src/native_ask.c"
+#include "../../src/native_load.c"
+#include "../../src/native_phase.c"
+#include "../../src/native_resize.c"
+#include "../../src/native_send.c"
 
 #undef call
 #include "nest.h"
