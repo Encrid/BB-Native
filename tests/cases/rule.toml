@@ -26,4 +26,5 @@ seeds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
 claims = { status = 0 }
 rows = [
     { name = "bridge_native-each-accessor-column-and-toggle-call-fails-the-first-check-that-fails-in-the-order-of-bridge_native_check_cell", in = "whole", claims = { line = ["status 0"], matches = ["the order of the checks: [0-9]+ seeds, [0-9]+ calls, 0 fail"] }, false = "toggle" },
+    { name = "bridge_native-a-set-of-a-toggle-that-checks-the-write-grant-before-the-slot-fails-the-order-rule", in = "toggle", claims = { line = ["status 1"], has = [": the first check that fails is "] }, false = "whole" },
 ]
