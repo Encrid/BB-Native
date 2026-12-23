@@ -1,4 +1,4 @@
-code = ["include/**", "tests/rule/**", "tests/rule_order/**", "tests/twin/order/**", "tests/cut.py", ".toolchain/config/**", ".toolchain/project.toml"]
+code = ["tests/seeds/**", "include/**", "tests/rule/**", "tests/rule_order/**", "tests/twin/order/**", "tests/cut.py", ".toolchain/config/**", ".toolchain/project.toml"]
 
 # The column rule: generated worlds and calls of the column copy against a model of its checks and its copy.
 [[case]]

@@ -139,13 +139,6 @@ sources = ["tests/modules/nalloc.c", "tests/modules/nidle.c"]
 path = true
 
 [[modules]]
-name = "nnoinit"
-sources = ["tests/modules/nnoinit.c"]
-defines = ["INIT=0"]
-variants = [{ name = "ninit", defines = ["INIT=1"] }]
-path = true
-
-[[modules]]
 name = "ncover"
 sources = ["tests/modules/ncover.c", "tests/modules/nidle.c"]
 defines = ["FIT=0"]

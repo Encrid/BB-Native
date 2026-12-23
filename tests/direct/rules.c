@@ -65,6 +65,16 @@ static const uint32_t RULE_LENS[] = {
 
 static const uint32_t RULE_COUNTS[] = { 0, 1, 2, 3, 8, UINT16_MAX };
 
+/* The kinds of input that the header rule must reach over its seeds. */
+static const char *const RULE_REACH_NAMES[] = {
+    "no private memory", "a header of 148 bytes made",
+    "a header of 152 bytes made", "a private memory shorter than 148 bytes",
+    "a private memory of 148 to 151 bytes with a header of 152 bytes",
+    "a header of another size"
+};
+
+static uint32_t rule_reach[6];
+
 /* Gives the next number of splitmix64. */
 static uint64_t rule_next(rule_gen_t *g)
 {
@@ -194,6 +204,14 @@ static bool rule_header_holds(const rule_run_t *r, rule_gen_t *g)
     rule_make_header(g, &put);
     made = rule_create(r, &put, nullptr);
     expect = rule_expect(&put, want);
+    if (!put.given)
+        rule_reach[0]++;
+    else if (expect)
+        rule_reach[rule_size_of(&put) == BRIDGE_HEADER_SPLIT ? 2 : 1]++;
+    else if (!strncmp(want, "the private memory has", 22))
+        rule_reach[put.len < sizeof(bridge_header_t) ? 3 : 4]++;
+    else
+        rule_reach[5]++;
     if (expect == made && (made || !strcmp(put.text, want)))
         return (true);
     printf("seed %u, input %u: a private memory of %u bytes, given %u, with a "
@@ -287,8 +305,15 @@ static int direct_rule(const backend_api_t *api, backend_t *be,
 
     if (!r.m)
         return (printf("FAIL: %s\n", err.text), 1);
+    memset(rule_reach, 0, sizeof(rule_reach));
     held = rule_seeds(&r, header ? rule_header_holds : rule_slice_holds);
     api->module_destroy(r.m);
+    for (uint32_t k = 0; header && k < 6; k++)
+        if (!rule_reach[k]) {
+            printf("the header rule reached no input: %s\n",
+                RULE_REACH_NAMES[k]);
+            held = 0;
+        }
     printf("the %s rule: %u seeds hold of %u\n", header ? "header" : "slice",
         held, RULE_SEEDS);
     return (held != RULE_SEEDS);

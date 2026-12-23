@@ -212,6 +212,8 @@ run = ["{out}/native-direct{exe}"]
 env = { TEST_COPIES = "{case}/copies" }
 claims = { status = 0 }
 rows = [
+    { name = "define_func-an-entry-the-abi-has-not-refused", in = "teleport", claims = { matches = ["an entry the SDK has not is refused: the native SDK has no entry 'teleport'"] }, false = "declare" },
+    { name = "define_func-another-namespace-refused", in = "teleport", claims = { matches = ["another namespace is refused: the native SDK has no entry 'spawn'"] }, false = "declare" },
     { name = "native_enter-an-entry-that-is-set-runs", in = "enter-set", claims = { line = ["enter-set: init 85, calls 2"] }, false = "enter-unset" },
     { name = "native_enter-an-unset-entry-gives-0", in = "enter-unset", claims = { line = ["enter-unset: init 0, calls 0"] }, false = "enter-set" },
     { name = "native_enter-a-refused-entry-stops-the-call", in = "enter-refused", claims = { line = ["enter-refused: init -2, calls 1"] }, false = "enter-refused-runon" },

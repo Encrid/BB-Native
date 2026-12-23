@@ -1,4 +1,4 @@
-code = ["include/**", "tests/rule_sdk/**", "tests/cut.py", ".toolchain/config/**", ".toolchain/project.toml"]
+code = ["tests/seeds/**", "include/**", "tests/rule_sdk/**", "tests/cut.py", ".toolchain/config/**", ".toolchain/project.toml"]
 
 # The rules of the lookup and arena functions of the SDK: generated header worlds and calls against a model of each contract.
 [[case]]

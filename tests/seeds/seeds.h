@@ -11,9 +11,11 @@
 #ifndef SEEDS_H
     #define SEEDS_H
 
+    #include <errno.h>
     #include <stdint.h>
     #include <stdio.h>
     #include <stdlib.h>
+    #include <string.h>
 
 constexpr uint32_t SEEDS_MOST = 4'096;
 
@@ -25,8 +27,8 @@ typedef struct {
 
 /*
 ** Reads the seeds of the file at path into s. Gives false when the file
-** cannot be read, holds a word that is not a whole number, holds no seed, or
-** holds more than SEEDS_MOST seeds.
+** cannot be read, holds a word that is not a whole number below 2^64 of at
+** most 30 digits, holds no seed, or holds more than SEEDS_MOST seeds.
 */
 static inline bool seeds_read(seeds_t *s, const char *path)
 {
@@ -38,9 +40,10 @@ static inline bool seeds_read(seeds_t *s, const char *path)
     s->count = 0;
     while (good && fscanf(f, "%31s", word) == 1) {
         good = s->count < SEEDS_MOST && *word >= '0' && *word <= '9';
+        errno = 0;
         if (good)
             s->at[s->count++] = strtoull(word, &end, 10);
-        good = good && !*end;
+        good = good && !*end && errno != ERANGE && strlen(word) < 31;
     }
     if (f)
         (void)fclose(f);
