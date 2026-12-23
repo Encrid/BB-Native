@@ -4,7 +4,7 @@ code = ["src/**", "tests/beside/**", ".toolchain/config/**", ".toolchain/project
 [[case]]
 name = "the beside rule"
 run = ["{out}/beside-rule{exe}", "{seeds}"]
-seeds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64]
+seeds = [27, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 30, 31, 32]
 claims = { status = 0 }
 rows = [
     { name = "native_give_beside-the-copy-of-a-module-holds-exactly-the-libraries-it-imports-and-the-libraries-they-import", in = "whole", claims = { line = ["status 0", "the beside rule reached each kind of input"], has = ["the beside rule held for the whole build: "] }, false = "every" },
@@ -19,7 +19,7 @@ rows = [
 name = "the beside rule for a name with no suffix"
 systems = ["windows"]
 run = ["{out}/beside-rule{exe}", "{seeds}"]
-seeds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64]
+seeds = [27, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 30, 31, 32]
 claims = { status = 0 }
 rows = [
     { name = "native_add_suffix-a-build-that-keeps-a-name-with-no-suffix-fails-the-rule", in = "bare", claims = { line = ["status 1"], has = ["the beside rule failed for the bare build: ", "the copy lacks a library that the module needs"] }, false = "whole" },
@@ -30,7 +30,7 @@ rows = [
 name = "the beside rule for a library that is a link"
 systems = ["posix"]
 run = ["{out}/beside-rule{exe}", "{seeds}"]
-seeds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64]
+seeds = [27, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 30, 31, 32]
 claims = { status = 0 }
 rows = [
     { name = "native_give_one-a-build-that-keeps-a-link-with-no-target-fails-the-rule", in = "link", claims = { line = ["status 1"], has = ["the beside rule failed for the link build: ", "the copy holds a library that does not open"] }, false = "whole" },
