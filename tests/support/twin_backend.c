@@ -66,7 +66,7 @@ void twin_backend([[maybe_unused]] twin_t *h, [[maybe_unused]] bool cut)
 
 const char *twin_fault(void)
 {
-    return ("the module failed a check: ");
+    return ("");
 }
 
 void twin_free(void)
