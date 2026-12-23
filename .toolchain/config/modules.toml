@@ -609,3 +609,11 @@ include = ["{bridge}/include", "include", "tests/rule_sdk", "{toolchain}/runtime
 defines = ['CUT_LEND="cut_lend.h"', 'CUT_TAKE="cut_take.h"', 'CUT_ASK="cut_ask.h"', 'CUT_BOUNDS="cut_bounds.h"', 'CUT_ALIVE="cut_alive.h"', 'CUT_STALE="cut_stale.h"', 'CUT_LACK="cut_lack.h"', 'CUT_ROOM="cut_room.h"']
 inputs = ["{out}/cuts/cut_lend.h", "{out}/cuts/cut_take.h", "{out}/cuts/cut_ask.h", "{out}/cuts/cut_bounds.h", "{out}/cuts/cut_alive.h", "{out}/cuts/cut_stale.h", "{out}/cuts/cut_lack.h", "{out}/cuts/cut_room.h"]
 flags = ["{system_defines}"]
+
+[[modules]]
+name = "cut_nest"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["src/native_func.c"]
+flags = ["    i->refused = refused;\n", "    (void)refused;\n"]

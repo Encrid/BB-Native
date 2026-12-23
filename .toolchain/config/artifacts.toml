@@ -30,3 +30,14 @@ defines = ["{paths}"]
 flags = ["{system_defines}", "{system_libraries}"]
 link = ["{bridge}/bridge{library}"]
 beside = ["{bridge}/bridge{library}"]
+
+[[artifact]]
+name = "nest-rule"
+kind = "program"
+test = true
+sources = ["src/*.c", "tests/nest/*.c"]
+include = ["{bridge}/include", "src", "include", "{bridge_os}/include", "tests/nest", "{toolchain}/runtime"]
+defines = ['CUT_NEST="cut_nest.h"']
+inputs = ["{out}/cuts/cut_nest.h"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{bridge_os}/os.a"]
