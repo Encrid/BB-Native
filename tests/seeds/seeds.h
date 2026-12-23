@@ -13,6 +13,7 @@
 
     #include <stdint.h>
     #include <stdio.h>
+    #include <stdlib.h>
 
 constexpr uint32_t SEEDS_MOST = 4'096;
 
@@ -24,23 +25,26 @@ typedef struct {
 
 /*
 ** Reads the seeds of the file at path into s. Gives false when the file
-** cannot be read, holds no seed, or holds more than SEEDS_MOST seeds.
+** cannot be read, holds a word that is not a whole number, holds no seed, or
+** holds more than SEEDS_MOST seeds.
 */
 static inline bool seeds_read(seeds_t *s, const char *path)
 {
     FILE *f = fopen(path, "r");
-    unsigned long long one;
+    char word[32];
+    char *end = nullptr;
+    bool good = f != nullptr;
 
     s->count = 0;
-    if (!f)
-        return (false);
-    while (s->count <= SEEDS_MOST && fscanf(f, "%llu", &one) == 1) {
-        if (s->count < SEEDS_MOST)
-            s->at[s->count] = one;
-        s->count++;
+    while (good && fscanf(f, "%31s", word) == 1) {
+        good = s->count < SEEDS_MOST && *word >= '0' && *word <= '9';
+        if (good)
+            s->at[s->count++] = strtoull(word, &end, 10);
+        good = good && !*end;
     }
-    (void)fclose(f);
-    return (s->count > 0 && s->count <= SEEDS_MOST);
+    if (f)
+        (void)fclose(f);
+    return (good && s->count > 0);
 }
 
 #endif
