@@ -9,6 +9,21 @@
 
 #include "native_inside.h"
 
+#if (defined(NATIVE_CUT_EVERY) || defined(NATIVE_CUT_SHALLOW)) \
+    && !defined(NATIVE_TEST_BUILD)
+    #error NATIVE_CUT_* is for the test build of BB-Native only
+#endif
+#ifdef NATIVE_CUT_EVERY
+constexpr bool NATIVE_EVERY = true;
+#else
+constexpr bool NATIVE_EVERY = false;
+#endif
+#ifdef NATIVE_CUT_SHALLOW
+constexpr bool NATIVE_SHALLOW = true;
+#else
+constexpr bool NATIVE_SHALLOW = false;
+#endif
+
 static uint32_t give_wanted(native_given_t *g, const char *from,
     const char *folder)
 {

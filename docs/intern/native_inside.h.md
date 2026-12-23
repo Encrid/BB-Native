@@ -20,13 +20,26 @@ It records the jump point of the call, and the first check that failed during it
 `NATIVE_SET_JUMP` and `NATIVE_JUMP` are `setjmp` and `longjmp` on Windows, and `_setjmp` and `_longjmp` elsewhere, which keep the signal mask as it is.
 `native_end_thread` ends the thread that runs it: `ExitThread` on Windows, and `pthread_exit` elsewhere.
 
-The defines `NATIVE_CUT_LENGTH`, `NATIVE_CUT_ADOPT` and `NATIVE_CUT_CASE` make the constants `NATIVE_LONGER`, `NATIVE_ANY_BLOCK` and `NATIVE_CASED` true, for the false of a row.
-The define `NATIVE_CUT_RUN_ON` makes the constant `NATIVE_RUN_ON` true: a refused entry then answers zero and the module runs on.
-The define `NATIVE_CUT_EVERY` makes the constant `NATIVE_EVERY` true: a copy then gets each library beside its module.
-The define `NATIVE_CUT_SHALLOW` makes the constant `NATIVE_SHALLOW` true: a copy then gets the imports of the module, and no import of a library.
-The define `NATIVE_CUT_NESTED` makes the constant `NATIVE_NESTED_LEAKS` true. Then `call` keeps the refusal of a nested call, and the outer call answers zero at each later entry.
+## The cuts
 
-A compile that sets one without `BRIDGE_NATIVE_TEST_BUILD` stops with `#error NATIVE_CUT_* is for the test build of BB-Native only`. Thus no build outside the tests holds a cut: the case `a cut of the backend with no test build stops the compile`. Its table tests the 8 defines, one in a row.
+A cut is a define `NATIVE_CUT_*` that breaks 1 rule of the backend on purpose, for the false of a row.
+The file that keeps the rule turns the define into a constant of its own, at its top. No header names a cut.
+Thus a test build with a cut differs from the backend in 1 file only. The syntax tree of each other file serves both.
+
+| Define | File | Effect |
+| --- | --- | --- |
+| `NATIVE_CUT_LENGTH`, `NATIVE_CUT_HEADER_SIZE` | `src/native_header.c` | `docs/intern/native_header.c.md`, *The header*. |
+| `NATIVE_CUT_ADOPT` | `src/native_backend.c` | `memory_adopt` takes a null pointer. |
+| `NATIVE_CUT_COPY` | `src/native_backend.c` | `backend_get_capabilities` gives no `BACKEND_COPY`, so Bridge refuses a split above 1. |
+| `NATIVE_CUT_COPIED` | `src/native_instance.c` | `instance_copy` refuses each copy, so Bridge fails the load of a split above 1. |
+| `NATIVE_CUT_CASE` | `src/native_siblings.c` | `native_same_name` compares with case on each system. |
+| `NATIVE_CUT_RUN_ON` | `src/native_check.c` | `native_refuse` gives 0, so the module runs on after a refused entry. |
+| `NATIVE_CUT_EVERY`, `NATIVE_CUT_SHALLOW` | `src/native_beside.c` | `docs/intern/native_beside.c.md`, *When the chain cannot be followed*. |
+| `NATIVE_CUT_NESTED` | `src/native_func.c` | `call` keeps the refusal of a nested call, and the outer call answers zero at each later entry. |
+
+A compile that sets one without `NATIVE_TEST_BUILD` stops with `#error NATIVE_CUT_* is for the test build of BB-Native only`.
+Thus no build outside the tests holds a cut: the case `a cut of the backend with no test build stops the compile`. Its table tests the 10 defines, one in a row.
+`NATIVE_TEST_BUILD` is not the word `BRIDGE_NATIVE_TEST_BUILD` of the slice header, because each file of `src` includes that header.
 
 ## The invariant
 
@@ -34,7 +47,7 @@ A compile that sets one without `BRIDGE_NATIVE_TEST_BUILD` stops with `#error NA
 It finds the instance from the table pointer through `native_get_instance`, because the table is a member of the instance.
 It answers zero when no call is running, when an entry has already refused, or when the entry is unset.
 It answers zero when the caller runs on another thread, so a foreign callback reaches nothing.
-Once an entry refuses, `native_enter` jumps back into `call`, as a failed check does and as BB-Wasm traps, and Bridge fails the invocation.
+Once an entry refuses, `native_refuse` of `src/native_check.c` jumps back into `call`, as a failed check does and as BB-Wasm traps, and Bridge fails the invocation.
 
 ## Functions
 

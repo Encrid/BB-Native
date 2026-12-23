@@ -8,7 +8,7 @@
 ** NATIVE_CUT_SHALLOW, under another name, so it gives the libraries that the
 ** module imports and follows no import of a library.
 */
-#define BRIDGE_NATIVE_TEST_BUILD 1
+#define NATIVE_TEST_BUILD 1
 #define NATIVE_CUT_SHALLOW 1
 #define native_give_beside beside_shallow_give_beside
 

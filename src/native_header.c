@@ -9,6 +9,21 @@
 
 #include "native_inside.h"
 
+#if (defined(NATIVE_CUT_LENGTH) || defined(NATIVE_CUT_HEADER_SIZE)) \
+    && !defined(NATIVE_TEST_BUILD)
+    #error NATIVE_CUT_* is for the test build of BB-Native only
+#endif
+#ifdef NATIVE_CUT_LENGTH
+constexpr bool NATIVE_LONGER = true;
+#else
+constexpr bool NATIVE_LONGER = false;
+#endif
+#ifdef NATIVE_CUT_HEADER_SIZE
+constexpr bool NATIVE_ANY_HEADER = true;
+#else
+constexpr bool NATIVE_ANY_HEADER = false;
+#endif
+
 static bool refuse_header(uint64_t len, uint32_t size, uint32_t needs,
     backend_err_t *err)
 {

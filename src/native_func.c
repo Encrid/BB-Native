@@ -8,6 +8,15 @@
 
 #include "native_inside.h"
 
+#if defined(NATIVE_CUT_NESTED) && !defined(NATIVE_TEST_BUILD)
+    #error NATIVE_CUT_* is for the test build of BB-Native only
+#endif
+#ifdef NATIVE_CUT_NESTED
+constexpr bool NATIVE_NESTED_LEAKS = true;
+#else
+constexpr bool NATIVE_NESTED_LEAKS = false;
+#endif
+
 static const char *const NATIVE_ENTRY_NAMES[NATIVE_ENTRIES] = {
     "declare",
     "add_system",
