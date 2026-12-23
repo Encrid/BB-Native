@@ -81,6 +81,7 @@ enum beside_reach {
     BESIDE_REACH_LEFT,
     BESIDE_REACH_DELAY,
     BESIDE_REACH_RPATH,
+    BESIDE_REACH_SUFFIX,
     BESIDE_REACH_KINDS
 };
 
@@ -105,7 +106,6 @@ typedef void (*beside_give_t)(const char *from, const char *skip,
 
 extern size_t beside_end;
 
-void beside_name(uint32_t k, uint32_t libraries, char *name, size_t size);
 int beside_write(const char *path, enum beside_format format,
     char names[][BESIDE_NAME], uint32_t count, uint64_t seed);
 int beside_put(const char *path, const beside_file_t *file);
@@ -115,6 +115,8 @@ int beside_damaged(beside_give_t give, const char *base);
 void beside_cut_give_beside(const char *from, const char *skip,
     const char *folder);
 void beside_shallow_give_beside(const char *from, const char *skip,
+    const char *folder);
+void beside_cased_give_beside(const char *from, const char *skip,
     const char *folder);
 
 #endif
