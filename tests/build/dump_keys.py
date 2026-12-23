@@ -8,6 +8,7 @@ import subprocess
 import sys
 import threading
 import time
+import types
 from pathlib import Path
 
 STUB = '''import os, sys, uuid
@@ -19,6 +20,8 @@ if os.environ.get('STUB_MODE') != 'empty':
 '''
 SOURCE = '#include "a.h"\nint one(void) { return A_VALUE; }\n'
 PASTED = '#define MADE(x) x##_SUFFIX\nint made(void) { return MADE(X); }\n'
+FIX = "        if 'each' not in kind:\n            continue\n"
+TEXT = ['    i->refused = refused;\n', '    (void)refused;\n']
 
 
 def prepared(home):
@@ -108,7 +111,38 @@ def waits(rewrite, home, broken):
     return 'a second run waits with a line: %s' % ('yes' if 'the trees: waits for the use dumps' in said.getvalue() else 'no')
 
 
-KINDS = {'variants': variants, 'pasted': pasted, 'header': header, 'again': again, 'empty': empty, 'waits': waits}
+def cut_of(rewrite):
+    text = Path(rewrite.__file__).read_text(encoding='utf-8')
+    if FIX not in text:
+        sys.exit('dump_keys.py: the fix to cut is not in rewrite.py')
+    cut = types.ModuleType('rewrite_cut')
+    cut.__file__ = rewrite.__file__
+    exec(compile(text.replace(FIX, ''), rewrite.__file__, 'exec'), cut.__dict__)
+    return cut
+
+
+def textcut(rewrite, home, broken):
+    run = cut_of(rewrite) if broken else rewrite
+    kinds = {'program': {'each': {}}, 'cut': {}}
+    was = run.build.artifacts, run.build.planned
+
+    def planned(config, values, artifact, tree=None):
+        flags = ['-DONE'] if artifact['kind'] == 'program' else TEXT
+        return kinds[artifact['kind']], {'work': (home / 'build' / 'obj' / artifact['name']).as_posix(),
+                                         'sources': ['src/a.c'], 'flags': flags}
+    run.build.artifacts = lambda config: [{'name': 'p', 'kind': 'program'}, {'name': 'c', 'kind': 'cut'}]
+    run.build.planned = planned
+    run.inputs_made = lambda config, values: None
+    try:
+        jobs = run.sources({'rewrite': {'dump': ['zig', 'cc', '{flags}', '-o', '{work}.dump', '{source}']}}, {})
+    finally:
+        run.build.artifacts, run.build.planned = was
+    texted = [word for command, _ in jobs.values() for word in command if word in TEXT]
+    return 'a kind with no step each and text in its flags gives no tree: %s' % (
+        'yes' if len(jobs) == 1 and not texted else 'no')
+
+
+KINDS = {'variants': variants, 'pasted': pasted, 'header': header, 'again': again, 'empty': empty, 'waits': waits, 'textcut': textcut}
 
 
 def main():
