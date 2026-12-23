@@ -253,14 +253,26 @@ sources = ["include/bridge_native_column.h"]
 flags = ["memmove(to + (size_t)i * stride, ", "memmove(to, "]
 
 [[modules]]
+name = "cut_column"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_cell.h"]
+flags = ['''
+    if (!base)
+        bridge_native_fail(api, BRIDGE_NATIVE_CHECK_COLUMN);
+''', '''
+''']
+
+[[modules]]
 name = "column-rule"
 kind = "program"
 test = true
 folder = ""
 sources = ["tests/rule/*.c"]
 include = ["{bridge}/include", "include", "tests/rule", "{toolchain}/runtime"]
-defines = ['CUT_WIDE="cut_wide.h"', 'CUT_ORDER="cut_order.h"', 'CUT_KIND="cut_kind.h"', 'CUT_STRIDE="cut_stride.h"']
-inputs = ["{out}/cuts/cut_wide.h", "{out}/cuts/cut_order.h", "{out}/cuts/cut_kind.h", "{out}/cuts/cut_stride.h"]
+defines = ['CUT_WIDE="cut_wide.h"', 'CUT_ORDER="cut_order.h"', 'CUT_KIND="cut_kind.h"', 'CUT_STRIDE="cut_stride.h"', 'CUT_COLUMN="cut_column.h"']
+inputs = ["{out}/cuts/cut_wide.h", "{out}/cuts/cut_order.h", "{out}/cuts/cut_kind.h", "{out}/cuts/cut_stride.h", "{out}/cuts/cut_column.h"]
 flags = ["{system_defines}"]
 
 [[modules]]

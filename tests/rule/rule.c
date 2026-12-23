@@ -90,8 +90,9 @@ static bool call_holds(rule_world_t *w, const rule_build_t *b,
 /*
 ** A row gives a seed: S runs the header as it is, S-wide the header with a
 ** sum of 32 bits, S-order the header that checks the write grant first,
-** S-kind the header without the check of the kind, and S-stride the header
-** that sets each row at the first row.
+** S-kind the header without the check of the kind, S-stride the header
+** that sets each row at the first row, and S-column the header without the
+** check that the table has a column of the type.
 */
 static int run(int argc, char **argv)
 {
@@ -102,7 +103,8 @@ static int run(int argc, char **argv)
         : !strcmp(end, "-wide") ? &RULE_WIDE
         : !strcmp(end, "-order") ? &RULE_ORDER
         : !strcmp(end, "-kind") ? &RULE_KIND
-        : !strcmp(end, "-stride") ? &RULE_STRIDE : nullptr;
+        : !strcmp(end, "-stride") ? &RULE_STRIDE
+        : !strcmp(end, "-column") ? &RULE_COLUMN : nullptr;
     uint32_t held = 0;
 
     if (!seed || !b)
