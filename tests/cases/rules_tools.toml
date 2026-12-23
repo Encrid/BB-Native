@@ -1,0 +1,16 @@
+code = ["tests/build/rule_tools.py", "tests/build/rules_paths.py", "tests/build/rules_local.py", ".toolchain/tools/paths.py", ".toolchain/tools/shared.py"]
+
+# The rules of the tools: generated inputs against a stated rule. Each false variant cuts 1 text of the tool.
+[[case]]
+name = "the path, exception and refusal rules of paths.py"
+process = "command"
+run = ["{python}", "{root}/tests/build/rules_paths.py", "{root}"]
+claims = { status = 0, line = ["the path rule: 64 seeds hold of 64", "the exception rule: 64 seeds hold of 64", "the refusal rule: 64 seeds hold of 64"] }
+false = { run = ["{python}", "{root}/tests/build/rules_paths.py", "{root}", "share"] }
+
+[[case]]
+name = "the rule of the local file of the toolchain"
+process = "command"
+run = ["{python}", "{root}/tests/build/rules_local.py", "{root}", "{case}"]
+claims = { status = 0, line = ["the local file rule: 64 seeds hold of 64"] }
+false = { run = ["{python}", "{root}/tests/build/rules_local.py", "{root}", "{case}", "appdata"] }
