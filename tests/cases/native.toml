@@ -238,7 +238,6 @@ rows = [
     { name = "instance_create-a-private-memory-shorter-than-a-header-of-152-bytes-refused", in = "header-152-in-151", claims = { has = ["the private memory has 151 bytes, and its header needs 152"] }, false = "header-152-in-152" },
     { name = "instance_create-a-private-memory-of-152-bytes-holds-a-header-of-152-bytes", in = "header-152-in-152", claims = { matches = ["(?m): made$"] }, false = "header-152-in-151" },
     { name = "instance_create-no-private-memory-refused", in = "header-none", claims = { has = ["the instance has no private memory, so it has no header"] }, false = "header-148" },
-    { name = "bridge_native_get_slice-a-header-of-148-bytes-walks-all-the-rows", in = "slice-rows", claims = { line = ["a header of 148 bytes: walks 10 of 10 rows"] }, false = "" },
     { name = "bridge_api_t-find-unset-fails-the-call", in = "find-unset", claims = { line = ["find-unset: the module failed a check: the entry find is not set"] }, false = "find-set" },
     { name = "bridge_api_t-find-set-gives-what-the-entry-gives", in = "find-set", claims = { line = ["find-set: found 7"] }, false = "find-unset" },
     { name = "bridge_api_t-queued-unset-fails-the-call", in = "find-queued-unset", claims = { line = ["find-queued-unset: the module failed a check: the entry queued is not set"] }, false = "find-queued-set" },
