@@ -36,6 +36,8 @@ enum beside_reach {
     BESIDE_REACH_JUNK_SIBLING,
     BESIDE_REACH_JUNK_MODULE,
     BESIDE_REACH_LEFT,
+    BESIDE_REACH_DELAY,
+    BESIDE_REACH_RPATH,
     BESIDE_REACH_KINDS
 };
 
@@ -51,12 +53,15 @@ typedef struct {
     uint32_t imports[BESIDE_MOST + 1][BESIDE_IMPORTS];
     uint32_t counts[BESIDE_MOST + 1];
     bool needed[BESIDE_MOST + 1];
+    bool all;
 } beside_world_t;
 
 void beside_name(uint32_t k, uint32_t libraries, char *name, size_t size);
 int beside_write(const char *path, enum beside_format format,
     char names[][BESIDE_NAME], uint32_t count, uint64_t seed);
 void beside_cut_give_beside(const char *from, const char *skip,
+    const char *folder);
+void beside_shallow_give_beside(const char *from, const char *skip,
     const char *folder);
 
 #endif

@@ -32,19 +32,19 @@ static bool among(char names[][NATIVE_IMPORT_NAME], uint32_t count,
     return (k < count);
 }
 
-static int read_one(native_given_t *g, const char *folder, const char *name)
+static void read_one(native_given_t *g, const char *folder, const char *name)
 {
     backend_err_t err = {};
     char *path = native_join(folder, name, &err);
-    int failed = !path || native_read_imports(path, &g->im);
 
-    for (uint32_t k = 0; !failed && k < g->im.count; k++)
-        if (g->wanted_count < NATIVE_IMPORTS
-            && !among(g->wanted, g->wanted_count, g->im.names[k]))
+    g->full = g->full || !path || native_read_imports(path, &g->im);
+    for (uint32_t k = 0; !g->full && k < g->im.count; k++) {
+        g->full = g->wanted_count >= NATIVE_IMPORTS;
+        if (!g->full && !among(g->wanted, g->wanted_count, g->im.names[k]))
             snprintf(g->wanted[g->wanted_count++], NATIVE_IMPORT_NAME, "%s",
                 g->im.names[k]);
+    }
     free(path);
-    return (failed);
 }
 
 static uint32_t give_wanted(native_given_t *g, const char *from,
@@ -55,14 +55,16 @@ static uint32_t give_wanted(native_given_t *g, const char *from,
     const char *name = f ? os_folder_read_entry(f, &is_folder) : nullptr;
     uint32_t first = g->given_count;
 
-    for (; name && g->given_count < NATIVE_IMPORTS;
-        name = os_folder_read_entry(f, &is_folder))
-        if (!is_folder && native_is_library(name)
-            && among(g->wanted, g->wanted_count, name)
-            && !among(g->given, g->given_count, name)
-            && native_give_one(from, folder, name))
+    for (; name && !g->full; name = os_folder_read_entry(f, &is_folder)) {
+        if (is_folder || !native_is_library(name)
+            || !among(g->wanted, g->wanted_count, name)
+            || among(g->given, g->given_count, name))
+            continue;
+        g->full = g->given_count >= NATIVE_IMPORTS;
+        if (!g->full && native_give_one(from, folder, name))
             snprintf(g->given[g->given_count++], NATIVE_IMPORT_NAME, "%s",
                 name);
+    }
     os_folder_close(f);
     return (g->given_count - first);
 }
@@ -76,14 +78,13 @@ void native_give_beside(const char *from, const char *skip,
     if (g) {
         g->im.names = g->read;
         snprintf(g->given[g->given_count++], NATIVE_IMPORT_NAME, "%s", skip);
+        g->full = NATIVE_EVERY;
+        read_one(g, folder, skip);
     }
-    if (!g || NATIVE_EVERY || read_one(g, folder, skip)) {
+    while (g && !g->full && give_wanted(g, from, folder))
+        for (; !NATIVE_SHALLOW && first < g->given_count; first++)
+            read_one(g, from, g->given[first]);
+    if (!g || g->full)
         native_give_all(from, skip, folder);
-        free(g);
-        return;
-    }
-    while (give_wanted(g, from, folder))
-        for (; first < g->given_count; first++)
-            (void)read_one(g, from, g->given[first]);
     free(g);
 }

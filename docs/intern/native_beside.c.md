@@ -19,14 +19,20 @@ Thus a module that needs 2 of 170 libraries now gets 2 links, not 170.
 The names compare with no case on Windows and macOS, as their loaders do, for example `OpenAL32.DLL` against `openal32.dll`.
 Under `NATIVE_CUT_CASE`, `same_name` also compares with case, as `native_is_library` does: `docs/intern/native_siblings.c.md`.
 
-## A module of no known format
+## When the chain cannot be followed
 
-If the imports of the module cannot be read, `native_give_all` gives each library of the folder: `docs/intern/native_siblings.c.md`.
-That is the old way, so a module of a format that the reader does not know still loads.
-A library that the module needs but that has no known format gets its link. Only the libraries it imports are then not found.
+In some cases `native_give_all` gives each library of the folder, as the old way did: `docs/intern/native_siblings.c.md`.
+It does so when the imports of the module, or of a library that the module needs, cannot be read.
+Examples are a format that the readers do not know, a universal Mach-O file, and an ELF file of 32 bits.
+It also does so when a list passes `NATIVE_IMPORTS` names, or when there is no memory for the lists.
+Thus such a module still loads. A library that the chain already gave is skipped, so its link stays.
+
+A module can load a library at run time, by `LoadLibrary` or `dlopen` with a path relative to itself.
+No import names such a library, so the copy does not get it. Such a module must find it by a whole path.
 
 The test build of the beside rule sets `NATIVE_CUT_EVERY`. Then `NATIVE_EVERY` gives each library, as for a module of no known format.
 The rule `tests/cases/rules_beside.toml` fails for that cut, because the copy holds libraries that the module does not need.
+Its second cut sets `NATIVE_CUT_SHALLOW`, so `NATIVE_SHALLOW` follows no import of a library. The rule then fails, because the copy lacks a library that the module needs.
 
 ## Functions
 
@@ -34,6 +40,6 @@ The rule `tests/cases/rules_beside.toml` fails for that cut, because the copy ho
 | --- | --- |
 | `same_name(a, b)` | Tells if 2 names of files are the same. Windows and macOS ignore case. |
 | `among(names, count, name)` | Tells if `name` is one of the first `count` names. |
-| `read_one(g, folder, name)` | Reads the imports of the file `name` of `folder`, and adds each new name to the names that the copy looks for. It gives 1 if the file has no known format. |
-| `give_wanted(g, from, folder)` | Links each library of `from` that the copy looks for and does not hold. It gives the count of the libraries it gave. |
+| `read_one(g, folder, name)` | Reads the imports of the file `name` of `folder`, and adds each new name to the names that the copy looks for. It sets `full` if it cannot read the file, or if the names pass `NATIVE_IMPORTS`. |
+| `give_wanted(g, from, folder)` | Links each library of `from` that the copy looks for and does not hold. It gives the count of the libraries it gave, and sets `full` past `NATIVE_IMPORTS` libraries. |
 | `native_give_beside(from, skip, folder)` | Gives `folder` each library of `from` that the module `skip` needs. |

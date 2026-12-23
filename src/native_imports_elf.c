@@ -34,7 +34,7 @@ static uint64_t elf_offset(FILE *f, const native_elf_heads_t *h,
 static void elf_needed(native_imports_t *im, const native_elf_heads_t *h,
     const uint64_t *dynamic)
 {
-    uint64_t needed[NATIVE_IMPORTS];
+    uint64_t needed[NATIVE_IMPORTS + 1];
     uint64_t d[2];
     uint64_t table = 0;
     uint32_t count = 0;
@@ -42,10 +42,12 @@ static void elf_needed(native_imports_t *im, const native_elf_heads_t *h,
 
     while (k < dynamic[3] / 16 && native_read_at(im->f, dynamic[0] + 16 * k++,
         d, sizeof(d)) && d[0]) {
-        if (d[0] == 1 && count < NATIVE_IMPORTS)
+        if (d[0] == 1 && count <= NATIVE_IMPORTS)
             needed[count++] = d[1];
-        table = d[0] == 5 ? elf_offset(im->f, h, d[1]) : table;
+        table = d[0] == 5 ? d[1] : table;
     }
+    table = table ? elf_offset(im->f, h, table) : 0;
+    im->full = im->full || (count && !table);
     for (k = 0; table && k < count; k++)
         native_add_import(im, table + needed[k]);
 }
@@ -63,7 +65,9 @@ int native_imports_elf(native_imports_t *im)
         || !native_read_at(im->f, 56, &h.count, 2) || h.size < 56)
         return (1);
     while (k < h.count && elf_head(im->f, &h, k++, p))
-        if (p[6] == 2)
+        if (p[6] == 2) {
             elf_needed(im, &h, p);
+            break;
+        }
     return (0);
 }

@@ -18,7 +18,7 @@
     #if (defined(NATIVE_CUT_LENGTH) || defined(NATIVE_CUT_ADOPT) \
         || defined(NATIVE_CUT_CASE) || defined(NATIVE_CUT_RUN_ON) \
         || defined(NATIVE_CUT_NESTED) || defined(NATIVE_CUT_HEADER_SIZE) \
-        || defined(NATIVE_CUT_EVERY)) \
+        || defined(NATIVE_CUT_EVERY) || defined(NATIVE_CUT_SHALLOW)) \
         && !defined(BRIDGE_NATIVE_TEST_BUILD)
         #error NATIVE_CUT_* is for the test build of BB-Native only
     #endif
@@ -56,6 +56,11 @@ constexpr bool NATIVE_ANY_HEADER = false;
 constexpr bool NATIVE_EVERY = true;
     #else
 constexpr bool NATIVE_EVERY = false;
+    #endif
+    #ifdef NATIVE_CUT_SHALLOW
+constexpr bool NATIVE_SHALLOW = true;
+    #else
+constexpr bool NATIVE_SHALLOW = false;
     #endif
 
     #ifdef _WIN32
@@ -196,6 +201,7 @@ typedef struct {
     FILE *f;
     char (*names)[NATIVE_IMPORT_NAME];
     uint32_t count;
+    bool full;
 } native_imports_t;
 
 typedef struct {
@@ -215,6 +221,7 @@ typedef struct {
     char read[NATIVE_IMPORTS][NATIVE_IMPORT_NAME];
     uint32_t given_count;
     uint32_t wanted_count;
+    bool full;
     native_imports_t im;
 } native_given_t;
 

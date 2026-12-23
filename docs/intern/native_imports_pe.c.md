@@ -10,10 +10,15 @@ The PE format names both tables: "Import Table" and "Delay Import Descriptor".
 
 Each entry of the import table has 20 bytes, and its field at offset 12 is the place of the name.
 An entry of the delayed table is 32 bytes long. Its field at offset 4 is the place of the name. Bit 0 of its first field marks the new form, which holds places and not addresses.
+
+An entry of the old form gives 1, so the caller gives each library. LLD and MSVC write only the new form.
 An entry of only zeros ends a table.
 
 A place in a table is a relative virtual address. `pe_offset` finds the section that holds it, and gives the offset in the file.
 It reads at most 96 sections, so a damaged count cannot make it read long.
+A section holds the smaller of its size in memory and its size in the file, so it does not reach into the next section.
+
+The reader takes only the signature `PE` and the optional header of PE32+, magic `0x20b`. The targets of BB-Native are 64-bit only.
 
 ## Functions
 
