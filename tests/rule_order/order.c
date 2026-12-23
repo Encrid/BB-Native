@@ -13,6 +13,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "bridge_native_api.h"
 #include "order.h"
 #include "rows.h"
 #include "seeds.h"
