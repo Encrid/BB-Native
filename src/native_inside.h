@@ -147,6 +147,8 @@ void native_drop_key(void *lib);
 
 constexpr uint32_t NATIVE_IMPORTS = 256;
 constexpr size_t NATIVE_IMPORT_NAME = 256;
+constexpr uint32_t NATIVE_FORWARDS = 4'096;
+constexpr uint32_t NATIVE_SECTIONS = 96;
 
 typedef struct {
     FILE *f;
@@ -158,6 +160,8 @@ typedef struct {
 typedef struct {
     uint64_t sections;
     uint32_t count;
+    uint32_t exports;
+    uint32_t exports_size;
 } native_pe_map_t;
 
 typedef struct {
@@ -191,8 +195,7 @@ bool native_read_at(FILE *f, uint64_t at, void *to, size_t len);
 void native_add_import(native_imports_t *im, uint64_t at);
 int native_imports_pe(native_imports_t *im);
 uint64_t native_pe_offset(FILE *f, const native_pe_map_t *map, uint32_t rva);
-bool native_pe_forwards(native_imports_t *im, const native_pe_map_t *map,
-    uint32_t rva, uint32_t size);
+bool native_pe_forwards(native_imports_t *im, const native_pe_map_t *map);
 void native_add_suffix(native_imports_t *im);
 int native_imports_elf(native_imports_t *im);
 int native_imports_macho(native_imports_t *im);

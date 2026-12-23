@@ -71,18 +71,23 @@ static void pe_section(size_t data, enum beside_damage damage)
 ** a name with no suffix, and 0 by its whole name. The loader of Windows adds
 ** ".dll" in the first 2 ways, so they are for a name that ends with it.
 */
+int beside_way(const char *name, uint64_t seed, uint32_t k)
+{
+    const char *dot = strchr(name, '.');
+    uint64_t pick = mix(seed, k + 200) % 6;
+
+    if (!dot || !native_same_name(dot, ".dll") || pick > 1)
+        return (0);
+    return (pick ? 1 : 2);
+}
+
 static int pe_way(const beside_file_t *file, uint32_t k)
 {
-    const char *dot = strchr(beside_names[k], '.');
-    uint64_t pick = mix(file->seed, k + 200) % 6;
-
     if (file->damage == BESIDE_DOTTED && !k)
         return (1);
-    if ((file->damage != BESIDE_WHOLE && file->damage != BESIDE_CUT)
-        || !dot || !native_same_name(dot, ".dll") || pick > 1)
+    if (file->damage != BESIDE_WHOLE && file->damage != BESIDE_CUT)
         return (0);
-    beside_reach[pick ? BESIDE_REACH_FORWARD : BESIDE_REACH_BARE]++;
-    return (pick ? 1 : 2);
+    return (beside_way(beside_names[k], file->seed, k));
 }
 
 /*
@@ -93,9 +98,11 @@ static size_t pe_exports(const beside_file_t *file, uint32_t count, size_t at)
 {
     size_t text = at + 40 + 4;
     uint32_t functions = 1;
+    uint32_t flood = file->damage == BESIDE_FLOOD ? NATIVE_FORWARDS + 1 : 0;
 
     for (uint32_t k = 0; k < count; k++)
         text += pe_way(file, k) == 1 ? 4 : 0;
+    text += 4ull * flood;
     put32(at + 40, 0x1000);
     for (uint32_t k = 0; k < count; k++) {
         if (pe_way(file, k) != 1)
@@ -106,6 +113,11 @@ static size_t pe_exports(const beside_file_t *file, uint32_t count, size_t at)
             ? strlen(beside_names[k]) : strcspn(beside_names[k], ".")),
             beside_names[k], k) + 1;
     }
+    while (functions <= flood)
+        put32(at + 40 + 4ull * functions++, 0x1000 + (uint32_t)(text - 0x200));
+    if (flood)
+        text += (size_t)snprintf((char *)beside_bytes + text, BESIDE_NAME,
+            "gone.f") + 1;
     put32(at + 20, functions);
     put32(at + 28, 0x1000 + (uint32_t)(at + 40 - 0x200));
     put32(0x58 + 112, file->damage == BESIDE_FAR_EXPORT ? 0x10
@@ -132,7 +144,7 @@ static size_t write_pe(const beside_file_t *file, uint32_t count)
     memcpy(beside_bytes + 0x40, d == BESIDE_NO_SIGN ? "PX\0\0" : "PE\0\0", 4);
     beside_bytes[0x44] = 0x64;
     beside_bytes[0x45] = 0x86;
-    beside_bytes[0x46] = 1;
+    beside_bytes[0x46] = d == BESIDE_SECTIONS ? NATIVE_SECTIONS + 1 : 1;
     beside_bytes[0x54] = 240;
     beside_bytes[0x58] = 0x0b;
     beside_bytes[0x59] = d == BESIDE_PE32 ? 0x01 : 0x02;

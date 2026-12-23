@@ -60,27 +60,38 @@ static bool add_forward(native_imports_t *im, uint64_t at)
     return (!im->full);
 }
 
-bool native_pe_forwards(native_imports_t *im, const native_pe_map_t *map,
-    uint32_t rva, uint32_t size)
+static bool add_forwards(native_imports_t *im, const native_pe_map_t *map,
+    uint64_t at, uint32_t count)
 {
-    uint64_t at = rva ? native_pe_offset(im->f, map, rva) : 0;
-    uint32_t head[8] = {};
     uint32_t block[PE_BLOCK] = {};
+    uint32_t forwards = 0;
     uint32_t left;
 
-    if (!rva || NATIVE_NO_FORWARD)
-        return (true);
-    if (!at || !native_read_at(im->f, at, head, sizeof(head)))
-        return (false);
-    at = head[5] ? native_pe_offset(im->f, map, head[7]) : 0;
-    for (uint32_t k = 0; k < head[5]; k++) {
-        left = head[5] - k < PE_BLOCK ? head[5] - k : PE_BLOCK;
-        if (!at || (k % PE_BLOCK == 0 && !native_read_at(im->f,
-            at + 4ull * k, block, 4ull * left)))
+    for (uint32_t k = 0; k < count; k++) {
+        left = count - k < PE_BLOCK ? count - k : PE_BLOCK;
+        if (k % PE_BLOCK == 0 && !native_read_at(im->f, at + 4ull * k, block,
+            4ull * left))
             return (false);
-        if (block[k % PE_BLOCK] - rva < size && !add_forward(im,
+        if (block[k % PE_BLOCK] - map->exports >= map->exports_size)
+            continue;
+        if (++forwards > NATIVE_FORWARDS || !add_forward(im,
             native_pe_offset(im->f, map, block[k % PE_BLOCK])))
             return (false);
     }
     return (true);
+}
+
+bool native_pe_forwards(native_imports_t *im, const native_pe_map_t *map)
+{
+    uint64_t at = map->exports ? native_pe_offset(im->f, map, map->exports) : 0;
+    uint32_t head[8] = {};
+
+    if (!map->exports || NATIVE_NO_FORWARD)
+        return (true);
+    if (!at || !native_read_at(im->f, at, head, sizeof(head)))
+        return (false);
+    at = head[5] ? native_pe_offset(im->f, map, head[7]) : 0;
+    if (head[5] && !at)
+        return (false);
+    return (add_forwards(im, map, at, head[5]));
 }
