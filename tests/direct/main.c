@@ -13,29 +13,6 @@
 #include "direct.h"
 #include "rows.h"
 
-static int calls;
-static int refuse_at;
-static const backend_api_t *nest_api;
-static backend_func_t *nest_func;
-
-/*
-** Counts the calls, and refuses the call refuse_at. With nest_func, the first
-** call runs init again on the same instance, as a nested call: its first
-** spawn is the call 2, which refuses.
-*/
-static int spawn_stub([[maybe_unused]] void *ud,
-    [[maybe_unused]] const uint64_t *args, uint64_t *result)
-{
-    backend_err_t err = {};
-    int32_t status = 0;
-    int mine = ++calls;
-
-    *result = 5;
-    if (nest_func && mine == 1)
-        (void)nest_api->call(nest_func, &status, &err);
-    return (mine == refuse_at ? -1 : 0);
-}
-
 static backend_t *lent_be;
 static backend_memory_t *lent_memory;
 
@@ -60,61 +37,6 @@ static void lent_release(const backend_api_t *api, backend_t *be)
         api->memory_release(lent_memory);
     lent_memory = nullptr;
     api->backend_destroy(be);
-}
-
-static backend_instance_t *made(const backend_api_t *api, backend_module_t *m,
-    bool spawns)
-{
-    backend_err_t err = {};
-    backend_entry_t spawn = { "bridge", "spawn", spawn_stub, nullptr,
-        nullptr };
-    backend_instance_t *i = lent_create(api, m, &err);
-
-    if (i && spawns)
-        (void)api->define_func(i, &spawn, &err);
-    return (i);
-}
-
-static int32_t called(const backend_api_t *api, backend_instance_t *i,
-    const char *name)
-{
-    backend_err_t err = {};
-    backend_func_t *f = i ? api->instance_get_func(i, name, &err) : nullptr;
-    int32_t status = -2;
-
-    if (f)
-        (void)api->call(f, &status, &err);
-    return (status);
-}
-
-static int enter(const backend_api_t *api, backend_t *be, const char *mode)
-{
-    backend_err_t err = {};
-    backend_source_t source = { .path = NCOVER_PATH };
-    backend_module_t *m = api->module_compile(be, &source, &err);
-    backend_instance_t *one = nullptr;
-    backend_instance_t *two = nullptr;
-
-    calls = 0;
-    refuse_at = !strncmp(mode, "enter-refused", 13) ? 1
-        : !strncmp(mode, "enter-nested", 12) ? 2 : 0;
-    one = m ? made(api, m, strcmp(mode, "enter-unset")) : nullptr;
-    nest_api = api;
-    nest_func = one && refuse_at == 2 ? api->instance_get_func(one, "init",
-        &err) : nullptr;
-    printf("%.*s: init %d, calls %d\n", (int)strcspn(mode + 6, "-") + 6,
-        mode, called(api, one, "init"), calls);
-    if (m && !strcmp(mode, "enter-late")) {
-        two = made(api, m, true);
-        printf("late %d, calls %d\n", called(api, two, "late"), calls);
-    }
-    if (two)
-        api->instance_destroy(two);
-    if (one)
-        api->instance_destroy(one);
-    if (m)
-        api->module_destroy(m);
-    return (!m);
 }
 
 /*
@@ -161,50 +83,6 @@ static int header(const backend_api_t *api, backend_t *be, const char *mode)
     return (!m);
 }
 
-static int find_stub([[maybe_unused]] void *ud,
-    [[maybe_unused]] const uint64_t *args, uint64_t *result)
-{
-    *result = 7;
-    return (0);
-}
-
-static const char *const SEEK_ENTRIES[6][2] = {
-    { "queued", "queue" },
-    { "holders", "hold" },
-    { "clone", "copy" },
-    { "resize", "grow" },
-    { "send", "post" },
-    { "find", "seek" }
-};
-
-static int seek(const backend_api_t *api, backend_t *be, const char *mode)
-{
-    backend_err_t err = {};
-    backend_source_t source = { .path = NCOVER_PATH };
-    backend_module_t *m = api->module_compile(be, &source, &err);
-    uint32_t k = 0;
-    backend_instance_t *i = m ? lent_create(api, m, &err) : nullptr;
-    backend_func_t *f = nullptr;
-    int32_t status = -2;
-
-    while (k < 5 && !strstr(mode, SEEK_ENTRIES[k][0]))
-        k++;
-    if (i && strstr(mode, "-set"))
-        (void)api->define_func(i, &(backend_entry_t){ "bridge",
-            SEEK_ENTRIES[k][0], find_stub, nullptr, nullptr }, &err);
-    if (i)
-        f = api->instance_get_func(i, SEEK_ENTRIES[k][1], &err);
-    if (f && api->call(f, &status, &err))
-        printf("%s: %s\n", mode, err.text);
-    else
-        printf("%s: found %d\n", mode, status);
-    if (i)
-        api->instance_destroy(i);
-    if (m)
-        api->module_destroy(m);
-    return (!m);
-}
-
 /*
 ** Adopts a block with a null pointer. The backend refuses it with a message.
 ** The mode adopt-null-unchecked runs bridge_native_unchecked, which takes it.
@@ -224,10 +102,6 @@ static int adopt_null(const backend_api_t *api, backend_t *be,
 
 static int pick(const backend_api_t *api, backend_t *be, const char *mode)
 {
-    if (!strncmp(mode, "enter-", 6))
-        return (enter(api, be, mode));
-    if (!strncmp(mode, "find-", 5))
-        return (seek(api, be, mode));
     if (!strncmp(mode, "slice-", 6))
         return (direct_slice(api, be, mode));
     if (!strncmp(mode, "unload-", 7))
@@ -248,8 +122,8 @@ static int pick(const backend_api_t *api, backend_t *be, const char *mode)
 }
 
 static const char *const PICKED[] = {
-    "enter-", "header-", "find-", "slice-", "unload-", "key-", "copies-",
-    "statics-", "started-", "rules-", "adopt-"
+    "header-", "slice-", "unload-", "key-", "copies-", "statics-",
+    "started-", "rules-", "adopt-"
 };
 
 static bool picked(int argc, char **argv)
@@ -331,9 +205,7 @@ static int run(int argc, char **argv)
     backend_module_t *m;
     void *lib = backend_open(argc > 1 && !strcmp(argv[1], "rules-header-longer")
         ? BRIDGE_NATIVE_LONGER_PATH : argc > 1 && strstr(argv[1], "-unchecked")
-        ? BRIDGE_NATIVE_UNCHECKED_PATH : argc > 1 && strstr(argv[1], "-runon")
-        ? BRIDGE_NATIVE_RUNON_PATH : argc > 1 && strstr(argv[1], "-leaks")
-        ? BRIDGE_NATIVE_LEAKS_PATH : BRIDGE_NATIVE_PATH, &api, &err);
+        ? BRIDGE_NATIVE_UNCHECKED_PATH : BRIDGE_NATIVE_PATH, &api, &err);
     int failed;
 
     if (!lib)

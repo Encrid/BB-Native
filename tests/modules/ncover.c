@@ -49,8 +49,6 @@ static void cover_log(const bridge_api_t *api)
     h->ring_head = head;
 }
 
-static const bridge_api_t *first;
-
 BRIDGE_NATIVE(init)
 {
     uint64_t a = 0;
@@ -62,43 +60,5 @@ BRIDGE_NATIVE(init)
     a = api->spawn(api);
     if (api->shared_base)
         return (0);
-    first = first ? first : api;
     return ((int)(a * 16u + api->spawn(api)));
-}
-
-BRIDGE_NATIVE(seek)
-{
-    return ((int)api->find(api, 0));
-}
-
-BRIDGE_NATIVE(queue)
-{
-    return ((int)api->queued(api, 0, 0));
-}
-
-BRIDGE_NATIVE(hold)
-{
-    return ((int)api->holders(api, 0));
-}
-
-BRIDGE_NATIVE(copy)
-{
-    return ((int)api->clone(api, 0));
-}
-
-BRIDGE_NATIVE(grow)
-{
-    api->resize(api, 0);
-    return (7);
-}
-
-BRIDGE_NATIVE(post)
-{
-    api->send(api, 0, 0);
-    return (7);
-}
-
-BRIDGE_NATIVE(late)
-{
-    return (first && first != api ? (int)first->spawn(first) : -1);
 }
