@@ -8,6 +8,15 @@
 
 #include "native_inside.h"
 
+#if defined(NATIVE_CUT_RUN_ON) && !defined(NATIVE_TEST_BUILD)
+    #error NATIVE_CUT_* is for the test build of BB-Native only
+#endif
+#ifdef NATIVE_CUT_RUN_ON
+constexpr bool NATIVE_RUN_ON = true;
+#else
+constexpr bool NATIVE_RUN_ON = false;
+#endif
+
 static const char *const NATIVE_CHECK_NAMES[] = { BRIDGE_CHECK_TEXTS };
 
 static_assert(sizeof(NATIVE_CHECK_NAMES) / sizeof(NATIVE_CHECK_NAMES[0])
@@ -24,6 +33,14 @@ void native_fail(const bridge_api_t *api, uint32_t check)
     if (i->calling == os_get_thread_id())
         NATIVE_JUMP(*i->jump);
     native_end_thread();
+}
+
+uint64_t native_refuse(backend_instance_t *i)
+{
+    i->refused = 1;
+    if (NATIVE_RUN_ON)
+        return (0);
+    NATIVE_JUMP(*i->jump);
 }
 
 int native_tell_failed(backend_instance_t *i, uint32_t outer,

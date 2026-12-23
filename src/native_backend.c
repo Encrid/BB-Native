@@ -8,6 +8,21 @@
 
 #include "native_inside.h"
 
+#if (defined(NATIVE_CUT_ADOPT) || defined(NATIVE_CUT_COPY)) \
+    && !defined(NATIVE_TEST_BUILD)
+    #error NATIVE_CUT_* is for the test build of BB-Native only
+#endif
+#ifdef NATIVE_CUT_ADOPT
+constexpr bool NATIVE_ANY_BLOCK = true;
+#else
+constexpr bool NATIVE_ANY_BLOCK = false;
+#endif
+#ifdef NATIVE_CUT_COPY
+constexpr bool NATIVE_NO_COPY = true;
+#else
+constexpr bool NATIVE_NO_COPY = false;
+#endif
+
 BACKEND_EXPORT void backend_destroy(backend_t *b)
 {
     free(b->copies);
@@ -29,6 +44,8 @@ BACKEND_EXPORT backend_t *backend_create(const backend_setting_t *settings,
 BACKEND_EXPORT enum backend_capability backend_get_capabilities(
     [[maybe_unused]] backend_t *b)
 {
+    if (NATIVE_NO_COPY)
+        return (BACKEND_RELOAD | BACKEND_SIDE_BY_SIDE | BACKEND_UNLOAD);
     return (BACKEND_RELOAD | BACKEND_SIDE_BY_SIDE | BACKEND_UNLOAD
         | BACKEND_COPY);
 }

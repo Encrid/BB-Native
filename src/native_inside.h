@@ -15,54 +15,6 @@
     #include "bridge_native.h"
     #include "os.h"
 
-    #if (defined(NATIVE_CUT_LENGTH) || defined(NATIVE_CUT_ADOPT) \
-        || defined(NATIVE_CUT_CASE) || defined(NATIVE_CUT_RUN_ON) \
-        || defined(NATIVE_CUT_NESTED) || defined(NATIVE_CUT_HEADER_SIZE) \
-        || defined(NATIVE_CUT_EVERY) || defined(NATIVE_CUT_SHALLOW)) \
-        && !defined(BRIDGE_NATIVE_TEST_BUILD)
-        #error NATIVE_CUT_* is for the test build of BB-Native only
-    #endif
-    #ifdef NATIVE_CUT_LENGTH
-constexpr bool NATIVE_LONGER = true;
-    #else
-constexpr bool NATIVE_LONGER = false;
-    #endif
-    #ifdef NATIVE_CUT_ADOPT
-constexpr bool NATIVE_ANY_BLOCK = true;
-    #else
-constexpr bool NATIVE_ANY_BLOCK = false;
-    #endif
-    #ifdef NATIVE_CUT_CASE
-constexpr bool NATIVE_CASED = true;
-    #else
-constexpr bool NATIVE_CASED = false;
-    #endif
-    #ifdef NATIVE_CUT_RUN_ON
-constexpr bool NATIVE_RUN_ON = true;
-    #else
-constexpr bool NATIVE_RUN_ON = false;
-    #endif
-    #ifdef NATIVE_CUT_NESTED
-constexpr bool NATIVE_NESTED_LEAKS = true;
-    #else
-constexpr bool NATIVE_NESTED_LEAKS = false;
-    #endif
-    #ifdef NATIVE_CUT_HEADER_SIZE
-constexpr bool NATIVE_ANY_HEADER = true;
-    #else
-constexpr bool NATIVE_ANY_HEADER = false;
-    #endif
-    #ifdef NATIVE_CUT_EVERY
-constexpr bool NATIVE_EVERY = true;
-    #else
-constexpr bool NATIVE_EVERY = false;
-    #endif
-    #ifdef NATIVE_CUT_SHALLOW
-constexpr bool NATIVE_SHALLOW = true;
-    #else
-constexpr bool NATIVE_SHALLOW = false;
-    #endif
-
     #ifdef _WIN32
         #define WIN32_LEAN_AND_MEAN
         #include <windows.h>
@@ -132,6 +84,8 @@ static inline backend_instance_t *native_get_instance(const bridge_api_t *api)
     return ((backend_instance_t *)base);
 }
 
+uint64_t native_refuse(backend_instance_t *i);
+
 static inline uint64_t native_enter(const bridge_api_t *api,
     enum native_entry entry, const uint64_t *args)
 {
@@ -144,10 +98,7 @@ static inline uint64_t native_enter(const bridge_api_t *api,
         return (0);
     if (!i->fns[entry](i->uds[entry], args, &result))
         return (result);
-    i->refused = 1;
-    if (NATIVE_RUN_ON)
-        return (0);
-    NATIVE_JUMP(*i->jump);
+    return (native_refuse(i));
 }
 
 [[nodiscard]] void *native_allocate(size_t size, const char *what,
@@ -231,6 +182,7 @@ void native_read_one(native_given_t *g, const char *folder, const char *name);
 uint32_t native_wanted_at(const native_given_t *g, const char *name);
 void native_give_all(const char *from, const char *skip, const char *folder);
 bool native_give_one(const char *from, const char *folder, const char *name);
+bool native_same_name(const char *a, const char *b);
 bool native_is_library(const char *name);
 
 int native_read_imports(const char *path, native_imports_t *im);

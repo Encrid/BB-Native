@@ -9,27 +9,34 @@
 
 #include "native_inside.h"
 
-#if defined(_WIN32)
-constexpr char LIBRARY[] = ".dll";
-#elif defined(__APPLE__)
-constexpr char LIBRARY[] = ".dylib";
+#if defined(NATIVE_CUT_CASE) && !defined(NATIVE_TEST_BUILD)
+    #error NATIVE_CUT_* is for the test build of BB-Native only
+#endif
+#ifdef NATIVE_CUT_CASE
+constexpr bool NATIVE_CASED = true;
 #else
-constexpr char LIBRARY[] = ".so";
+constexpr bool NATIVE_CASED = false;
 #endif
 
-static bool same_suffix(const char *end, const char *suffix)
-{
-#if defined(_WIN32) || defined(__APPLE__)
-    if (NATIVE_CASED)
-        return (!strcmp(end, suffix));
-    while (*end && tolower((unsigned char)*end) == *suffix) {
-        end++;
-        suffix++;
-    }
-    return (!*end && !*suffix);
+#if defined(_WIN32)
+constexpr char LIBRARY[] = ".dll";
+constexpr bool FOLDS = true;
+#elif defined(__APPLE__)
+constexpr char LIBRARY[] = ".dylib";
+constexpr bool FOLDS = true;
 #else
-    return (!strcmp(end, suffix));
+constexpr char LIBRARY[] = ".so";
+constexpr bool FOLDS = false;
 #endif
+
+bool native_same_name(const char *a, const char *b)
+{
+    while (FOLDS && !NATIVE_CASED && *a
+        && tolower((unsigned char)*a) == tolower((unsigned char)*b)) {
+        a++;
+        b++;
+    }
+    return (!strcmp(a, b));
 }
 
 bool native_is_library(const char *name)
@@ -41,7 +48,7 @@ bool native_is_library(const char *name)
     if (strstr(name, ".so."))
         return (true);
 #endif
-    return (len > suffix && same_suffix(name + len - suffix, LIBRARY));
+    return (len > suffix && native_same_name(name + len - suffix, LIBRARY));
 }
 
 bool native_give_one(const char *from, const char *folder, const char *name)
