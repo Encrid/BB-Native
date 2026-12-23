@@ -34,7 +34,6 @@ static const char *const BESIDE_REACH_NAMES[BESIDE_REACH_KINDS] = {
     "a PE file with delayed imports", "a Mach-O name under @rpath"
 };
 
-
 static uint64_t beside_seeds[BESIDE_SEEDS];
 static uint32_t beside_seed_count;
 static uint32_t beside_reach[BESIDE_REACH_KINDS];

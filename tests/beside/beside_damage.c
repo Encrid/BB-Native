@@ -119,11 +119,10 @@ static int cut_all(beside_give_t give, const char *root,
     size_t end = beside_end;
 
     file.damage = BESIDE_CUT;
-    for (file.cut = 0; !fault && file.cut < end; file.cut += 8)
+    for (size_t at = 0; !fault && at < end + 8; at += 8) {
+        file.cut = at < end ? at : end - 1;
         fault = run_input(give, root, &file, "module.mod", BESIDE_ALL);
-    file.cut = end - 1;
-    fault = fault ? fault : run_input(give, root, &file, "module.mod",
-        BESIDE_ALL);
+    }
     if (fault)
         printf("damage cut of format %d at %zu: %s\n", (int)format,
             file.cut, fault);
@@ -137,11 +136,13 @@ static int wide_and_long(beside_give_t give, const char *root)
     char from[512];
     char skip[1'101];
     const char *fault = nullptr;
+    int failed = 0;
 
     snprintf(from, sizeof(from), "%s/from", root);
     (void)os_path_remove(from);
     fault = write_from(from, true) ? "the folder cannot be written"
         : run_input(give, root, &file, "module.mod", BESIDE_ALL);
+    failed = fault != nullptr;
     if (fault)
         printf("damage wide: %s\n", fault);
     memset(skip, 'm', sizeof(skip) - 1);
@@ -151,7 +152,7 @@ static int wide_and_long(beside_give_t give, const char *root)
         : run_input(give, root, nullptr, skip, BESIDE_ALL);
     if (fault)
         printf("damage long name: %s\n", fault);
-    return (fault != nullptr);
+    return (failed || fault != nullptr);
 }
 
 /*

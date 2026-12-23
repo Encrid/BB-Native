@@ -158,7 +158,7 @@ static size_t write_macho(const beside_file_t *file, uint32_t count)
     put32(32, 0x1b);
     put32(36, 24);
     for (uint32_t k = 0; k < count; k++) {
-        snprintf(name, sizeof(name), "%s%s", (file->seed >> k) & 1
+        snprintf(name, sizeof(name), "%s%s", (k < 64 && (file->seed >> k) & 1)
             || (d == BESIDE_DIR_NAME && !k) ? "@rpath/" : "",
             d == BESIDE_DIR_NAME && !k ? "" : beside_names[k]);
         size = (24 + strlen(name) + 1 + 7) & ~(size_t)7;
