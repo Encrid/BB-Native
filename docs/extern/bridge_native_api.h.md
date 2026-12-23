@@ -29,6 +29,7 @@ A failed check calls `bridge_native_fail`, which calls the entry `fail` with an 
 - On another thread, for example a thread that the module started, `fail` keeps the check and ends that thread. The call fails when its function returns.
 
 `call` then gives -1, with `the module failed a check: ` and the name of the check: `docs/intern/native_check.c.md`.
+Each item of `enum bridge_native_check` is the code of the same check in `include/bridge_check.h`, which BB-Wasm holds too. So a failed check gives the same text on each backend: `docs/extern/bridge_check.h.md`.
 Bridge fails the system or the observer, as for a call that did not return. The host goes on.
 
 The `longjmp` out of `fail` skips the rest of the body of the system, and of each function between the system and the check.

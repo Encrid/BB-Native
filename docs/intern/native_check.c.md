@@ -10,6 +10,7 @@ On the thread of the call, it jumps back into `call`. On another thread, it ends
 
 `native_tell_failed` runs when the function of `call` is over. It takes the failed check, and gives back the check of a call around it.
 With a check, it writes `the module failed a check: %s`, with the name from `NATIVE_CHECK_NAMES`, and gives -1.
+`NATIVE_CHECK_NAMES` takes the texts of `BRIDGE_CHECK_TEXTS` of `include/bridge_check.h`, in the order of the codes. A `static_assert` refuses a build where their count is not `BRIDGE_NATIVE_CHECKS`.
 
 ## Functions
 
