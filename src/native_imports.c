@@ -14,10 +14,14 @@ void native_add_import(native_imports_t *im, uint64_t at)
     size_t got = at ? native_read_some(im->f, at, name, sizeof(name)) : 0;
     const char *end = memchr(name, '\0', got);
     const char *base = name;
+    bool plain = true;
 
-    for (const char *c = name; end && c < end; c++)
+    for (const char *c = name; end && c < end; c++) {
         base = *c == '/' || *c == '\\' ? c + 1 : base;
-    im->full = im->full || !end || !*base || im->count >= NATIVE_IMPORTS;
+        plain = plain && (unsigned char)*c < 0x80;
+    }
+    im->full = im->full || !end || !*base || !plain
+        || im->count >= NATIVE_IMPORTS;
     if (!im->full)
         snprintf(im->names[im->count++], NATIVE_IMPORT_NAME, "%s", base);
 }

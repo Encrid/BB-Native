@@ -66,6 +66,54 @@ static void pe_section(size_t data, enum beside_damage damage)
     put32(0x148 + 20, 0x200);
 }
 
+/*
+** Tells how a PE file names the import k: 1 as a forward of its exports, 2 by
+** a name with no suffix, and 0 by its whole name. The loader of Windows adds
+** ".dll" in the first 2 ways, so they are for a name that ends with it.
+*/
+static int pe_way(const beside_file_t *file, uint32_t k)
+{
+    const char *dot = strchr(beside_names[k], '.');
+    uint64_t pick = mix(file->seed, k + 200) % 6;
+
+    if (file->damage == BESIDE_DOTTED && !k)
+        return (1);
+    if ((file->damage != BESIDE_WHOLE && file->damage != BESIDE_CUT)
+        || !dot || !native_same_name(dot, ".dll") || pick > 1)
+        return (0);
+    beside_reach[pick ? BESIDE_REACH_FORWARD : BESIDE_REACH_BARE]++;
+    return (pick ? 1 : 2);
+}
+
+/*
+** Writes the table of exports at a place: 1 function of the file, then 1
+** forward for each import of way 1. It gives the end of the table.
+*/
+static size_t pe_exports(const beside_file_t *file, uint32_t count, size_t at)
+{
+    size_t text = at + 40 + 4;
+    uint32_t functions = 1;
+
+    for (uint32_t k = 0; k < count; k++)
+        text += pe_way(file, k) == 1 ? 4 : 0;
+    put32(at + 40, 0x1000);
+    for (uint32_t k = 0; k < count; k++) {
+        if (pe_way(file, k) != 1)
+            continue;
+        put32(at + 40 + 4ull * functions++, 0x1000 + (uint32_t)(text - 0x200));
+        text += (size_t)snprintf((char *)beside_bytes + text, BESIDE_NAME + 4,
+            "%.*s.f%u", (int)(file->damage == BESIDE_DOTTED
+            ? strlen(beside_names[k]) : strcspn(beside_names[k], ".")),
+            beside_names[k], k) + 1;
+    }
+    put32(at + 20, functions);
+    put32(at + 28, 0x1000 + (uint32_t)(at + 40 - 0x200));
+    put32(0x58 + 112, file->damage == BESIDE_FAR_EXPORT ? 0x10
+        : 0x1000 + (uint32_t)(at - 0x200));
+    put32(0x58 + 116, (uint32_t)(text - at));
+    return (text);
+}
+
 static size_t write_pe(const beside_file_t *file, uint32_t count)
 {
     enum beside_damage d = file->damage;
@@ -75,7 +123,9 @@ static size_t write_pe(const beside_file_t *file, uint32_t count)
     size_t delay = table + 20ull * (count - delayed + 1);
     size_t text = delay + 32ull * (delayed + 1);
     uint32_t imported = 0;
+    uint32_t late = 0;
     char name[BESIDE_NAME + 4];
+    int way;
 
     memcpy(beside_bytes, "MZ", 2);
     put32(0x3c, 0x40);
@@ -94,17 +144,25 @@ static size_t write_pe(const beside_file_t *file, uint32_t count)
         uint32_t place = d == BESIDE_FAR_NAME && !k ? 0x10'0000
             : 0x1000 + (uint32_t)(text - 0x200);
 
+        way = pe_way(file, k);
+        if (way == 1)
+            continue;
         if (k < count - delayed)
             put32(table + 20ull * imported++ + 12, place);
         else {
-            put32(delay + 32ull * (k - imported), d != BESIDE_OLD_DELAY);
-            put32(delay + 32ull * (k - imported) + 4, place);
+            put32(delay + 32ull * late, d != BESIDE_OLD_DELAY);
+            put32(delay + 32ull * late++ + 4, place);
         }
         snprintf(name, sizeof(name), "%s%s", mix(file->seed, k + 100) & 1
             ? "x\\" : "", beside_names[k]);
+        if (way == 2)
+            *strrchr(name, '.') = '\0';
+        if (d == BESIDE_HIGH_BYTE && !k)
+            name[0] = (char)0xe9;
         memcpy(beside_bytes + text, name, strlen(name) + 1);
         text += strlen(name) + 1;
     }
+    text = pe_exports(file, count, text);
     pe_section(text, d);
     beside_end = text;
     return (text);

@@ -44,6 +44,9 @@ enum beside_damage {
     BESIDE_FEW_DIRS,
     BESIDE_NO_VSIZE,
     BESIDE_BIG_VSIZE,
+    BESIDE_FAR_EXPORT,
+    BESIDE_DOTTED,
+    BESIDE_HIGH_BYTE,
     BESIDE_ELF32,
     BESIDE_BIG,
     BESIDE_SMALL_HEAD,
@@ -82,6 +85,9 @@ enum beside_reach {
     BESIDE_REACH_DELAY,
     BESIDE_REACH_RPATH,
     BESIDE_REACH_SUFFIX,
+    BESIDE_REACH_FORWARD,
+    BESIDE_REACH_BARE,
+    BESIDE_REACH_LINK,
     BESIDE_REACH_KINDS
 };
 
@@ -105,6 +111,7 @@ typedef void (*beside_give_t)(const char *from, const char *skip,
     const char *folder);
 
 extern size_t beside_end;
+extern uint32_t beside_reach[BESIDE_REACH_KINDS];
 
 int beside_write(const char *path, enum beside_format format,
     char names[][BESIDE_NAME], uint32_t count, uint64_t seed);
@@ -117,6 +124,12 @@ void beside_cut_give_beside(const char *from, const char *skip,
 void beside_shallow_give_beside(const char *from, const char *skip,
     const char *folder);
 void beside_cased_give_beside(const char *from, const char *skip,
+    const char *folder);
+void beside_forward_give_beside(const char *from, const char *skip,
+    const char *folder);
+void beside_bare_give_beside(const char *from, const char *skip,
+    const char *folder);
+void beside_link_give_beside(const char *from, const char *skip,
     const char *folder);
 
 #endif

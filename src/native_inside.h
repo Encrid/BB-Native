@@ -190,6 +190,10 @@ size_t native_read_some(FILE *f, uint64_t at, void *to, size_t len);
 bool native_read_at(FILE *f, uint64_t at, void *to, size_t len);
 void native_add_import(native_imports_t *im, uint64_t at);
 int native_imports_pe(native_imports_t *im);
+uint64_t native_pe_offset(FILE *f, const native_pe_map_t *map, uint32_t rva);
+bool native_pe_forwards(native_imports_t *im, const native_pe_map_t *map,
+    uint32_t rva, uint32_t size);
+void native_add_suffix(native_imports_t *im);
 int native_imports_elf(native_imports_t *im);
 int native_imports_macho(native_imports_t *im);
 

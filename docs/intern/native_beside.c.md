@@ -6,7 +6,8 @@ This file chooses the libraries that a copy of a module gets: only the ones the 
 
 The loader of each system looks for each library that a module imports.
 It then looks for each library that those libraries import, and so on.
-`native_give_beside` follows the same chain in the folder of the source, and links only those files beside the copy.
+`native_give_beside` follows the import tables and the forwards in the folder of the source.
+It links only those files beside the copy.
 
 A folder of game binaries can hold hundreds of files. A link of each one cost about 1.5 ms at each load, for no need.
 Thus a module that needs 2 of 170 libraries now gets 2 links, not 170.
