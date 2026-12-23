@@ -45,7 +45,7 @@ bool native_is_library(const char *name)
     size_t suffix = sizeof(LIBRARY) - 1;
 
 #if defined(__linux__)
-    if (strstr(name, ".so."))
+    if (!NATIVE_CASED && strstr(name, ".so."))
         return (true);
 #endif
     return (len > suffix && native_same_name(name + len - suffix, LIBRARY));

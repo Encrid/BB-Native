@@ -10,7 +10,6 @@
 #else
     #include <sys/stat.h>
 #endif
-#include <ctype.h>
 
 #include "cases.h"
 #include "sweep.h"
@@ -188,22 +187,10 @@ void test_run_mover_alone(host_t *h)
     host_close(h);
 }
 
-/*
-** The name of the library beside nimports: with "upper", its suffix is in
-** upper case, as OpenAL32.DLL, and Windows and macOS still load it.
-*/
-static void helper_name(const char *arg, char *name, size_t size)
-{
-    snprintf(name, size, "nhelper" BUILT_SUFFIX);
-    for (char *c = name + 7; !strcmp(arg, "upper") && *c; c++)
-        *c = (char)toupper((unsigned char)*c);
-}
-
 void test_run_imports(host_t *h)
 {
     char folder[512];
     char module[512];
-    char helper[64];
     bridge_artifact_t a;
 
     if (!getenv("TEST_IMPORTS"))
@@ -212,9 +199,8 @@ void test_run_imports(host_t *h)
     snprintf(module, sizeof(module), "%s/nimports.module", folder);
     make_folder(folder);
     place(NIMPORTS_PATH, folder, "nimports.module");
-    helper_name(h->arg, helper, sizeof(helper));
     if (strcmp(h->arg, "alone"))
-        place(NHELPER_PATH, folder, helper);
+        place(NHELPER_PATH, folder, "nhelper" BUILT_SUFFIX);
     if (host_open(h))
         return;
     host_state_native(&a, "test:imports@0.1.0", module);

@@ -193,16 +193,6 @@ rows = [
 ]
 
 [[case]]
-name = "module_compile-a-module-finds-a-library-whose-suffix-is-in-upper-case"
-process = "command"
-targets = ["aarch64-macos", "x86_64-macos", "aarch64-windows-gnu", "x86_64-windows-gnu"]
-run = ["{out}/native-host{exe}"]
-env = { TEST_COPIES = "{case}/copies", TEST_IMPORTS = "{case}/m" }
-stdin = "module_compile-a-module-finds-a-library-whose-suffix-is-in-upper-case\n"
-claims = { status = 0, matches = ["test:imports@0.1.0: loaded.*helped 7 0.*alive"] }
-false = { env = { TEST_COPIES = "{case}/copies", TEST_IMPORTS = "{case}/m", TEST_BACKEND = "{out}/backends/bridge_native_cased{library}" } }
-
-[[case]]
 name = "native-direct"
 run = ["{out}/native-direct{exe}"]
 env = { TEST_COPIES = "{case}/copies" }

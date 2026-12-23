@@ -12,8 +12,9 @@
 ** of each library it needs, and no other file. A module of no known format
 ** gets each library, and so does a module that needs a library of no known
 ** format, whose imports cannot be followed. The first row word names the
-** build: whole, every (the cut that gives every library) or shallow (the cut
-** that follows no import of a library). Each seed runs; a failed seed prints
+** build: whole, every (the cut that gives every library), shallow (the cut that
+** follows no import of a library) or cased (the cut that takes only a name
+** that ends with the plain suffix, in its case). Each seed runs; a failed seed prints
 ** "seed <n>: ".
 */
 #include <ctype.h>
@@ -31,7 +32,8 @@ static const char *const BESIDE_REACH_NAMES[BESIDE_REACH_KINDS] = {
     "an import of a file that is no library",
     "a needed library of no known format", "a module of no known format",
     "a library that the module does not need",
-    "a PE file with delayed imports", "a Mach-O name under @rpath"
+    "a PE file with delayed imports", "a Mach-O name under @rpath",
+    "a library whose suffix is not the plain one"
 };
 
 static uint64_t beside_seeds[BESIDE_SEEDS];
@@ -48,12 +50,24 @@ static uint64_t next(uint64_t *rng)
     return (z ^ (z >> 31));
 }
 
-void beside_name(uint32_t k, uint32_t libraries, char *name, size_t size)
+/*
+** The file name of library k. In a part of the seeds, Windows and macOS get a
+** suffix with capitals, and Linux gets a versioned name.
+*/
+static void library_name(uint32_t k, uint64_t seed, char *name, size_t size)
 {
-    if (k < libraries)
-        snprintf(name, size, "s%u" BESIDE_LIBRARY, k);
-    else
-        snprintf(name, size, "n%u.txt", k - libraries);
+    uint64_t rng = seed + k;
+    uint64_t other = next(&rng) % 4 ? 0 : next(&rng) | 2u;
+
+    beside_reach[BESIDE_REACH_SUFFIX] += other != 0;
+#if defined(_WIN32) || defined(__APPLE__)
+    snprintf(name, size, "s%u" BESIDE_LIBRARY, k);
+    for (char *c = strchr(name, '.'); *c; c++, other >>= 1)
+        *c = (char)(other & 1 ? toupper((unsigned char)*c) : *c);
+#else
+    snprintf(name, size, other ? "s%u" BESIDE_LIBRARY ".1"
+        : "s%u" BESIDE_LIBRARY, k);
+#endif
 }
 
 /*
@@ -71,7 +85,7 @@ static void import_name(uint32_t code, uint64_t seed, char *name, size_t size)
     else if (code >= 1'000)
         snprintf(name, size, "gone%u" BESIDE_LIBRARY, code - 1'000);
     else
-        snprintf(name, size, "s%u" BESIDE_LIBRARY, code);
+        library_name(code, seed, name, size);
 #if defined(_WIN32) || defined(__APPLE__)
     for (c = name; code < BESIDE_MOST && (seed >> (code % 61)) & 1 && *c; c++)
         *c = (char)toupper((unsigned char)*c);
@@ -173,8 +187,10 @@ static int write_file(const beside_world_t *w, const char *folder,
         import_name(w->imports[k][j], seed, names[j], BESIDE_NAME);
     if (k == BESIDE_MOST)
         snprintf(name, sizeof(name), "module.mod");
+    else if (k < w->libraries)
+        library_name(k, seed, name, sizeof(name));
     else
-        beside_name(k, w->libraries, name, sizeof(name));
+        snprintf(name, sizeof(name), "n%u.txt", k - w->libraries);
     snprintf(path, sizeof(path), "%s/%s", folder, name);
     if (k >= w->libraries && k != BESIDE_MOST)
         return (beside_write(path, BESIDE_JUNK, names, 0, seed));
@@ -315,14 +331,15 @@ static int run(int argc, char **argv)
     const char *word = argc > 1 ? argv[1] : "";
     beside_give_t give = !strcmp(word, "every") ? beside_cut_give_beside
         : !strcmp(word, "shallow") ? beside_shallow_give_beside
+        : !strcmp(word, "cased") ? beside_cased_give_beside
         : !strcmp(word, "whole") ? native_give_beside : nullptr;
     uint32_t held = 0;
     uint32_t k = 0;
     int damaged = 0;
 
     if (!give)
-        return (printf("FAIL: name the build: whole, every or shallow\n"),
-            1);
+        return (printf("FAIL: name the build: whole, every, shallow or "
+            "cased\n"), 1);
     memset(beside_reach, 0, sizeof(beside_reach));
     (void)os_folder_make(BESIDE_DIR);
     snprintf(beside_base, sizeof(beside_base), "%s/%llu", BESIDE_DIR,

@@ -18,7 +18,8 @@ Thus the assets of a folder, which can be large, are never linked or copied.
 `native_is_library` takes a name that ends with `.dll` on Windows, `.dylib` on macOS, or `.so` on Linux. On Linux it also takes a name that holds `.so.`, for a versioned name.
 `native_same_name` compares 2 names with no case on Windows and macOS, since their loaders ignore case, for example in `OpenAL32.DLL`. Linux compares them as they are.
 
-The test build `bridge_native_cased` sets `NATIVE_CUT_CASE`, so `NATIVE_CASED` makes it compare with case: the false of the case of the upper-case suffix.
+The `cased` build of the beside rule sets `NATIVE_CUT_CASE`. Then `NATIVE_CASED` makes `native_same_name` compare with case, and `native_is_library` refuse a versioned name.
+The row `cased` claims that the rule fails for it.
 A subfolder, a file that is not a library, and a library that cannot be linked or copied are skipped. The load then tells if the module needs one of them.
 
 ## Functions

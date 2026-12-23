@@ -32,7 +32,7 @@ Thus a test build with a cut differs from the backend in 1 file only. The syntax
 | `NATIVE_CUT_ADOPT` | `src/native_backend.c` | `memory_adopt` takes a null pointer. |
 | `NATIVE_CUT_COPY` | `src/native_backend.c` | `backend_get_capabilities` gives no `BACKEND_COPY`, so Bridge refuses a split above 1. |
 | `NATIVE_CUT_COPIED` | `src/native_instance.c` | `instance_copy` refuses each copy, so Bridge fails the load of a split above 1. |
-| `NATIVE_CUT_CASE` | `src/native_siblings.c` | `native_same_name` compares with case on each system. |
+| `NATIVE_CUT_CASE` | `src/native_siblings.c` | `native_same_name` compares with case, and Linux takes no versioned name. |
 | `NATIVE_CUT_RUN_ON` | `src/native_check.c` | `native_refuse` gives 0, so the module runs on after a refused entry. |
 | `NATIVE_CUT_EVERY`, `NATIVE_CUT_SHALLOW` | `src/native_beside.c` | `docs/intern/native_beside.c.md`, *When the chain cannot be followed*. |
 | `NATIVE_CUT_NESTED` | `src/native_func.c` | `call` keeps the refusal of a nested call, and the outer call answers zero at each later entry. |

@@ -289,8 +289,6 @@ static const host_case_t TEST_CASES[] = {
         test_sweep_links, "sweep", test_set },
     { "module_compile-each-refused-link-with-no-library-beside",
         test_sweep_links, "sweep-alone", test_set },
-    { "module_compile-a-module-finds-a-library-whose-suffix-is-in-upper-case",
-        test_run_imports, "upper", test_set },
     { "module_compile-no-memory-for-the-folder-of-a-generation-refused",
         test_run_mover_alone, "", test_set },
     { "module_compile-the-folder-of-a-generation-cannot-be-made-refused",
