@@ -63,8 +63,8 @@ def main(args):
             sys.exit(done.returncode)
         given = list(enumerate(line.split() for line in sys.stdin.read().splitlines()))
         with concurrent.futures.ThreadPoolExecutor(max(1, min(len(given), os.cpu_count() or 1))) as pool:
-            for answer in pool.map(lambda row: row_answer(zig, folder_out, args, row), given):
-                sys.stdout.write(answer + '\n')
+            for (at, _), answer in zip(given, pool.map(lambda row: row_answer(zig, folder_out, args, row), given)):
+                sys.stdout.write('row %d:\n%srow %d done\n' % (at + 1, answer, at + 1))
                 sys.stdout.flush()
 
 
