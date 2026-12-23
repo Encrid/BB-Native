@@ -25,6 +25,7 @@ rows = [
 # seeds_read of tests/seeds/seeds.h refuses a file of seeds with a word that is not a whole number, as 3x.
 [[case]]
 name = "seeds_read-a-word-that-is-not-a-number-is-refused"
+process = "command"
 run = ["{out}/say-rule{exe}", "{root}/tests/seeds/not_a_number.txt"]
 claims = { status = 1, has = ["FAIL: give the file of the seeds, then a build or none"] }
 false = { run = ["{out}/say-rule{exe}", "{root}/tests/seeds/numbers.txt"] }
