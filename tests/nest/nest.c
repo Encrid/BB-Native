@@ -70,6 +70,7 @@ enum {
     REACH_AFTER_REFUSE,
     REACH_INNER,
     REACH_AFTER_INNER_REFUSE,
+    REACH_DEEP,
     REACH_KINDS
 };
 
@@ -77,7 +78,8 @@ static const char *const REACH_NAMES[REACH_KINDS] = {
     "an entry that runs", "an entry that refuses",
     "an entry after a refusal of its call",
     "a call from inside a call",
-    "an entry of a call after a refusal in a call inside it"
+    "an entry of a call after a refusal in a call inside it",
+    "a refusal at depth 3, then an entry at depth 2 and one at depth 1"
 };
 
 typedef struct {
@@ -96,6 +98,7 @@ typedef struct {
     uint32_t depth;
     bool refused[NEST_DEPTH + 1];
     bool inner_refused;
+    uint32_t deep;
 } nest_t;
 
 static nest_t n;
@@ -174,6 +177,10 @@ static int nest_module(const bridge_api_t *api)
         n.reach[REACH_AFTER_REFUSE] += !runs;
         n.reach[REACH_AFTER_INNER_REFUSE] += n.inner_refused;
         n.inner_refused = false;
+        if (runs && level == 2 && n.deep == 1)
+            n.deep = 2;
+        n.reach[REACH_DEEP] += runs && level == 1 && n.deep == 2;
+        n.deep = runs && level == 1 ? 0 : n.deep;
         n.step = step;
         got = nest_call_entry(api, step->entry);
         n.step = nullptr;
@@ -204,6 +211,8 @@ static void nest_run(const nest_script_t *s)
     n.depth--;
     if (level > 1 && n.refused[level])
         n.inner_refused = true;
+    if (level == 3 && n.refused[level])
+        n.deep = 1;
     if (got || status != 5)
         nest_fault("a call gave another result than its module");
 }
@@ -254,6 +263,7 @@ static uint32_t nest_seeds_held(void)
         }
         for (n.input = 0; n.input < NEST_CALLS && !n.faults; n.input++) {
             n.used = 0;
+            n.deep = 0;
             nest_run(nest_make(1));
         }
         free(i);
