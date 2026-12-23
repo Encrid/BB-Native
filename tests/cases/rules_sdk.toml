@@ -3,19 +3,20 @@ code = ["include/**", "tests/rule_sdk/**", "tests/cut.py", ".toolchain/config/**
 # The rules of the lookup and arena functions of the SDK: generated header worlds and calls against a model of each contract.
 [[case]]
 name = "the sdk rules"
-run = ["{out}/sdk-rule{exe}"]
+run = ["{out}/sdk-rule{exe}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64]
 claims = { status = 0 }
 rows = [
-    { name = "the-arena-rule-holds-for-seeds-1-to-64", in = "arena", claims = { line = ["status 0"], has = ["the arena rule held: 64 seeds hold of 64"] }, false = "arena-lend" },
+    { name = "the-arena-rule-holds-for-seeds-1-to-64", in = "arena", claims = { line = ["status 0"], has = ["the arena rule held: ", "the arena rule reached each kind of input"] }, false = "arena-lend" },
     { name = "the-lend-cut-fails-the-arena-rule", in = "arena-lend", claims = { line = ["status 1"], has = ["the arena rule failed:"] }, false = "arena" },
     { name = "the-take-cut-fails-the-arena-rule", in = "arena-take", claims = { line = ["status 1"], has = ["the arena rule failed:"] }, false = "arena" },
     { name = "the-ask-cut-fails-the-arena-rule", in = "arena-ask", claims = { line = ["status 1"], has = ["the arena rule failed:"] }, false = "arena" },
-    { name = "the-bounds-rule-holds-for-seeds-1-to-64", in = "bounds", claims = { line = ["status 0"], has = ["the bounds rule held: 64 seeds hold of 64"] }, false = "bounds-length" },
+    { name = "the-bounds-rule-holds-for-seeds-1-to-64", in = "bounds", claims = { line = ["status 0"], has = ["the bounds rule held: ", "the bounds rule reached each kind of input"] }, false = "bounds-length" },
     { name = "the-length-cut-fails-the-bounds-rule", in = "bounds-length", claims = { line = ["status 1"], has = ["the bounds rule failed:"] }, false = "bounds" },
-    { name = "the-value-rule-holds-for-seeds-1-to-64", in = "value", claims = { line = ["status 0"], has = ["the value rule held: 64 seeds hold of 64"] }, false = "value-index" },
+    { name = "the-value-rule-holds-for-seeds-1-to-64", in = "value", claims = { line = ["status 0"], has = ["the value rule held: ", "the value rule reached each kind of input"] }, false = "value-index" },
     { name = "the-index-cut-fails-the-value-rule", in = "value-index", claims = { line = ["status 1"], has = ["the value rule failed:"] }, false = "value" },
     { name = "the-stale-cut-fails-the-value-rule", in = "value-stale", claims = { line = ["status 1"], has = ["the value rule failed:"] }, false = "value" },
     { name = "the-lack-cut-fails-the-value-rule", in = "value-lack", claims = { line = ["status 1"], has = ["the value rule failed:"] }, false = "value" },
-    { name = "the-room-rule-holds-for-seeds-1-to-64", in = "room", claims = { line = ["status 0"], has = ["the room rule held: 64 seeds hold of 64"] }, false = "room-more" },
+    { name = "the-room-rule-holds-for-seeds-1-to-64", in = "room", claims = { line = ["status 0"], has = ["the room rule held: ", "the room rule reached each kind of input"] }, false = "room-more" },
     { name = "the-more-cut-fails-the-room-rule", in = "room-more", claims = { line = ["status 1"], has = ["the room rule failed:"] }, false = "room" },
 ]

@@ -3,31 +3,17 @@ code = ["include/**", "tests/rule/**", "tests/cut.py", ".toolchain/config/**", "
 # The column rule: generated worlds and calls of the column copy against a model of its checks and its copy.
 [[case]]
 name = "the column rule"
-run = ["{out}/column-rule{exe}"]
+run = ["{out}/column-rule{exe}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64]
 claims = { status = 0 }
 rows = [
-    { name = "bridge_native_column-the-calls-of-seed-1-give-what-the-model-gives", in = "1", claims = { has = ["the column rule held for seed 1: 256 calls"] }, false = "1-wide" },
-    { name = "bridge_native_column-a-sum-of-32-bits-fails-the-rule-for-seed-1", in = "1-wide", claims = { has = ["the column rule failed for seed 1: 256 calls"] }, false = "1" },
-    { name = "bridge_native_column-the-write-grant-before-the-access-fails-the-rule-for-seed-1", in = "1-order", claims = { has = ["the column rule failed for seed 1: 256 calls"] }, false = "1" },
-    { name = "bridge_native_column-no-check-of-the-kind-fails-the-rule-for-seed-1", in = "1-kind", claims = { has = ["the column rule failed for seed 1: 256 calls"] }, false = "1" },
-    { name = "bridge_native_column-a-set-of-each-row-at-the-first-row-fails-the-rule-for-seed-1", in = "1-stride", claims = { has = ["the column rule failed for seed 1: 256 calls"] }, false = "1" },
-    { name = "bridge_native_column-no-check-of-the-column-of-the-table-fails-the-rule-for-seed-1", in = "1-column", claims = { has = ["the column rule failed for seed 1: 256 calls"] }, false = "1" },
-    { name = "bridge_native_column-the-calls-of-seed-2-give-what-the-model-gives", in = "2", claims = { has = ["the column rule held for seed 2: 256 calls"] }, false = "2-order" },
-    { name = "bridge_native_column-a-sum-of-32-bits-fails-the-rule-for-seed-2", in = "2-wide", claims = { has = ["the column rule failed for seed 2: 256 calls"] }, false = "2" },
-    { name = "bridge_native_column-the-write-grant-before-the-access-fails-the-rule-for-seed-2", in = "2-order", claims = { has = ["the column rule failed for seed 2: 256 calls"] }, false = "2" },
-    { name = "bridge_native_column-no-check-of-the-kind-fails-the-rule-for-seed-2", in = "2-kind", claims = { has = ["the column rule failed for seed 2: 256 calls"] }, false = "2" },
-    { name = "bridge_native_column-a-set-of-each-row-at-the-first-row-fails-the-rule-for-seed-2", in = "2-stride", claims = { has = ["the column rule failed for seed 2: 256 calls"] }, false = "2" },
-    { name = "bridge_native_column-no-check-of-the-column-of-the-table-fails-the-rule-for-seed-2", in = "2-column", claims = { has = ["the column rule failed for seed 2: 256 calls"] }, false = "2" },
-    { name = "bridge_native_column-the-calls-of-seed-3-give-what-the-model-gives", in = "3", claims = { has = ["the column rule held for seed 3: 256 calls"] }, false = "3-kind" },
-    { name = "bridge_native_column-a-sum-of-32-bits-fails-the-rule-for-seed-3", in = "3-wide", claims = { has = ["the column rule failed for seed 3: 256 calls"] }, false = "3" },
-    { name = "bridge_native_column-the-write-grant-before-the-access-fails-the-rule-for-seed-3", in = "3-order", claims = { has = ["the column rule failed for seed 3: 256 calls"] }, false = "3" },
-    { name = "bridge_native_column-no-check-of-the-kind-fails-the-rule-for-seed-3", in = "3-kind", claims = { has = ["the column rule failed for seed 3: 256 calls"] }, false = "3" },
-    { name = "bridge_native_column-a-set-of-each-row-at-the-first-row-fails-the-rule-for-seed-3", in = "3-stride", claims = { has = ["the column rule failed for seed 3: 256 calls"] }, false = "3" },
-    { name = "bridge_native_column-no-check-of-the-column-of-the-table-fails-the-rule-for-seed-3", in = "3-column", claims = { has = ["the column rule failed for seed 3: 256 calls"] }, false = "3" },
-    { name = "bridge_native_column-the-calls-of-seed-4-give-what-the-model-gives", in = "4", claims = { has = ["the column rule held for seed 4: 256 calls"] }, false = "4-stride" },
-    { name = "bridge_native_column-a-sum-of-32-bits-fails-the-rule-for-seed-4", in = "4-wide", claims = { has = ["the column rule failed for seed 4: 256 calls"] }, false = "4" },
-    { name = "bridge_native_column-the-write-grant-before-the-access-fails-the-rule-for-seed-4", in = "4-order", claims = { has = ["the column rule failed for seed 4: 256 calls"] }, false = "4" },
-    { name = "bridge_native_column-no-check-of-the-kind-fails-the-rule-for-seed-4", in = "4-kind", claims = { has = ["the column rule failed for seed 4: 256 calls"] }, false = "4" },
-    { name = "bridge_native_column-a-set-of-each-row-at-the-first-row-fails-the-rule-for-seed-4", in = "4-stride", claims = { has = ["the column rule failed for seed 4: 256 calls"] }, false = "4" },
-    { name = "bridge_native_column-no-check-of-the-column-of-the-table-fails-the-rule-for-seed-4", in = "4-column", claims = { has = ["the column rule failed for seed 4: 256 calls"] }, false = "4" },
+    { name = "bridge_native_column-the-calls-of-the-seeds-give-what-the-model-gives", in = "whole", claims = { line = ["status 0", "the column rule reached each kind of call"], has = ["the column rule held for the whole build: "] }, false = "column" },
+    { name = "bridge_native_column-a-sum-of-32-bits-fails-the-rule", in = "wide", claims = { line = ["status 1"], has = ["the column rule failed for the wide build: "] }, false = "whole" },
+    { name = "bridge_native_column-the-write-grant-before-the-access-fails-the-rule", in = "order", claims = { line = ["status 1"], has = ["the column rule failed for the order build: "] }, false = "whole" },
+    { name = "bridge_native_column-no-check-of-the-kind-fails-the-rule", in = "kind", claims = { line = ["status 1"], has = ["the column rule failed for the kind build: "] }, false = "whole" },
+    { name = "bridge_native_column-each-row-at-the-first-row-fails-the-rule", in = "stride", claims = { line = ["status 1"], has = ["the column rule failed for the stride build: "] }, false = "whole" },
+    { name = "bridge_native_column-no-check-of-the-column-of-the-table-fails-the-rule", in = "column", claims = { line = ["status 1"], has = ["the column rule failed for the column build: "] }, false = "whole" },
+    { name = "bridge_native_column-a-sum-of-32-bits-for-the-field-and-the-width-fails-the-rule", in = "field", claims = { line = ["status 1"], has = ["the column rule failed for the field build: "] }, false = "whole" },
+    { name = "bridge_native_column-no-check-of-the-table-fails-the-rule", in = "table", claims = { line = ["status 1"], has = ["the column rule failed for the table build: "] }, false = "whole" },
+    { name = "bridge_native_column-a-refused-span-to-the-last-row-fails-the-rule", in = "row", claims = { line = ["status 1"], has = ["the column rule failed for the row build: "] }, false = "whole" },
 ]

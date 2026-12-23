@@ -5,7 +5,7 @@
 */
 /*
 ** The rules of the lookup and arena functions of the SDK. For each seed of
-** 1 to SDK_SEEDS, a generated header world and SDK_CALLS generated calls.
+** the file {seeds}, a generated header world and SDK_CALLS generated calls.
 ** Each call must give what the model of its contract gives, and must write
 ** no byte that the model does not write. A seed that breaks the rule prints
 ** its seed, its call and the fault. The last line gives the count of the
@@ -19,15 +19,20 @@
 ** give the alive state and the value of an id, and 0 for an index past the
 ** entities, a stale generation, or a table without the column. The room
 ** rule: has_room gives true only when the room left is the bytes or more.
+**
+** Each rule counts the inputs of each of its kinds over the seeds, and fails
+** when a kind has none. Each next() is in its own statement, so the stream
+** of a seed is the same with each compiler.
 */
+#include <setjmp.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "rows.h"
 #include "sdk_rule.h"
+#include "seeds.h"
 
-constexpr uint32_t SDK_SEEDS = 64;
 constexpr uint32_t SDK_CALLS = 128;
 constexpr uint32_t SDK_OWN = 8'192;
 constexpr uint32_t SDK_SHARED = 4'096;
@@ -51,6 +56,34 @@ typedef struct {
 } sdk_world_t;
 
 static sdk_world_t w;
+static seeds_t seeds;
+
+/* The kinds of input of each rule, and the count of the inputs of each. */
+enum {
+    REACH_LEND_PLACED, REACH_LEND_REFUSED, REACH_PUT_PLACED,
+    REACH_PUT_REFUSED, REACH_STATE_PLACED, REACH_STATE_REFUSED,
+    REACH_TAKE_PLACED, REACH_TAKE_REFUSED, REACH_ASK_PLACED,
+    REACH_ASK_REFUSED, REACH_ASK_WIDE, REACH_IN, REACH_OUT, REACH_END,
+    REACH_PAST_TOP, REACH_LIVE, REACH_STALE, REACH_PAST, REACH_NO_COLUMN,
+    REACH_ROOM, REACH_NO_ROOM, REACH_ROOM_EXACT, REACH_KINDS
+};
+
+static const char *const REACH_NAMES[REACH_KINDS] = {
+    "a placed lend", "a refused lend", "a placed put", "a refused put",
+    "a placed state", "a refused state", "a placed take", "a refused take",
+    "a placed ask", "a refused ask", "an ask near 2 to the 32",
+    "a span in the arena", "a span out of the arena",
+    "a span to the end of the arena", "a span past 2 to the 32",
+    "a live id", "a stale id", "an index past the entities",
+    "a table without the column", "the room", "no room",
+    "the room of the bytes and no more"
+};
+
+static uint32_t reach[REACH_KINDS];
+
+/* The jump back from a check that the fake api got, and that check. */
+static jmp_buf sdk_back;
+static uint32_t sdk_check;
 
 /* Gives the next number of splitmix64, cut to 32 bits. */
 static uint32_t next(void)
@@ -76,11 +109,15 @@ static uint32_t describe(const bridge_api_t *api, uint32_t at)
     return (at ^ 0x5A5Au);
 }
 
+/*
+** A check that a call fails: no call of a rule fails a check, so the rule
+** fails, and the run jumps back to give its claim line.
+*/
 static void fail(const bridge_api_t *api, uint32_t check)
 {
     (void)api;
-    printf("FAIL: the fake api got the check %u\n", check);
-    exit(2);
+    sdk_check = check;
+    longjmp(sdk_back, 1);
 }
 
 /* Makes the world of a seed: random bytes, then the header of the seed. */
@@ -108,8 +145,10 @@ static void make_world(uint64_t seed)
 /* Gives the used bytes of a call: in the arena, at its end, or past it. */
 static uint32_t pick_used(uint32_t len)
 {
-    const uint32_t used[7] = { 0, next() % (len + 1), len, len ? len - 1 : 0,
-        len + 1, len + 8, next() % (len + 64) };
+    uint32_t some = next() % (len + 1);
+    uint32_t near = next() % (len + 64);
+    const uint32_t used[7] = { 0, some, len, len ? len - 1 : 0, len + 1,
+        len + 8, near };
 
     return (used[next() % 7]);
 }
@@ -125,8 +164,9 @@ static uint32_t room_of(const bridge_header_t *h)
 /* Gives a length near the free room, or a small one. */
 static uint32_t pick_len(uint32_t room)
 {
+    uint32_t small = next() % 64;
     const uint32_t lens[10] = { 0, 1, 8, room ? room - 1 : 0, room,
-        room + 1, room + 7, room + 8, room + 9, next() % 64 };
+        room + 1, room + 7, room + 8, room + 9, small };
 
     return (lens[next() % 10]);
 }
@@ -165,11 +205,16 @@ static const char *arena_call(const sdk_build_t *b, uint32_t *len_out)
     uint32_t len = op >= 3 ? pick_wide(room_of(h)) : pick_len(room_of(h));
     uint32_t got;
     uint32_t want;
-    bridge_lookup_t l = { sizeof(l), next(), next(), next(), 0, 0 };
-    bridge_lookup_t s = { sizeof(l), next(), 0, next(), 0, 0 };
+    bridge_lookup_t l = { sizeof(l), 0, 0, 0, 0, 0 };
+    bridge_lookup_t s = { sizeof(l), 0, 0, 0, 0, 0 };
     uint32_t lead = (len + 7u) & ~7u;
 
     *len_out = len;
+    l.name = next();
+    l.name_len = next();
+    l.index = next();
+    s.name = next();
+    s.index = next();
     h->scratch_used = pick_used(h->scratch_len);
     memcpy(w.before, w.own, SDK_OWN);
     memcpy(w.want, w.own, SDK_OWN);
@@ -205,7 +250,9 @@ static const char *arena_call(const sdk_build_t *b, uint32_t *len_out)
         if (!want && w.asks)
             return ("an ask that gives 0 called describe");
         got = want && got ? want : got;
+        reach[REACH_ASK_WIDE] += len > UINT32_MAX - 64u;
     }
+    reach[2 * op + !want]++;
     if (got != want)
         return ("the place is not the place of the model");
     if (memcmp(w.want, w.own, SDK_OWN))
@@ -229,6 +276,9 @@ static const char *bounds_call(const sdk_build_t *b, uint32_t *len_out)
     bool want = at >= lo && at <= hi && (uint64_t)at + len <= hi;
 
     *len_out = len;
+    reach[want ? REACH_IN : REACH_OUT]++;
+    reach[REACH_END] += want && at + len == hi;
+    reach[REACH_PAST_TOP] += (uint64_t)at + len > UINT32_MAX;
     h->arena_lo = lo;
     h->arena_hi = hi;
     if (b->in_arena(&w.api, at, len) != want)
@@ -261,8 +311,11 @@ static void make_values(uint32_t *types, uint32_t *tables)
         stride[s] = 4 * (1 + next() % 4);
     for (uint32_t k = 0; k < *types * *tables; k++)
         base[k] = next() % 3 ? 512 + 64 * k : 0;
-    for (uint32_t i = 0; i < h->entities + SDK_PAST; i++)
-        e[i] = (bridge_entity_t){ next() % *tables, next() % 8, next() % 4 };
+    for (uint32_t i = 0; i < h->entities + SDK_PAST; i++) {
+        e[i].table = next() % *tables;
+        e[i].row = next() % 8;
+        e[i].generation = next() % 4;
+    }
 }
 
 /* Gives a text of the fault of an is_alive or find_value call, or nullptr. */
@@ -284,6 +337,10 @@ static const char *value_call(const sdk_build_t *b, uint32_t *len_out)
     uint32_t want = at ? at + e[index].row * stride[slot] : 0;
 
     *len_out = (uint32_t)(id >> 32);
+    reach[REACH_LIVE] += alive;
+    reach[REACH_STALE] += index < h->entities && !alive;
+    reach[REACH_PAST] += index >= h->entities;
+    reach[REACH_NO_COLUMN] += alive && !at;
     if (b->is_alive(&w.api, id) != alive)
         return (alive ? "is_alive gives false for a live id"
             : "is_alive gives true for an id that is not live");
@@ -303,6 +360,8 @@ static const char *room_call(const sdk_build_t *b, uint32_t *len_out)
 
     *len_out = len;
     h->changes_left = left;
+    reach[left >= len ? REACH_ROOM : REACH_NO_ROOM]++;
+    reach[REACH_ROOM_EXACT] += left == len;
     if (b->has_room(&w.api, len) != (left >= len))
         return (left >= len ? "has_room gives false with the room"
             : "has_room gives true without the room");
@@ -316,16 +375,36 @@ typedef struct {
     sdk_call_t call;
     const char *cuts[4];
     const sdk_build_t *builds[4];
+    uint32_t first;
+    uint32_t end;
 } sdk_rule_t;
 
 static const sdk_rule_t RULES[4] = {
     { "arena", arena_call, { "lend", "take", "ask" },
-        { &SDK_LEND, &SDK_TAKE, &SDK_ASK } },
-    { "bounds", bounds_call, { "length" }, { &SDK_BOUNDS } },
+        { &SDK_LEND, &SDK_TAKE, &SDK_ASK }, REACH_LEND_PLACED, REACH_IN },
+    { "bounds", bounds_call, { "length" }, { &SDK_BOUNDS }, REACH_IN,
+        REACH_LIVE },
     { "value", value_call, { "index", "stale", "lack" },
-        { &SDK_ALIVE, &SDK_STALE, &SDK_LACK } },
-    { "room", room_call, { "more" }, { &SDK_ROOM } },
+        { &SDK_ALIVE, &SDK_STALE, &SDK_LACK }, REACH_LIVE, REACH_ROOM },
+    { "room", room_call, { "more" }, { &SDK_ROOM }, REACH_ROOM,
+        REACH_KINDS },
 };
+
+/* Prints each kind of the rule that no input reached, and gives the count. */
+static uint32_t missed(const sdk_rule_t *r)
+{
+    uint32_t count = 0;
+
+    for (uint32_t k = r->first; k < r->end; k++)
+        if (!reach[k]) {
+            printf("the %s rule reached no input of %s\n", r->name,
+                REACH_NAMES[k]);
+            count++;
+        }
+    if (!count)
+        printf("the %s rule reached each kind of input\n", r->name);
+    return (count);
+}
 
 static bool seed_holds(const sdk_rule_t *r, const sdk_build_t *b,
     uint64_t seed)
@@ -341,7 +420,7 @@ static bool seed_holds(const sdk_rule_t *r, const sdk_build_t *b,
     for (uint32_t i = 0; i < SDK_CALLS; i++) {
         fault = r->call(b, &len);
         if (fault) {
-            printf("seed %llu, input %u (length %u): %s\n",
+            printf("seed %llu: input %u (length %u): %s\n",
                 (unsigned long long)seed, i, len, fault);
             return (false);
         }
@@ -372,15 +451,24 @@ static int run(int argc, char **argv)
             b = r->builds[k];
     if (!r || !b)
         return (printf("FAIL: give a rule, then a cut or none\n"), 1);
-    for (uint64_t seed = 1; seed <= SDK_SEEDS; seed++)
-        held += seed_holds(r, b, seed);
+    if (setjmp(sdk_back))
+        return (printf("the %s rule failed: a call failed the check %u\n",
+            r->name, sdk_check), 1);
+    memset(reach, 0, sizeof(reach));
+    for (uint32_t k = 0; k < seeds.count; k++)
+        held += seed_holds(r, b, seeds.at[k]);
+    if (missed(r))
+        held = 0;
     printf("the %s rule %s: %u seeds hold of %u\n", r->name,
-        held == SDK_SEEDS ? "held" : "failed", held, SDK_SEEDS);
-    return (held == SDK_SEEDS ? 0 : 1);
+        held == seeds.count ? "held" : "failed", held, seeds.count);
+    return (held == seeds.count ? 0 : 1);
 }
 
 int main(int argc, char **argv)
 {
     setvbuf(stdout, nullptr, _IONBF, 0);
-    return (argc > 1 ? run(argc, argv) : rows_run(run));
+    if (argc < 2 || !seeds_read(&seeds, argv[1]))
+        return (printf("FAIL: give the file of the seeds, then a rule or none\n"),
+            1);
+    return (argc > 2 ? run(argc - 1, argv + 1) : rows_run(run));
 }
