@@ -8,7 +8,7 @@
 
 #include "native_inside.h"
 
-static uint64_t pe_offset(FILE *f, const native_pe_map_t *map, uint32_t rva)
+uint64_t native_pe_offset(FILE *f, const native_pe_map_t *map, uint32_t rva)
 {
     uint32_t s[4];
     uint32_t k = 0;
@@ -28,7 +28,7 @@ static uint64_t pe_offset(FILE *f, const native_pe_map_t *map, uint32_t rva)
 static bool pe_names(native_imports_t *im, const native_pe_map_t *map,
     uint32_t rva, uint32_t size)
 {
-    uint64_t at = rva ? pe_offset(im->f, map, rva) : 0;
+    uint64_t at = rva ? native_pe_offset(im->f, map, rva) : 0;
     uint32_t entry[8];
     uint32_t k = 0;
     uint32_t name;
@@ -42,7 +42,8 @@ static bool pe_names(native_imports_t *im, const native_pe_map_t *map,
             return (true);
         if (size == 32 && !(entry[0] & 1))
             return (false);
-        native_add_import(im, pe_offset(im->f, map, name));
+        native_add_import(im, native_pe_offset(im->f, map, name));
+        native_add_suffix(im);
         k++;
     }
     return (!at);
@@ -66,7 +67,8 @@ int native_imports_pe(native_imports_t *im)
         return (1);
     map.sections = e + 24ull + coff[8];
     map.count = coff[1];
-    if (!pe_names(im, &map, dirs[0] > 1 ? dirs[3] : 0, 20))
+    if (!pe_names(im, &map, dirs[0] > 1 ? dirs[3] : 0, 20)
+        || (dirs[0] && !native_pe_forwards(im, &map, dirs[1], dirs[2])))
         return (1);
     return (!pe_names(im, &map, dirs[0] > 13 ? dirs[27] : 0, 32));
 }

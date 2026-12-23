@@ -19,7 +19,9 @@ Thus a folder with a name that is not ASCII still reads.
 `native_add_import` reads a name at a place of the file, at most `NATIVE_IMPORT_NAME` bytes.
 A name must end with a zero byte in those bytes.
 It keeps only the part after the last `/` or `\\`, since a Mach-O name such as `@rpath/libfoo.dylib` holds a path.
+
 It sets `full` for a place of 0, which no section held, for a name with no end, and for an empty last part.
+It also sets `full` for a byte above 0x7f. The systems compare such a name by more than its bytes: PE names have a code page, and macOS folds more letters.
 It also sets `full` past `NATIVE_IMPORTS` names. Then `native_read_imports` gives 1, so no needed name is lost.
 
 ## Functions

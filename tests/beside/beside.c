@@ -12,10 +12,11 @@
 ** of each library it needs, and no other file. A module of no known format
 ** gets each library, and so does a module that needs a library of no known
 ** format, whose imports cannot be followed. The first row word names the
-** build: whole, every (the cut that gives every library), shallow (the cut that
-** follows no import of a library) or cased (the cut that takes only a name
-** that ends with the plain suffix, in its case). Each seed runs; a failed seed prints
-** "seed <n>: ".
+** build: whole, or a cut. The cut every gives each library, and shallow follows
+** no import of a library. The cut cased takes only a name that ends with the
+** plain suffix, in its case. The cut forward reads no forward of a PE file,
+** bare adds no suffix to a name, and link keeps a link with no target.
+** Each seed runs; a failed seed prints "seed <n>: ".
 */
 #include <ctype.h>
 #include <stdio.h>
@@ -33,12 +34,14 @@ static const char *const BESIDE_REACH_NAMES[BESIDE_REACH_KINDS] = {
     "a needed library of no known format", "a module of no known format",
     "a library that the module does not need",
     "a PE file with delayed imports", "a Mach-O name under @rpath",
-    "a library whose suffix is not the plain one"
+    "a library whose suffix is not the plain one",
+    "a library named by a forward of the exports of a PE file",
+    "a library named with no suffix", "a library that is a relative link"
 };
 
 static uint64_t beside_seeds[BESIDE_SEEDS];
 static uint32_t beside_seed_count;
-static uint32_t beside_reach[BESIDE_REACH_KINDS];
+uint32_t beside_reach[BESIDE_REACH_KINDS];
 static char beside_base[400];
 
 static uint64_t next(uint64_t *rng)
@@ -175,6 +178,32 @@ static void mark_needed(beside_world_t *w, uint32_t from, uint32_t depth)
     }
 }
 
+/*
+** Writes library k of the folder. On Linux and macOS, a part of the libraries
+** are links to a file beside them that is no library, as a versioned library
+** is a link to the file of its version.
+*/
+static int write_library(const beside_world_t *w, const char *folder,
+    const char *path, uint32_t k, char names[][BESIDE_NAME], uint64_t seed)
+{
+#ifndef _WIN32
+    uint64_t rng = seed * 131 + k;
+    char target[32];
+    char whole[600];
+
+    if (k < w->libraries && next(&rng) % 4 == 0) {
+        beside_reach[BESIDE_REACH_LINK]++;
+        snprintf(target, sizeof(target), "v%u.bin", k);
+        snprintf(whole, sizeof(whole), "%s/%s", folder, target);
+        return (os_link_make(path, target) || beside_write(whole,
+            w->formats[k], names, w->counts[k], seed));
+    }
+#else
+    (void)folder;
+#endif
+    return (beside_write(path, w->formats[k], names, w->counts[k], seed));
+}
+
 static int write_file(const beside_world_t *w, const char *folder,
     uint32_t k, uint64_t seed)
 {
@@ -194,7 +223,7 @@ static int write_file(const beside_world_t *w, const char *folder,
     snprintf(path, sizeof(path), "%s/%s", folder, name);
     if (k >= w->libraries && k != BESIDE_MOST)
         return (beside_write(path, BESIDE_JUNK, names, 0, seed));
-    return (beside_write(path, w->formats[k], names, w->counts[k], seed));
+    return (write_library(w, folder, path, k, names, seed));
 }
 
 static int write_world(const beside_world_t *w, const char *from,
@@ -224,13 +253,18 @@ const char *beside_check(const beside_world_t *w, const char *copy, char *bad,
     const char *fault = f ? nullptr : "the folder of the copy does not list";
     unsigned k = BESIDE_MOST;
     char tail[16];
+    char path[700];
+    os_file_info_t info;
     bool every = w->format == BESIDE_JUNK || w->all;
 
     for (; !fault && name; name = os_folder_read_entry(f, &is_folder)) {
         if (!strcmp(name, "module.mod"))
             continue;
         snprintf(bad, size, "%s", name);
-        if (sscanf(name, "%*[sS]%u%15s", &k, tail) != 2 || k >= w->libraries)
+        snprintf(path, sizeof(path), "%s/%s", copy, name);
+        if (os_get_file_info(path, &info))
+            fault = "the copy holds a library that does not open";
+        else if (sscanf(name, "%*[sS]%u%15s", &k, tail) != 2 || k >= w->libraries)
             fault = "the copy holds a file that is no library of the folder";
         else if (!every && !w->needed[k])
             fault = "the copy holds a library that the module does not need";
@@ -332,15 +366,24 @@ static int run(int argc, char **argv)
     beside_give_t give = !strcmp(word, "every") ? beside_cut_give_beside
         : !strcmp(word, "shallow") ? beside_shallow_give_beside
         : !strcmp(word, "cased") ? beside_cased_give_beside
+        : !strcmp(word, "forward") ? beside_forward_give_beside
+        : !strcmp(word, "bare") ? beside_bare_give_beside
+        : !strcmp(word, "link") ? beside_link_give_beside
         : !strcmp(word, "whole") ? native_give_beside : nullptr;
     uint32_t held = 0;
     uint32_t k = 0;
     int damaged = 0;
 
     if (!give)
-        return (printf("FAIL: name the build: whole, every, shallow or "
-            "cased\n"), 1);
+        return (printf("FAIL: name the build: whole, every, shallow, "
+            "cased, forward, bare or link\n"), 1);
     memset(beside_reach, 0, sizeof(beside_reach));
+#ifdef _WIN32
+    beside_reach[BESIDE_REACH_LINK] = 1;
+#else
+    beside_reach[BESIDE_REACH_FORWARD] = 1;
+    beside_reach[BESIDE_REACH_BARE] = 1;
+#endif
     (void)os_folder_make(BESIDE_DIR);
     snprintf(beside_base, sizeof(beside_base), "%s/%llu", BESIDE_DIR,
         (unsigned long long)os_get_thread_id());

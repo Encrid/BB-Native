@@ -9,13 +9,19 @@
 
 #include "native_inside.h"
 
-#if defined(NATIVE_CUT_CASE) && !defined(NATIVE_TEST_BUILD)
+#if (defined(NATIVE_CUT_CASE) || defined(NATIVE_CUT_LINK)) \
+    && !defined(NATIVE_TEST_BUILD)
     #error NATIVE_CUT_* is for the test build of BB-Native only
 #endif
 #ifdef NATIVE_CUT_CASE
 constexpr bool NATIVE_CASED = true;
 #else
 constexpr bool NATIVE_CASED = false;
+#endif
+#ifdef NATIVE_CUT_LINK
+constexpr bool NATIVE_ANY_LINK = true;
+#else
+constexpr bool NATIVE_ANY_LINK = false;
 #endif
 
 #if defined(_WIN32)
@@ -57,9 +63,15 @@ bool native_give_one(const char *from, const char *folder, const char *name)
     char *source = native_join(from, name, &err);
     char *to = source ? native_join(folder, name, &err) : nullptr;
     os_file_info_t info;
-    bool given = to && (!os_get_file_info(to, &info)
-        || !os_file_link(source, to) || !native_copy_file(source, to));
+    bool given = to && !os_get_file_info(to, &info);
 
+    if (to && !given) {
+        given = !os_file_link(source, to)
+            && (NATIVE_ANY_LINK || !os_get_file_info(to, &info));
+        if (!given)
+            (void)os_path_remove(to);
+        given = given || !native_copy_file(source, to);
+    }
     free(source);
     free(to);
     return (given);
