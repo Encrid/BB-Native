@@ -1,0 +1,23 @@
+code = ["tests/seeds/**", "include/**", "tests/rule_world/**", "tests/cut.py", ".toolchain/config/**", ".toolchain/project.toml"]
+
+# The rule of the readers and the writers of a world: generated worlds with each kind of storage, lists, queries and observers against a model of the places that the world lays.
+[[case]]
+name = "the world rule"
+run = ["{out}/world-rule{exe}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64]
+claims = { status = 0 }
+rows = [
+    { name = "the-world-rule-holds-for-the-seeds", in = "whole", claims = { line = ["status 0"], has = ["the world rule held: ", "the world rule reached each kind of input"] }, false = "has" },
+    { name = "bridge_native_has-that-reads-the-bits-of-a-message-type-fails-the-world-rule", in = "has", claims = { line = ["status 1"], has = ["the world rule failed:", "kind 6"] }, false = "whole" },
+    { name = "bridge_native_resolve-that-reads-the-bits-of-a-message-type-fails-the-world-rule", in = "kept", claims = { line = ["status 1"], has = ["the world rule failed:", "kind 6"] }, false = "whole" },
+    { name = "the-row-cut-fails-the-world-rule", in = "row", claims = { line = ["status 1"], has = ["the world rule failed:"] }, false = "whole" },
+    { name = "the-id-cut-fails-the-world-rule", in = "id", claims = { line = ["status 1"], has = ["the world rule failed:"] }, false = "whole" },
+    { name = "the-trigger-cut-fails-the-world-rule", in = "trigger", claims = { line = ["status 1"], has = ["the world rule failed:"] }, false = "whole" },
+    { name = "the-span-cut-fails-the-world-rule", in = "span", claims = { line = ["status 1"], has = ["the world rule failed:"] }, false = "whole" },
+    { name = "the-turn-cut-fails-the-world-rule", in = "turn", claims = { line = ["status 1"], has = ["the world rule failed:"] }, false = "whole" },
+    { name = "the-next-cut-fails-the-world-rule", in = "next", claims = { line = ["status 1"], has = ["the world rule failed:"] }, false = "whole" },
+    { name = "the-count-cut-fails-the-world-rule", in = "count", claims = { line = ["status 1"], has = ["the world rule failed:"] }, false = "whole" },
+    { name = "the-heap-cut-fails-the-world-rule", in = "heap", claims = { line = ["status 1"], has = ["the world rule failed:"] }, false = "whole" },
+    { name = "the-removed-cut-fails-the-world-rule", in = "removed", claims = { line = ["status 1"], has = ["the world rule failed:"] }, false = "whole" },
+    { name = "the-place-cut-fails-the-world-rule", in = "place", claims = { line = ["status 1"], has = ["the world rule failed:"] }, false = "whole" },
+]

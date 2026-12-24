@@ -22,7 +22,7 @@ static inline uint32_t bridge_native_resolve_kept(const bridge_api_t *api,
         bridge_native_fail(api, BRIDGE_NATIVE_CHECK_ID);
     if (kind == BRIDGE_SPARSE_SET)
         cell = bridge_native_get_shared(api, base, index);
-    else if (bridge_native_is_present(api, base, index))
+    else if (base && bridge_native_is_present(api, base, index))
         cell = base + index * stride;
     return (cell ? cell + c->field : 0);
 }

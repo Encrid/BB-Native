@@ -19,8 +19,9 @@ For each other slot, `bridge_native_resolve_kept(api, c, kind, stride)` gives th
 - A singleton: its value, which must exist. The cell can hold any id.
 - A sparse set: the cell of the id in the index of the set, which must not be 0.
 - A direct-indexed component: the cell of the id, whose bit of presence must be set.
+- A message: no cell, thus the offset is 0.
 
-For a sparse set and a direct-indexed component, the cell holds the whole id. An id that is not alive fails `BRIDGE_NATIVE_CHECK_ID`.
+For a sparse set, a direct-indexed component and a message, the cell holds the whole id. An id that is not alive fails `BRIDGE_NATIVE_CHECK_ID`.
 An offset of 0 fails `BRIDGE_NATIVE_CHECK_KEPT`.
 
 ## Functions
