@@ -687,6 +687,22 @@ sources = ["include/bridge_native_resolve.h"]
 flags = ["if (!c->ab || !bridge_native_is_alive(api, c->ab))", "if (!c->ab || (uint32_t)c->ab >= bridge_native_get_header(api)->entities)"]
 
 [[modules]]
+name = "cut_world_zero"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_resolve.h"]
+flags = ["if (!c->ab || ", "if ("]
+
+[[modules]]
+name = "cut_world_live"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_locate.h"]
+flags = ["id != 0 && ", ""]
+
+[[modules]]
 name = "cut_world_trigger"
 kind = "cut"
 test = true
@@ -757,8 +773,8 @@ test = true
 folder = ""
 sources = ["tests/rule_world/*.c"]
 include = ["{bridge}/include", "include", "tests/rule_world", "{toolchain}/runtime", "tests/seeds"]
-defines = ['CUT_WORLD_HAS="cut_world_has.h"', 'CUT_WORLD_KEPT="cut_world_kept.h"', 'CUT_WORLD_ROW="cut_world_row.h"', 'CUT_WORLD_ID="cut_world_id.h"', 'CUT_WORLD_TRIGGER="cut_world_trigger.h"', 'CUT_WORLD_SPAN="cut_world_span.h"', 'CUT_WORLD_TURN="cut_world_turn.h"', 'CUT_WORLD_NEXT="cut_world_next.h"', 'CUT_WORLD_COUNT="cut_world_count.h"', 'CUT_WORLD_HEAP="cut_world_heap.h"', 'CUT_WORLD_REMOVED="cut_world_removed.h"', 'CUT_WORLD_PLACE="cut_world_place.h"']
-inputs = ["{out}/cuts/cut_world_has.h", "{out}/cuts/cut_world_kept.h", "{out}/cuts/cut_world_row.h", "{out}/cuts/cut_world_id.h", "{out}/cuts/cut_world_trigger.h", "{out}/cuts/cut_world_span.h", "{out}/cuts/cut_world_turn.h", "{out}/cuts/cut_world_next.h", "{out}/cuts/cut_world_count.h", "{out}/cuts/cut_world_heap.h", "{out}/cuts/cut_world_removed.h", "{out}/cuts/cut_world_place.h"]
+defines = ['CUT_WORLD_HAS="cut_world_has.h"', 'CUT_WORLD_KEPT="cut_world_kept.h"', 'CUT_WORLD_ROW="cut_world_row.h"', 'CUT_WORLD_ID="cut_world_id.h"', 'CUT_WORLD_ZERO="cut_world_zero.h"', 'CUT_WORLD_LIVE="cut_world_live.h"', 'CUT_WORLD_TRIGGER="cut_world_trigger.h"', 'CUT_WORLD_SPAN="cut_world_span.h"', 'CUT_WORLD_TURN="cut_world_turn.h"', 'CUT_WORLD_NEXT="cut_world_next.h"', 'CUT_WORLD_COUNT="cut_world_count.h"', 'CUT_WORLD_HEAP="cut_world_heap.h"', 'CUT_WORLD_REMOVED="cut_world_removed.h"', 'CUT_WORLD_PLACE="cut_world_place.h"']
+inputs = ["{out}/cuts/cut_world_has.h", "{out}/cuts/cut_world_kept.h", "{out}/cuts/cut_world_row.h", "{out}/cuts/cut_world_id.h", "{out}/cuts/cut_world_zero.h", "{out}/cuts/cut_world_live.h", "{out}/cuts/cut_world_trigger.h", "{out}/cuts/cut_world_span.h", "{out}/cuts/cut_world_turn.h", "{out}/cuts/cut_world_next.h", "{out}/cuts/cut_world_count.h", "{out}/cuts/cut_world_heap.h", "{out}/cuts/cut_world_removed.h", "{out}/cuts/cut_world_place.h"]
 flags = ["{system_defines}"]
 
 [[modules]]

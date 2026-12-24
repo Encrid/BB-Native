@@ -5,9 +5,10 @@
 */
 /*
 ** The world of the world rule, as Bridge lays it out: 13 types with each kind
-** of storage, 1 to 4 tables of 0 to 130 rows, lists in the row and in the
-** heap, queries and observers. The model keeps each place that it gives, so it
-** finds a value with no read of the header.
+** of storage, the table 0 with no row and no column, 1 to 4 tables of 0 to 130
+** rows, lists in the row and in the heap, queries and observers.
+** The model keeps each place that it gives, so it finds a value with no read of
+** the header.
 */
 #include <string.h>
 
@@ -62,7 +63,10 @@ static void mark(uint32_t at, uint32_t len)
         w.shared[at + i] = (uint8_t)(i * 7 + at);
 }
 
-/* Draws 0 to 2 lists at the end of a type, and gives its new size. */
+/*
+** Draws 0 to 2 lists at the end of a type, and gives its new size. The size of a
+** type with a list is a multiple of 8, as the heads of the lists need it.
+*/
 static uint32_t draw_lists(world_type_t *t, uint32_t size)
 {
     world_list_t *l;
@@ -75,7 +79,7 @@ static uint32_t draw_lists(world_type_t *t, uint32_t size)
         l->room = next(5);
         size = l->field + 8 + l->room * l->item;
     }
-    return (size);
+    return (t->list_count ? (size + 7u) & ~7u : size);
 }
 
 /* Draws the 13 types, in a turned order. The first 5 are tags. */
@@ -99,33 +103,53 @@ static void draw_types(void)
     }
 }
 
-/* Draws the entities, and gives each row 1 of them, in a shuffled order. */
+/*
+** Draws an entity that no row holds, as Bridge shows it: the index 0 or an index
+** that no entity had, with the generation 0, the index of a dead entity, or a
+** live entity with no component of a table.
+*/
+static world_entity_t draw_apart(uint32_t index)
+{
+    uint32_t pick = next(4);
+    uint32_t generation = 1 + next(3);
+
+    if (!index || !pick)
+        return ((world_entity_t){ 0 });
+    if (pick == 1)
+        return ((world_entity_t){ .generation = UINT32_MAX });
+    return ((world_entity_t){ .generation = generation, .lives = true });
+}
+
+/*
+** Draws the entities, and gives each row 1 of them, in a shuffled order. No row
+** has the index 0.
+*/
 static void draw_entities(void)
 {
     static const uint32_t ROWS[] = { 0, 1, 2, 63, 64, 65, 128, WORLD_ROWS };
     uint32_t index[WORLD_ENTITIES];
-    uint32_t used = 0;
+    uint32_t used = 1;
     uint32_t pick;
 
-    w.tables = 1 + next(WORLD_TABLES);
+    w.tables = 2 + next(WORLD_TABLES - 1);
     w.entities = 8;
-    for (uint32_t t = 0; t < w.tables; t++) {
+    w.rows[0] = 0;
+    for (uint32_t t = 1; t < w.tables; t++) {
         w.rows[t] = ROWS[next(8)];
         w.entities += w.rows[t];
     }
     for (uint32_t i = 0; i < w.entities; i++) {
-        pick = next(i + 1);
+        pick = i ? 1 + next(i) : 0;
         index[i] = i;
         index[i] = index[pick];
         index[pick] = i;
-        w.e[i] = (world_entity_t){ .generation = 1 + next(3) };
+        w.e[i] = draw_apart(i);
     }
     for (uint32_t t = 0; t < w.tables; t++)
         for (uint32_t r = 0; r < w.rows[t]; r++) {
             w.held[t][r] = index[used++];
-            w.e[w.held[t][r]].table = t;
-            w.e[w.held[t][r]].row = r;
-            w.e[w.held[t][r]].lives = true;
+            w.e[w.held[t][r]] = (world_entity_t){ 1 + next(3), t, r, true,
+                { 0 } };
         }
 }
 
@@ -149,7 +173,10 @@ static void lay_bits(uint32_t t, uint32_t s, uint32_t column)
     put_shared(column - 12, count);
 }
 
-/* Lays the column of a type in a table, or none. A tag has no bytes. */
+/*
+** Lays the column of a type in a table, or none. A tag has no bytes, and the
+** table 0 has no column.
+*/
 static uint32_t lay_column(uint32_t t, uint32_t s)
 {
     const world_type_t *type = &w.types[s];
@@ -157,7 +184,7 @@ static uint32_t lay_column(uint32_t t, uint32_t s)
     uint32_t pick = next(4);
     uint32_t column;
 
-    if ((type->kind != BRIDGE_TABLE && type->kind != BRIDGE_TOGGLE) || !pick)
+    if (!t || (type->kind != BRIDGE_TABLE && type->kind != BRIDGE_TOGGLE) || !pick)
         return (0);
     if (type->kind == BRIDGE_TABLE && !type->stride)
         return (BRIDGE_CARRIED);

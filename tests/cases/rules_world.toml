@@ -12,6 +12,8 @@ rows = [
     { name = "bridge_native_resolve-that-reads-the-bits-of-a-message-type-fails-the-world-rule", in = "kept", claims = { line = ["status 1"], has = ["the world rule failed:", "kind 6"] }, false = "whole" },
     { name = "the-row-cut-fails-the-world-rule", in = "row", claims = { line = ["status 1"], has = ["the world rule failed:"] }, false = "whole" },
     { name = "the-id-cut-fails-the-world-rule", in = "id", claims = { line = ["status 1"], has = ["the world rule failed:"] }, false = "whole" },
+    { name = "the-zero-cut-fails-the-world-rule", in = "zero", claims = { line = ["status 1"], has = ["the world rule failed:"] }, false = "whole" },
+    { name = "the-live-cut-fails-the-world-rule", in = "live", claims = { line = ["status 1"], has = ["the world rule failed:"] }, false = "whole" },
     { name = "the-trigger-cut-fails-the-world-rule", in = "trigger", claims = { line = ["status 1"], has = ["the world rule failed:"] }, false = "whole" },
     { name = "the-span-cut-fails-the-world-rule", in = "span", claims = { line = ["status 1"], has = ["the world rule failed:"] }, false = "whole" },
     { name = "the-turn-cut-fails-the-world-rule", in = "turn", claims = { line = ["status 1"], has = ["the world rule failed:"] }, false = "whole" },

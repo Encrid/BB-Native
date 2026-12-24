@@ -3,7 +3,7 @@
 This header reads the components a table does not keep, through real pointers from the two bases.
 It covers a singleton, a direct-indexed component, a sparse set, the bits of a toggle, and an observer's list.
 
-Except for the list, these functions check nothing. The slot must be a type of that storage, and the base must be a column with toggles.
+Except for the list, and the null of `bridge_native_get_single`, these functions check nothing. The slot must be a type of that storage, and the base must be a column with toggles, or the cells of a direct-indexed component.
 
 ## Functions
 

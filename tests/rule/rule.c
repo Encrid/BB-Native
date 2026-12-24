@@ -164,7 +164,8 @@ static bool seed_holds(const rule_build_t *b, uint64_t seed)
 ** row at the first row, column the header without the check that the table
 ** has a column of the type, field the header with a sum of 32 bits for the
 ** field and the width, table the header without the check of the table, and
-** row the header that refuses a span that ends at the last row.
+** row the header that refuses a span that ends at the last row. Each seed runs
+** for the whole build, and a cut stops at its first failed one.
 */
 static int run(int argc, char **argv)
 {
@@ -178,16 +179,18 @@ static int run(int argc, char **argv)
     };
     const rule_build_t *b = nullptr;
     uint32_t held = 0;
+    bool whole;
 
     for (uint32_t k = 0; argc > 1 && k < sizeof(names) / sizeof(*names); k++)
         if (!strcmp(argv[1], names[k]))
             b = builds[k];
     if (!b)
         return (printf("FAIL: give the name of a build\n"), 1);
+    whole = b == &RULE_WHOLE;
     memset(rule_reach, 0, sizeof(rule_reach));
-    for (uint32_t k = 0; k < seeds.count; k++)
+    for (uint32_t k = 0; k < seeds.count && (whole || held == k); k++)
         held += seed_holds(b, seeds.at[k]);
-    if (rule_missed())
+    if (whole && rule_missed())
         held = 0;
     printf("the column rule %s for the %s build: %u seeds hold of %u\n",
         held == seeds.count ? "held" : "failed", argv[1], held, seeds.count);
