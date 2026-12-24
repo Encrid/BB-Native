@@ -68,7 +68,7 @@ enum {
     REACH_GET = REACH_HAS_NOT + BRIDGE_MESSAGE + 1,
     REACH_GET_MESSAGE = REACH_GET + BRIDGE_MESSAGE, REACH_IN_ROW,
     REACH_IN_HEAP, REACH_OVER, REACH_WORDS, REACH_ALL_ON, REACH_NONE_ON,
-    REACH_FAR_TERM, REACH_KINDS
+    REACH_FAR_TERM, REACH_ZERO, REACH_NEVER, REACH_APART, REACH_KINDS
 };
 
 typedef struct {
@@ -126,7 +126,10 @@ static uint32_t near(uint32_t count)
     return (pick < 5 ? limits[pick] : some);
 }
 
-/* Draws an id: of a live entity, stale, of no entity, past the index, or 0. */
+/*
+** Draws an id: of a live entity, stale, a number that is no id, past the index,
+** of an index that no row holds, or 0.
+*/
 static uint64_t draw_id(void)
 {
     uint32_t pick = next(12);
@@ -135,26 +138,30 @@ static uint64_t draw_id(void)
     uint32_t r = next(WORLD_ROWS);
     uint64_t gen;
 
-    if (w.rows[t])
+    if (pick != 4 && w.rows[t])
         i = w.held[t][r % w.rows[t]];
     gen = w.e[i].generation;
     if (pick == 0)
         return (0);
     if (pick == 1)
         return (gen << 32 | (w.entities + r));
-    if (pick == 2 || !w.e[i].lives)
+    if (pick == 2)
         return ((gen ^ 4u) << 32 | i);
     if (pick == 3)
         return (i);
     return (gen << 32 | i);
 }
 
-/* The model of an id: its entity, or null when it names no live one. */
+/*
+** The model of an id: the entry of its index with the same generation, or null.
+** Bridge gives no id with the generation 0, and an index that no entity had shows
+** that generation. So the entry of such a number is found, with no value.
+*/
 static const world_entity_t *find(uint64_t id)
 {
     uint32_t i = (uint32_t)id;
 
-    if (i >= w.entities || !w.e[i].lives || w.e[i].generation != id >> 32)
+    if (i >= w.entities || w.e[i].generation != id >> 32)
         return (nullptr);
     return (&w.e[i]);
 }
@@ -239,7 +246,7 @@ static uint32_t model_cell(void)
             return (check);
         e = &w.e[w.held[o.table][o.row]];
     }
-    if (kind != BRIDGE_SINGLETON && !e)
+    if (kind != BRIDGE_SINGLETON && (!e || (!in_tables(kind) && !o.id)))
         return (BRIDGE_NATIVE_CHECK_ID);
     at = kind == BRIDGE_SINGLETON ? w.kept[o.c.slot] : e->place[o.c.slot];
     reach[REACH_GET + kind] += kind == BRIDGE_MESSAGE || at;
@@ -296,7 +303,10 @@ static void draw_entity(void)
     o.c.slot = next(WORLD_TYPES);
     e = find(o.id);
     if (o.fn == F_ALIVE || o.fn == F_LIVE)
-        o.want = e != nullptr;
+        o.want = e && (o.id || o.fn == F_ALIVE);
+    reach[REACH_ZERO] += !o.id;
+    reach[REACH_NEVER] += e && o.id && !e->generation;
+    reach[REACH_APART] += e && e->lives && !e->table;
     if (o.fn == F_LOCATION)
         o.want = e ? BRIDGE_NATIVE_AT(e->table, e->row) : UINT64_MAX;
     if (o.fn == F_VALUE && e && in_tables(w.types[o.c.slot].kind))
@@ -407,7 +417,7 @@ static void draw_head(void)
 static void draw_list(void)
 {
     const world_type_t *t;
-    uint32_t index = (uint32_t)o.id;
+    uint32_t index;
     uint32_t have;
     uint32_t count;
     uint32_t items;
@@ -741,6 +751,7 @@ static const world_build_t *find_build(const char *name)
         const world_build_t *build;
     } BUILDS[] = { { "whole", &WORLD_WHOLE }, { "has", &WORLD_HAS },
         { "kept", &WORLD_KEPT }, { "row", &WORLD_ROW }, { "id", &WORLD_ID },
+        { "zero", &WORLD_ZERO }, { "live", &WORLD_LIVE },
         { "trigger", &WORLD_TRIGGER }, { "span", &WORLD_SPAN },
         { "turn", &WORLD_TURN }, { "next", &WORLD_NEXT },
         { "count", &WORLD_COUNT }, { "heap", &WORLD_HEAP },
@@ -752,9 +763,11 @@ static const world_build_t *find_build(const char *name)
     return (nullptr);
 }
 
+/* Runs each seed for the whole build. A cut stops at its first failed seed. */
 static int run(int argc, char **argv)
 {
     const world_build_t *b = argc > 1 ? find_build(argv[1]) : nullptr;
+    bool whole = b == &WORLD_WHOLE;
     uint32_t held = 0;
     bool good;
 
@@ -763,9 +776,9 @@ static int run(int argc, char **argv)
     memset(reach, 0, sizeof(reach));
     memset(reach_pass, 0, sizeof(reach_pass));
     memset(reach_check, 0, sizeof(reach_check));
-    for (uint32_t k = 0; k < seeds.count; k++)
+    for (uint32_t k = 0; k < seeds.count && (whole || held == k); k++)
         held += seed_holds(b, seeds.at[k]);
-    good = !missed() && held == seeds.count;
+    good = !(whole && missed()) && held == seeds.count;
     printf("the world rule %s: %u seeds hold of %u\n",
         good ? "held" : "failed", held, seeds.count);
     return (good ? 0 : 1);
