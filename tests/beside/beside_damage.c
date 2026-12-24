@@ -28,6 +28,16 @@ typedef struct {
     enum beside_expect expect;
 } beside_damaged_t;
 
+/*
+** A forward names a file that ends with .dll, so on Linux and macOS it names
+** no library of the folder, and the module needs only the first one.
+*/
+#ifdef _WIN32
+constexpr enum beside_expect BESIDE_SUFFIXED = BESIDE_NEEDS;
+#else
+constexpr enum beside_expect BESIDE_SUFFIXED = BESIDE_FIRST;
+#endif
+
 static const beside_damaged_t BESIDE_CASES[] = {
     { BESIDE_PE, BESIDE_WHOLE, BESIDE_NEEDS },
     { BESIDE_PE, BESIDE_LONG, BESIDE_ALL },
@@ -51,7 +61,7 @@ static const beside_damaged_t BESIDE_CASES[] = {
     { BESIDE_PE, BESIDE_LONG_FORWARD, BESIDE_ALL },
     { BESIDE_PE, BESIDE_PATH_FORWARD, BESIDE_ALL },
     { BESIDE_PE, BESIDE_HIGH_FORWARD, BESIDE_ALL },
-    { BESIDE_PE, BESIDE_PART_FORWARD, BESIDE_NEEDS },
+    { BESIDE_PE, BESIDE_PART_FORWARD, BESIDE_SUFFIXED },
     { BESIDE_PE, BESIDE_LONG_BARE, BESIDE_ALL },
     { BESIDE_PE, BESIDE_END_TABLE, BESIDE_ALL },
     { BESIDE_ELF, BESIDE_WHOLE, BESIDE_NEEDS },

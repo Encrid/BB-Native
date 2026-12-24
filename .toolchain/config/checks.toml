@@ -43,7 +43,7 @@ path = "src/native_inside.h"
 line = 95
 col = 9
 side = "true"
-why = "A refused entry jumps out of the call, so no entry of that call comes after it. Only the cuts of the call rule, which do not jump, reach this side."
+why = "A refused entry jumps out of the call, so its thread makes no entry after it, and an entry of another thread is refused by the next check too. Only the cuts of the call rule, which do not jump, reach this side."
 
 [[branches.exception]]
 path = "src/native_siblings.c"
