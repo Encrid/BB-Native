@@ -12,7 +12,7 @@ import tempfile
 
 def opened(zig, folder, clean=lambda text: text):
     # clean gives the part of a text that the rule reads. The store keeps the whole text.
-    version = subprocess.run([zig, 'version'], capture_output=True, text=True).stdout.strip()
+    version = subprocess.run([zig, 'version'], capture_output=True, text=True, check=True).stdout.strip()
     folder.mkdir(parents=True, exist_ok=True)
     return {'zig': zig, 'version': version, 'folder': folder, 'clean': clean, 'ran': 0, 'read': 0}
 
