@@ -185,7 +185,7 @@ rows = [
 
 [[case]]
 name = "native-direct-macos"
-targets = ["aarch64-macos", "x86_64-macos"]
+targets = ["aarch64-macos"]
 run = ["{out}/native-direct{exe}"]
 env = { TEST_COPIES = "{case}/copies" }
 claims = { status = 0 }

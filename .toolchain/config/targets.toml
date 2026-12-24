@@ -30,14 +30,6 @@ system_libraries = ["-lm", "-lpthread", "-ldl"]
 bridge_sha256 = "3b945076555615a51c15efd0b99062a2f7f949af70d9456160a3f1ce176e8adc"
 bridge_os_sha256 = "ea4741ee01e57b17b4b171036ca099d36603e3a88306578344131362992cb9fd"
 
-[targets.x86_64-macos]
-system_defines = ["-D_DARWIN_C_SOURCE"]
-helper_name = ["-Wl,-install_name,@rpath/nhelper.dylib"]
-beside = ["-Wl,-rpath,@loader_path"]
-system_libraries = []
-bridge_sha256 = "87ba771dec9e564d327e2b5fde0a6073a0bf50a6582f8fb9a2e362d3a39b593c"
-bridge_os_sha256 = "a8060f7dbf3137f9a89833df80bd38cf6598d7325db23b9cc6458656bc4b4e3f"
-
 [targets.aarch64-windows-gnu]
 system_defines = []
 helper_name = []
