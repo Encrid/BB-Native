@@ -23,9 +23,20 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef _WIN32
+    #include <process.h>
+#else
+    #include <unistd.h>
+#endif
 
 #include "beside.h"
 #include "rows.h"
+
+#ifdef _WIN32
+    #define BESIDE_PROCESS _getpid()
+#else
+    #define BESIDE_PROCESS getpid()
+#endif
 
 static const char *const BESIDE_REACH_NAMES[BESIDE_REACH_KINDS] = {
     "a module in the PE format", "a module in the ELF format",
@@ -411,8 +422,8 @@ static int run(int argc, char **argv)
     beside_reach[BESIDE_REACH_BARE] = 1;
 #endif
     (void)os_folder_make(BESIDE_DIR);
-    snprintf(beside_base, sizeof(beside_base), "%s/%llu", BESIDE_DIR,
-        (unsigned long long)os_get_thread_id());
+    snprintf(beside_base, sizeof(beside_base), "%s/%d", BESIDE_DIR,
+        (int)BESIDE_PROCESS);
     (void)os_folder_make(beside_base);
     for (; k < beside_seed_count && (whole || held == k); k++)
         held += !run_seed(beside_seeds[k], give);

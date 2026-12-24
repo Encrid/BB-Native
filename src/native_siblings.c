@@ -26,22 +26,21 @@ constexpr bool NATIVE_ANY_LINK = false;
 
 #if defined(_WIN32)
 constexpr char LIBRARY[] = ".dll";
-constexpr bool FOLDS = true;
 #elif defined(__APPLE__)
 constexpr char LIBRARY[] = ".dylib";
-constexpr bool FOLDS = true;
 #else
 constexpr char LIBRARY[] = ".so";
-constexpr bool FOLDS = false;
 #endif
 
 bool native_same_name(const char *a, const char *b)
 {
-    while (FOLDS && !NATIVE_CASED && *a
+#if defined(_WIN32) || defined(__APPLE__)
+    while (!NATIVE_CASED && *a
         && tolower((unsigned char)*a) == tolower((unsigned char)*b)) {
         a++;
         b++;
     }
+#endif
     return (!strcmp(a, b));
 }
 
