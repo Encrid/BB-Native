@@ -37,3 +37,18 @@ why = "The probe of BRIDGE_FUNC pastes the name of an export, and the exports in
 rule = "H3"
 path = "include/bridge_module.h"
 why = "BRIDGE_FUNC defines an export and the start of its function, as the export macros of the module API do."
+
+[[branches.exception]]
+path = "src/native_inside.h"
+line = 95
+col = 9
+side = "true"
+why = "A refused entry jumps out of the call, so no entry of that call comes after it. Only the cuts of the call rule, which do not jump, reach this side."
+
+[[branches.exception]]
+path = "src/native_siblings.c"
+line = 70
+col = 36
+side = "false"
+system = "windows"
+why = "A link with no target is a link of the folder of the source. Windows makes one only with the rights of an administrator, so the rule makes links on the other systems only."

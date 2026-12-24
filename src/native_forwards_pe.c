@@ -27,10 +27,14 @@ constexpr uint32_t PE_BLOCK = 256;
 
 void native_add_suffix(native_imports_t *im)
 {
-    char *name = im->count ? im->names[im->count - 1] : nullptr;
-    size_t len = name ? strlen(name) : 0;
+    char *name;
+    size_t len;
 
-    if (im->full || !name || strchr(name, '.') || NATIVE_BARE)
+    if (im->full || NATIVE_BARE)
+        return;
+    name = im->names[im->count - 1];
+    len = strlen(name);
+    if (strchr(name, '.'))
         return;
     im->full = len + sizeof(".dll") > NATIVE_IMPORT_NAME;
     if (!im->full)

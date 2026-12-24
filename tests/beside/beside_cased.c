@@ -9,6 +9,7 @@
 ** ends with the plain suffix, in its case.
 */
 #define NATIVE_TEST_BUILD 1
+#define BESIDE_AS(name) beside_cased_##name
 #define NATIVE_CUT_CASE 1
 #define native_give_beside beside_cased_give_beside
 #define native_give_all beside_cased_give_all
@@ -18,6 +19,7 @@
 #define native_read_one beside_cased_read_one
 #define native_wanted_at beside_cased_wanted_at
 
+#include "beside_files.h"
 #include "src/native_beside.c"
 #include "src/native_siblings.c"
 #include "src/native_wanted.c"
