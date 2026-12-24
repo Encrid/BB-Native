@@ -15,7 +15,7 @@ kind = "program"
 test = true
 folder = ""
 sources = ["src/*.c", "tests/beside/*.c"]
-include = ["{bridge}/include", "src", "include", "{bridge_os}/include", "tests/beside", "{toolchain}/runtime"]
+include = ["{bridge}/include", "src", "include", "{bridge_os}/include", "tests/beside", "{root}", "{toolchain}/runtime"]
 defines = ['BESIDE_DIR="{out}/beside"']
 flags = ["{system_defines}", "{system_libraries}"]
 link = ["{bridge_os}/os.a"]

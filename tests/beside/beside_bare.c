@@ -20,8 +20,8 @@
 #define native_pe_forwards beside_bare_pe_forwards
 #define native_add_suffix beside_bare_add_suffix
 
-#include "../../src/native_beside.c"
-#include "../../src/native_wanted.c"
-#include "../../src/native_imports.c"
-#include "../../src/native_imports_pe.c"
-#include "../../src/native_forwards_pe.c"
+#include "src/native_beside.c"
+#include "src/native_wanted.c"
+#include "src/native_imports.c"
+#include "src/native_imports_pe.c"
+#include "src/native_forwards_pe.c"

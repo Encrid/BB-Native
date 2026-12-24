@@ -12,4 +12,4 @@
 #define NATIVE_CUT_SHALLOW 1
 #define native_give_beside beside_shallow_give_beside
 
-#include "../../src/native_beside.c"
+#include "src/native_beside.c"

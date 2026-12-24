@@ -752,7 +752,7 @@ kind = "program"
 test = true
 folder = ""
 sources = ["src/native_allocate.c", "src/native_ask.c", "src/native_check.c", "src/native_func.c", "src/native_load.c", "src/native_phase.c", "src/native_resize.c", "src/native_send.c", "tests/nest/*.c"]
-include = ["{bridge}/include", "src", "include", "{bridge_os}/include", "tests/nest", "{toolchain}/runtime", "tests/seeds"]
+include = ["{bridge}/include", "src", "include", "{bridge_os}/include", "tests/nest", "{root}", "{toolchain}/runtime", "tests/seeds"]
 defines = ['CUT_ENTER_THREAD="cut_enter_thread.h"', 'CUT_ENTER_UNSET="cut_enter_unset.h"', 'CUT_FAIL_LAST="cut_fail_last.h"', 'CUT_DEFINE_SPACE="cut_define_space.h"', 'CUT_CALL_LATE="cut_call_late.h"', 'CUT_DEFINE_NAME="cut_define_name.h"', 'CUT_FAIL_KNOWN="cut_fail_known.h"']
 inputs = ["{out}/cuts/cut_enter_thread.h", "{out}/cuts/cut_enter_unset.h", "{out}/cuts/cut_fail_last.h", "{out}/cuts/cut_define_space.h", "{out}/cuts/cut_call_late.h", "{out}/cuts/cut_define_name.h", "{out}/cuts/cut_fail_known.h"]
 flags = ["{system_defines}", "{system_libraries}"]
