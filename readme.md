@@ -39,7 +39,9 @@ The library is `bridge_native.dll`, `bridge_native.so` or `bridge_native.dylib`.
 
 The backend needs 1 setting, `copies`: the path of a folder, as a text. The backend makes the folder if it is not there.
 For each load and each reload, the backend makes the folder `<generation>` in it. It writes a copy of the library there under its own name, and opens it.
-Beside the copy, it makes a hard link of each library of the folder of the library. So the loader finds a runtime such as SDL3.
+
+Beside the copy, it makes a hard link of each library beside the module that the loader needs, also through another library. So the loader finds a runtime such as SDL3.
+When it cannot follow what a library needs, it links each library of the folder: `docs/intern/native_beside.c.md`.
 
 It gives no other file, since the loader needs only the libraries. A module that reads a file of that folder gets its path from the host, for example in a setting.
 
@@ -84,6 +86,8 @@ The backend writes one of these reasons when it refuses. Angle brackets mark a p
 - `cannot open the library '<path>'`, also when the library does not read or its copy does not write
 - `an adopted block has no address: its pointer is null`
 - `out of memory: there was none for <what>`
+
+It also refuses a header of another size, and a memory that it does not know: `docs/extern/bridge_native_api.h.md`, *The size of the header*.
 
 Bridge puts each reason into a record of its own, at a load and at a reload: https://github.com/Encrid/Bridge/blob/v0.9.0/docs/extern/bridge.h.md#messages.
 
