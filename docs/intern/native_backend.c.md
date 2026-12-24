@@ -14,7 +14,7 @@ The instances of one image share the globals of its library. `instance_copy` thu
 
 ## What the library exports
 
-The library compiles its sources with `-fvisibility=hidden`, and links `os.a` of mosl v0.9.1, which hides each function of the layer.
+The library compiles its sources with `-fvisibility=hidden`, and links `os.a` of mosl v0.9.2, which hides each function of the layer.
 So the library exports only the 20 functions that `BACKEND_EXPORT` marks. `tests/exports/exports.toml` lists them.
 The cases of `tests/cases/exports.toml` read the exports of the built library on each target, and claim that they equal the list.
 No other binary can bind to a function inside the library.
