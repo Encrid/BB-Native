@@ -14,9 +14,9 @@
     #error NATIVE_CUT_* is for the test build of BB-Native only
 #endif
 #ifdef NATIVE_CUT_LENGTH
-constexpr bool NATIVE_LONGER = true;
+constexpr uint64_t NATIVE_LONGER = UINT64_MAX;
 #else
-constexpr bool NATIVE_LONGER = false;
+constexpr uint64_t NATIVE_LONGER = 0;
 #endif
 #ifdef NATIVE_CUT_HEADER_SIZE
 constexpr bool NATIVE_ANY_HEADER = true;
@@ -60,14 +60,12 @@ bool native_knows_header(const backend_memory_import_t *given,
     backend_err_t *err)
 {
     const backend_memory_t *p = given ? given->memory : nullptr;
-    uint64_t len = p ? p->len : 0;
+    uint64_t len = p ? p->len | NATIVE_LONGER : 0;
     uint32_t size = 0;
     uint32_t needs = sizeof(bridge_header_t);
 
     if (given && !p)
         return (refuse_memory(given, err));
-    if (NATIVE_LONGER && p)
-        len = UINT64_MAX;
     if (p && len >= needs)
         memcpy(&size, (const uint8_t *)p->ptr
             + offsetof(bridge_header_t, size), sizeof(size));

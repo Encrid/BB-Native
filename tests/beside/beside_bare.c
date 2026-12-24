@@ -9,6 +9,7 @@
 ** stays as it is.
 */
 #define NATIVE_TEST_BUILD 1
+#define BESIDE_AS(name) beside_bare_##name
 #define NATIVE_CUT_BARE 1
 #define native_give_beside beside_bare_give_beside
 #define native_read_one beside_bare_read_one
@@ -20,6 +21,7 @@
 #define native_pe_forwards beside_bare_pe_forwards
 #define native_add_suffix beside_bare_add_suffix
 
+#include "beside_files.h"
 #include "src/native_beside.c"
 #include "src/native_wanted.c"
 #include "src/native_imports.c"

@@ -90,6 +90,19 @@ static int pe_way(const beside_file_t *file, uint32_t k)
     return (beside_way(beside_names[k], file->seed, k));
 }
 
+/* The text of the forwards that a damage adds, or nullptr if it adds none. */
+static const char *pe_forward(enum beside_damage damage)
+{
+    static char text[301];
+
+    memset(text, 'a', sizeof(text) - 1);
+    return (damage == BESIDE_FLOOD || damage == BESIDE_FAR_FORWARD ? "gone.f"
+        : damage == BESIDE_LONG_FORWARD ? text
+        : damage == BESIDE_PATH_FORWARD ? "x/s0.f"
+        : damage == BESIDE_HIGH_FORWARD ? "\xe9.f"
+        : damage == BESIDE_PART_FORWARD ? "s.f" : nullptr);
+}
+
 /*
 ** Writes the table of exports at a place: 1 function of the file, then 1
 ** forward for each import of way 1. It gives the end of the table.
@@ -98,11 +111,13 @@ static size_t pe_exports(const beside_file_t *file, uint32_t count, size_t at)
 {
     size_t text = at + 40 + 4;
     uint32_t functions = 1;
-    uint32_t flood = file->damage == BESIDE_FLOOD ? NATIVE_FORWARDS + 1 : 0;
+    enum beside_damage d = file->damage;
+    const char *forward = pe_forward(d);
+    uint32_t more = d == BESIDE_FLOOD ? NATIVE_FORWARDS + 1 : forward ? 2 : 0;
 
     for (uint32_t k = 0; k < count; k++)
         text += pe_way(file, k) == 1 ? 4 : 0;
-    text += 4ull * flood;
+    text += 4ull * more;
     put32(at + 40, 0x1000);
     for (uint32_t k = 0; k < count; k++) {
         if (pe_way(file, k) != 1)
@@ -113,16 +128,20 @@ static size_t pe_exports(const beside_file_t *file, uint32_t count, size_t at)
             ? strlen(beside_names[k]) : strcspn(beside_names[k], ".")),
             beside_names[k], k) + 1;
     }
-    while (functions <= flood)
-        put32(at + 40 + 4ull * functions++, 0x1000 + (uint32_t)(text - 0x200));
-    if (flood)
-        text += (size_t)snprintf((char *)beside_bytes + text, BESIDE_NAME,
-            "gone.f") + 1;
-    put32(at + 20, functions);
-    put32(at + 28, 0x1000 + (uint32_t)(at + 40 - 0x200));
+    while (functions <= more)
+        put32(at + 40 + 4ull * functions++, d == BESIDE_FAR_FORWARD
+            ? 0x10'0000 : 0x1000 + (uint32_t)(text - 0x200));
+    if (forward) {
+        memcpy(beside_bytes + text, forward, strlen(forward) + 1);
+        text += strlen(forward) + 1;
+    }
+    put32(at + 20, d == BESIDE_NO_FUNCTIONS ? 0 : functions);
+    put32(at + 28, d == BESIDE_FAR_FUNCTIONS ? 0x10
+        : 0x1000 + (uint32_t)(at + 40 - 0x200));
     put32(0x58 + 112, file->damage == BESIDE_FAR_EXPORT ? 0x10
         : 0x1000 + (uint32_t)(at - 0x200));
-    put32(0x58 + 116, (uint32_t)(text - at));
+    put32(0x58 + 116, d == BESIDE_FAR_FORWARD ? 0x20'0000
+        : (uint32_t)(text - at));
     return (text);
 }
 
@@ -171,10 +190,17 @@ static size_t write_pe(const beside_file_t *file, uint32_t count)
             *strrchr(name, '.') = '\0';
         if (d == BESIDE_HIGH_BYTE && !k)
             name[0] = (char)0xe9;
+        if (d == BESIDE_LONG_BARE && !k) {
+            memset(beside_bytes + text, 'b', NATIVE_IMPORT_NAME - 3);
+            text += NATIVE_IMPORT_NAME - 2;
+            continue;
+        }
         memcpy(beside_bytes + text, name, strlen(name) + 1);
         text += strlen(name) + 1;
     }
     text = pe_exports(file, count, text);
+    if (d == BESIDE_END_TABLE)
+        put32(0x58 + 112 + 8, 0x1000 + (uint32_t)(text - 0x204));
     pe_section(text, d);
     beside_end = text;
     return (text);

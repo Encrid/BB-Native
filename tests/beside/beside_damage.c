@@ -6,12 +6,13 @@
 /*
 ** The damaged modules of the beside rule. A folder holds 4 libraries, a file
 ** that is no library and a folder. Its module imports the first 2 libraries,
-** and each input damages the module: a cut at each 16th length and at its
+** and each input damages the module: a cut at each 8th length, at 4 and at its
 ** last byte, 1 field of its format, or more names than the reader keeps. The
 ** rule: a module that the readers cannot follow gets each library, and a
 ** module whose rarer form is whole gets exactly what it needs. A module whose
 ** path cannot be opened, and a chain that names more than NATIVE_IMPORTS
-** libraries, also get each library. A failed input prints "damage <n>: ".
+** libraries, also get each library. A folder that is not there gets nothing, and
+** gives nothing. A failed input prints "damage <n>: ".
 */
 #include <stdio.h>
 #include <string.h>
@@ -44,6 +45,15 @@ static const beside_damaged_t BESIDE_CASES[] = {
     { BESIDE_PE, BESIDE_HIGH_BYTE, BESIDE_ALL },
     { BESIDE_PE, BESIDE_FLOOD, BESIDE_ALL },
     { BESIDE_PE, BESIDE_SECTIONS, BESIDE_ALL },
+    { BESIDE_PE, BESIDE_NO_FUNCTIONS, BESIDE_NEEDS },
+    { BESIDE_PE, BESIDE_FAR_FUNCTIONS, BESIDE_ALL },
+    { BESIDE_PE, BESIDE_FAR_FORWARD, BESIDE_ALL },
+    { BESIDE_PE, BESIDE_LONG_FORWARD, BESIDE_ALL },
+    { BESIDE_PE, BESIDE_PATH_FORWARD, BESIDE_ALL },
+    { BESIDE_PE, BESIDE_HIGH_FORWARD, BESIDE_ALL },
+    { BESIDE_PE, BESIDE_PART_FORWARD, BESIDE_NEEDS },
+    { BESIDE_PE, BESIDE_LONG_BARE, BESIDE_ALL },
+    { BESIDE_PE, BESIDE_END_TABLE, BESIDE_ALL },
     { BESIDE_ELF, BESIDE_WHOLE, BESIDE_NEEDS },
     { BESIDE_ELF, BESIDE_LONG, BESIDE_ALL },
     { BESIDE_ELF, BESIDE_ELF32, BESIDE_ALL },
@@ -83,6 +93,8 @@ static int write_from(const char *from, bool wide)
         file.damage = BESIDE_WHOLE;
     }
     snprintf(path, sizeof(path), "%s/n0.txt", from);
+    failed = failed || beside_write(path, BESIDE_JUNK, beside_imports, 0, 0);
+    snprintf(path, sizeof(path), "%s/n", from);
     failed = failed || beside_write(path, BESIDE_JUNK, beside_imports, 0, 0);
     snprintf(path, sizeof(path), "%s/sub" BESIDE_LIBRARY, from);
     return (failed || os_folder_make(path));
@@ -124,7 +136,7 @@ static int cut_all(beside_give_t give, const char *root,
     size_t end = beside_end;
 
     file.damage = BESIDE_CUT;
-    for (size_t at = 0; !fault && at < end + 16; at += 16) {
+    for (size_t at = 0; !fault && at < end + 8; at += at < 8 ? 4 : 8) {
         file.cut = at < end ? at : end - 1;
         fault = run_input(give, root, &file, "module.mod", BESIDE_ALL);
     }
@@ -160,6 +172,31 @@ static int wide_and_long(beside_give_t give, const char *root)
     return (failed || fault != nullptr);
 }
 
+/* Gives to a folder that is not there, then from one that is not there. */
+static int nowhere(beside_give_t give, const char *root)
+{
+    char from[512];
+    char copy[512];
+    char none[512];
+    char bad[BESIDE_NAME];
+    beside_world_t w = { .format = BESIDE_PE };
+    os_file_info_t info;
+    int failed;
+
+    snprintf(from, sizeof(from), "%s/from", root);
+    snprintf(copy, sizeof(copy), "%s/copy", root);
+    snprintf(none, sizeof(none), "%s/none", root);
+    give(from, "module.mod", none);
+    failed = !os_get_file_info(none, &info);
+    (void)os_path_remove(copy);
+    failed |= os_folder_make(copy);
+    give(none, "module.mod", copy);
+    failed |= beside_check(&w, copy, bad, sizeof(bad)) != nullptr;
+    if (failed)
+        printf("damage: a folder that is not there got or gave a file\n");
+    return (failed);
+}
+
 /*
 ** Runs each damaged module. Gives 1 if one of them fails the rule.
 */
@@ -187,7 +224,7 @@ int beside_damaged(beside_give_t give, const char *base)
     }
     for (int f = BESIDE_PE; f <= BESIDE_MACHO; f++)
         failed |= cut_all(give, root, (enum beside_format)f);
-    failed |= wide_and_long(give, root);
+    failed |= wide_and_long(give, root) | nowhere(give, root);
     (void)os_path_remove(root);
     return (failed);
 }

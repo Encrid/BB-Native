@@ -50,7 +50,7 @@ static int elf_needed(native_imports_t *im, const native_elf_heads_t *h,
         table = d[0] == 5 ? d[1] : table;
     }
     table = table ? elf_offset(im->f, h, table) : 0;
-    im->full = im->full || (count && !table);
+    im->full = count && !table;
     for (k = 0; table && k < count; k++)
         native_add_import(im, table + needed[k]);
     return (d[0] != 0 || !read);
