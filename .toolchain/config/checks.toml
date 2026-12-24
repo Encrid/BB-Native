@@ -47,7 +47,7 @@ why = "A refused entry jumps out of the call, so its thread makes no entry after
 
 [[branches.exception]]
 path = "src/native_siblings.c"
-line = 70
+line = 69
 col = 36
 side = "false"
 system = "windows"
