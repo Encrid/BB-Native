@@ -8,6 +8,8 @@ This file keeps the ABI entries a module defines, finds a module's exported func
 `NATIVE_ENTRY_NAMES` gives the names of the fifteen entries that Bridge defines, in the order of `enum native_entry`. `define_func` matches the name against it and keeps its pointer in the instance.
 An unknown name, or another namespace, is refused by name.
 `instance_get_func` looks up the symbol `bridge_` and the name, because one process has a flat symbol namespace.
+It reads the first 150 bytes of the name, so 2 longer names with the same start are 1 function.
+The refusal of an entry holds the first 100 bytes of its name.
 
 ## Calling
 

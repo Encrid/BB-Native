@@ -9,7 +9,8 @@ The header `bridge_backend.h` of Bridge lists what Bridge asks a backend for.
 `enum native_entry` numbers the 15 entries. `NATIVE_ENTRY_NAMES` in `src/native_func.c` gives their names in that order.
 The structs hold the backend, an opened module, a kept function, and an instance.
 
-The backend holds the folder of the copies and the count of its generations. A module holds its library and the path of its copy: `docs/intern/native_copy.c.md`.
+The backend holds the folder of the copies. The count of the generations is 1 for the process, so no struct holds it.
+A module holds its library and the path of its copy: `docs/intern/native_copy.c.md`.
 A memory holds the place `ptr` and the length `len` of its block, so `instance_create` reads no byte past the block.
 An instance also records the thread a call runs on, and whether an entry has refused during that call.
 
