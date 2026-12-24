@@ -18,6 +18,6 @@
 #define native_read_one beside_cased_read_one
 #define native_wanted_at beside_cased_wanted_at
 
-#include "../../src/native_beside.c"
-#include "../../src/native_siblings.c"
-#include "../../src/native_wanted.c"
+#include "src/native_beside.c"
+#include "src/native_siblings.c"
+#include "src/native_wanted.c"

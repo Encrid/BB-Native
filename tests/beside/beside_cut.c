@@ -11,4 +11,4 @@
 #define NATIVE_CUT_EVERY 1
 #define native_give_beside beside_cut_give_beside
 
-#include "../../src/native_beside.c"
+#include "src/native_beside.c"

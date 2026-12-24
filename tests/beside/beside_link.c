@@ -16,5 +16,5 @@
 #define native_is_library beside_link_is_library
 #define native_same_name beside_link_same_name
 
-#include "../../src/native_beside.c"
-#include "../../src/native_siblings.c"
+#include "src/native_beside.c"
+#include "src/native_siblings.c"
