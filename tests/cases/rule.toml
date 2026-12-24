@@ -27,4 +27,6 @@ claims = { status = 0 }
 rows = [
     { name = "bridge_native-each-accessor-column-and-toggle-call-fails-the-first-check-that-fails-in-the-order-of-bridge_native_check_cell", in = "whole", claims = { line = ["status 0"], matches = ["the order of the checks: [0-9]+ seeds, [0-9]+ calls, 0 fail"] }, false = "toggle" },
     { name = "bridge_native-a-set-of-a-toggle-that-checks-the-write-grant-before-the-slot-fails-the-order-rule", in = "toggle", claims = { line = ["status 1"], has = [": the first check that fails is "] }, false = "whole" },
+    { name = "bridge_native_has-that-reads-the-bits-of-a-message-type-fails-the-order-rule", in = "has", claims = { line = ["status 1"], matches = ["call [0-9]+: has slot "] }, false = "whole" },
+    { name = "bridge_native_resolve-that-reads-the-bits-of-a-message-type-fails-the-order-rule", in = "kept", claims = { line = ["status 1"], matches = ["call [0-9]+: (get|set) slot "] }, false = "whole" },
 ]

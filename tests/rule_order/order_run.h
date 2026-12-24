@@ -14,7 +14,10 @@
     #include "bridge_native_column.h"
     #include "order.h"
 
-/* Runs the call: a fail of the header jumps back with its check. */
+/*
+** Runs the call: a fail of the header jumps back with its check. A has gives
+** TWIN_ORDER_TRUE for true.
+*/
 static uint32_t order_run(void *ctx, const twin_order_call_t *c)
 {
     const bridge_api_t *api = ctx;
@@ -28,6 +31,9 @@ static uint32_t order_run(void *ctx, const twin_order_call_t *c)
         return (order_fault.check);
     if (c->call <= TWIN_ORDER_SET)
         (void)bridge_native_resolve(api, &cell);
+    else if (c->call == TWIN_ORDER_HAS)
+        return (bridge_native_has(api, c->slot, cell.ab) ? TWIN_ORDER_TRUE
+            : 0);
     else if (c->call <= TWIN_ORDER_COLUMN_SET)
         (void)bridge_native_column(api, &s,
             c->call == TWIN_ORDER_COLUMN_SET, &stride);

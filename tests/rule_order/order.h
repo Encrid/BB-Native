@@ -18,7 +18,8 @@ typedef struct {
 
 /*
 ** One build of the header: it runs a call of the order rule on the api, and
-** gives 0 when the call passes, or the check that failed.
+** gives 0 when the call passes, or the check that failed. A has gives
+** TWIN_ORDER_TRUE for true.
 */
 typedef struct {
     uint32_t (*run)(void *api, const twin_order_call_t *c);
@@ -27,5 +28,7 @@ typedef struct {
 extern order_fault_t order_fault;
 extern const order_build_t ORDER_WHOLE;
 extern const order_build_t ORDER_TOGGLE;
+extern const order_build_t ORDER_HAS;
+extern const order_build_t ORDER_KEPT;
 
 #endif

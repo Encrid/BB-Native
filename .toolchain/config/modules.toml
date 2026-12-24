@@ -242,14 +242,30 @@ flags = ['''
 ''']
 
 [[modules]]
+name = "cut_world_has"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_reach.h"]
+flags = ["    if (!base)\n        return (false);\n", "\n"]
+
+[[modules]]
+name = "cut_world_kept"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_resolve.h"]
+flags = ["base && bridge_native_is_present", "bridge_native_is_present"]
+
+[[modules]]
 name = "order-rule"
 kind = "program"
 test = true
 folder = ""
 sources = ["tests/rule_order/*.c"]
 include = ["{bridge}/include", "include", "tests/rule_order", "tests/twin/order", "{toolchain}/runtime", "tests/seeds"]
-defines = ['CUT_TOGGLE_ORDER="cut_toggle_order.h"']
-inputs = ["{out}/cuts/cut_toggle_order.h"]
+defines = ['CUT_TOGGLE_ORDER="cut_toggle_order.h"', 'CUT_WORLD_HAS="cut_world_has.h"', 'CUT_WORLD_KEPT="cut_world_kept.h"']
+inputs = ["{out}/cuts/cut_toggle_order.h", "{out}/cuts/cut_world_has.h", "{out}/cuts/cut_world_kept.h"]
 flags = ["{system_defines}"]
 
 [[modules]]
@@ -652,6 +668,97 @@ sources = ["tests/rule_sdk/*.c"]
 include = ["{bridge}/include", "include", "tests/rule_sdk", "{toolchain}/runtime", "tests/seeds"]
 defines = ['CUT_LEND="cut_lend.h"', 'CUT_TAKE="cut_take.h"', 'CUT_ASK="cut_ask.h"', 'CUT_BOUNDS="cut_bounds.h"', 'CUT_ALIVE="cut_alive.h"', 'CUT_STALE="cut_stale.h"', 'CUT_LACK="cut_lack.h"', 'CUT_ROOM="cut_room.h"']
 inputs = ["{out}/cuts/cut_lend.h", "{out}/cuts/cut_take.h", "{out}/cuts/cut_ask.h", "{out}/cuts/cut_bounds.h", "{out}/cuts/cut_alive.h", "{out}/cuts/cut_stale.h", "{out}/cuts/cut_lack.h", "{out}/cuts/cut_room.h"]
+flags = ["{system_defines}"]
+
+[[modules]]
+name = "cut_world_row"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_resolve.h"]
+flags = ["if (row >= bridge", "if (row > bridge"]
+
+[[modules]]
+name = "cut_world_id"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_resolve.h"]
+flags = ["if (!c->ab || !bridge_native_is_alive(api, c->ab))", "if (!c->ab || (uint32_t)c->ab >= bridge_native_get_header(api)->entities)"]
+
+[[modules]]
+name = "cut_world_trigger"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_reach.h"]
+flags = ["if (i >= list->count)", "if (i > list->count)"]
+
+[[modules]]
+name = "cut_world_span"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native.h"]
+flags = ["if (i >= q->spans)\n        bridge_native_fail(api, BRIDGE_NATIVE_CHECK_SPAN)", "if (i > q->spans)\n        bridge_native_fail(api, BRIDGE_NATIVE_CHECK_SPAN)"]
+
+[[modules]]
+name = "cut_world_turn"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_toggle.h"]
+flags = ["if (was == on)", "if (was == on && !was)"]
+
+[[modules]]
+name = "cut_world_next"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_toggle.h"]
+flags = ["if (count == rows)", "if (count)"]
+
+[[modules]]
+name = "cut_world_count"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_list.h"]
+flags = ["l.count < l.room ? l.count : l.room", "l.count"]
+
+[[modules]]
+name = "cut_world_heap"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_list.h"]
+flags = ["> h->heap_hi - h->heap_lo", "> h->heap_hi - h->heap_lo + 8u"]
+
+[[modules]]
+name = "cut_world_removed"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_removed.h"]
+flags = ["off = ((off + 7u) & ~7u) + ", "off += "]
+
+[[modules]]
+name = "cut_world_place"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_locate.h"]
+flags = ["e->generation != (uint32_t)(id >> 32)", "!e->generation"]
+
+[[modules]]
+name = "world-rule"
+kind = "program"
+test = true
+folder = ""
+sources = ["tests/rule_world/*.c"]
+include = ["{bridge}/include", "include", "tests/rule_world", "{toolchain}/runtime", "tests/seeds"]
+defines = ['CUT_WORLD_HAS="cut_world_has.h"', 'CUT_WORLD_KEPT="cut_world_kept.h"', 'CUT_WORLD_ROW="cut_world_row.h"', 'CUT_WORLD_ID="cut_world_id.h"', 'CUT_WORLD_TRIGGER="cut_world_trigger.h"', 'CUT_WORLD_SPAN="cut_world_span.h"', 'CUT_WORLD_TURN="cut_world_turn.h"', 'CUT_WORLD_NEXT="cut_world_next.h"', 'CUT_WORLD_COUNT="cut_world_count.h"', 'CUT_WORLD_HEAP="cut_world_heap.h"', 'CUT_WORLD_REMOVED="cut_world_removed.h"', 'CUT_WORLD_PLACE="cut_world_place.h"']
+inputs = ["{out}/cuts/cut_world_has.h", "{out}/cuts/cut_world_kept.h", "{out}/cuts/cut_world_row.h", "{out}/cuts/cut_world_id.h", "{out}/cuts/cut_world_trigger.h", "{out}/cuts/cut_world_span.h", "{out}/cuts/cut_world_turn.h", "{out}/cuts/cut_world_next.h", "{out}/cuts/cut_world_count.h", "{out}/cuts/cut_world_heap.h", "{out}/cuts/cut_world_removed.h", "{out}/cuts/cut_world_place.h"]
 flags = ["{system_defines}"]
 
 [[modules]]

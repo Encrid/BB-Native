@@ -8,7 +8,9 @@
 ** for each seed of the file {seeds}, each generated call fails the first of
 ** its checks that fail. BB-Wasm runs the same rule on its accessors. A row
 ** gives a build: whole runs the header as it is, and toggle the header whose
-** set of a toggle checks the write grant first.
+** set of a toggle checks the write grant first. The builds has and kept read
+** the bits of a message type, which has no cells: these are the 16 bytes before
+** the shared memory, and here they lead to bits that are all on.
 */
 #include <stdio.h>
 #include <string.h>
@@ -30,10 +32,14 @@ static void order_fail(const bridge_api_t *api, uint32_t check)
 
 static int run(int argc, char **argv)
 {
-    static const order_build_t *const builds[] = { &ORDER_WHOLE, &ORDER_TOGGLE };
-    static const char *const names[] = { "whole", "toggle" };
+    static const order_build_t *const builds[] = { &ORDER_WHOLE, &ORDER_TOGGLE,
+        &ORDER_HAS, &ORDER_KEPT };
+    static const char *const names[] = { "whole", "toggle", "has",
+        "kept" };
     static alignas(8) uint8_t priv[TWIN_ORDER_PRIVATE];
-    static alignas(8) uint8_t shared[TWIN_ORDER_SHARED];
+    static alignas(16) uint8_t memory[16 + TWIN_ORDER_SHARED + 16];
+    const uint32_t trap = TWIN_ORDER_SHARED;
+    uint8_t *shared = memory + 16;
     static twin_order_tally_t tally;
     bridge_api_t api = { .fail = order_fail, .private_base = priv,
         .shared_base = shared };
@@ -41,11 +47,13 @@ static int run(int argc, char **argv)
     const order_build_t *b = nullptr;
     uint32_t fail = 0;
 
-    for (uint32_t k = 0; argc > 1 && k < 2; k++)
+    for (uint32_t k = 0; argc > 1 && k < 4; k++)
         if (!strcmp(argv[1], names[k]))
             b = builds[k];
     if (!b)
         return (printf("FAIL: give the name of a build\n"), 1);
+    memcpy(memory, &trap, sizeof(trap));
+    memset(shared + trap, 0xFF, 16);
     memset(&tally, 0, sizeof(tally));
     for (uint32_t k = 0; k < seeds.count; k++)
         fail += (uint32_t)twin_order_seed(&w, seeds.at[k], b->run, &api,
