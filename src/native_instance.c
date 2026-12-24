@@ -17,6 +17,7 @@ constexpr bool NATIVE_REFUSE_COPY = true;
 #else
 constexpr bool NATIVE_REFUSE_COPY = false;
 #endif
+constexpr char NATIVE_COPY_CUT[] = "the cut refuses the copy";
 
 BACKEND_EXPORT backend_instance_t *instance_create(backend_module_t *m,
     const backend_memory_import_t *memories, uint32_t count,
@@ -59,7 +60,7 @@ BACKEND_EXPORT int instance_copy(backend_instance_t *to,
     const backend_instance_t *from, backend_err_t *err)
 {
     if (NATIVE_REFUSE_COPY) {
-        snprintf(err->text, sizeof(err->text), "the cut refuses the copy");
+        snprintf(err->text, sizeof(err->text), "%s", NATIVE_COPY_CUT);
         return (1);
     }
     to->api.started = from->api.started;
