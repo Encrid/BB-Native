@@ -83,7 +83,8 @@ int beside_way(const char *name, uint64_t seed, uint32_t k)
 
 static int pe_way(const beside_file_t *file, uint32_t k)
 {
-    if (file->damage == BESIDE_DOTTED && !k)
+    if ((file->damage == BESIDE_DOTTED && !k)
+        || (file->damage == BESIDE_PART_FORWARD && k == 1))
         return (1);
     if (file->damage != BESIDE_WHOLE && file->damage != BESIDE_CUT)
         return (0);
@@ -100,12 +101,13 @@ static const char *pe_forward(enum beside_damage damage)
         : damage == BESIDE_LONG_FORWARD ? text
         : damage == BESIDE_PATH_FORWARD ? "x/s0.f"
         : damage == BESIDE_HIGH_FORWARD ? "\xe9.f"
-        : damage == BESIDE_PART_FORWARD ? "s.f" : nullptr);
+        : damage == BESIDE_PART_FORWARD ? "s10.f" : nullptr);
 }
 
 /*
-** Writes the table of exports at a place: 1 function of the file, then 1
-** forward for each import of way 1. It gives the end of the table.
+** Writes the table of exports at a place: 1 function of the file, then the
+** forwards of a damage, then 1 forward for each import of way 1. It gives the
+** end of the table.
 */
 static size_t pe_exports(const beside_file_t *file, uint32_t count, size_t at)
 {
@@ -119,6 +121,13 @@ static size_t pe_exports(const beside_file_t *file, uint32_t count, size_t at)
         text += pe_way(file, k) == 1 ? 4 : 0;
     text += 4ull * more;
     put32(at + 40, 0x1000);
+    while (functions <= more)
+        put32(at + 40 + 4ull * functions++, d == BESIDE_FAR_FORWARD
+            ? 0x10'0000 : 0x1000 + (uint32_t)(text - 0x200));
+    if (forward) {
+        memcpy(beside_bytes + text, forward, strlen(forward) + 1);
+        text += strlen(forward) + 1;
+    }
     for (uint32_t k = 0; k < count; k++) {
         if (pe_way(file, k) != 1)
             continue;
@@ -127,13 +136,6 @@ static size_t pe_exports(const beside_file_t *file, uint32_t count, size_t at)
             "%.*s.f%u", (int)(file->damage == BESIDE_DOTTED
             ? strlen(beside_names[k]) : strcspn(beside_names[k], ".")),
             beside_names[k], k) + 1;
-    }
-    while (functions <= more)
-        put32(at + 40 + 4ull * functions++, d == BESIDE_FAR_FORWARD
-            ? 0x10'0000 : 0x1000 + (uint32_t)(text - 0x200));
-    if (forward) {
-        memcpy(beside_bytes + text, forward, strlen(forward) + 1);
-        text += strlen(forward) + 1;
     }
     put32(at + 20, d == BESIDE_NO_FUNCTIONS ? 0 : functions);
     put32(at + 28, d == BESIDE_FAR_FUNCTIONS ? 0x10
