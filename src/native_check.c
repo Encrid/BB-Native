@@ -8,48 +8,19 @@
 
 #include "native_inside.h"
 
-static const char *const NATIVE_CHECK_NAMES[BRIDGE_NATIVE_CHECKS] = {
-    "an unknown check",
-    "a slot past the last type",
-    "a write of a type that the module cannot write",
-    "a field past the size of the type",
-    "a table past the last table",
-    "a table without the type",
-    "a row past the rows of the table",
-    "an id that is not alive",
-    "an entity without the type, or a world without the singleton",
-    "a type that is not a toggle",
-    "a copy into the shared memory outside the owned ranges",
-    "a copy from the shared memory outside the shared arena",
-    "a scratch arena too small for describe",
-    "a value whose size is not the size of the type",
-    "a query past the last query",
-    "a span past the spans of the query",
-    "an observer past the last observer",
-    "a trigger past the triggers of the observer",
-    "a function before an init or a reload of BRIDGE_FUNC",
-    "a scratch arena too small for the sort",
-    "a sorted id outside the sorted ids",
-    "a type that the terms of the system that runs do not reach",
-    "the entry find is not set",
-    "the entry queued is not set",
-    "a scratch arena too small for find",
-    "a scratch arena too small for queued",
-    "the entry holders is not set",
-    "the entry clone is not set",
-    "a scratch arena too small for holders",
-    "a scratch arena too small for clone",
-    "a listed id past the list of the query",
-    "the entry resize is not set",
-    "an item past the room of the list",
-    "a scratch arena too small for the items of a list",
-    "a field that is no list of its type",
-    "a list whose block lies outside the heap",
-    "the entry send is not set",
-    "a message past the messages of the observer",
-    "a removed value of a trigger with none, or of a term past the terms",
-    "no thread key is free for the table of the module"
-};
+#if defined(NATIVE_CUT_RUN_ON) && !defined(NATIVE_TEST_BUILD)
+    #error NATIVE_CUT_* is for the test build of BB-Native only
+#endif
+#ifdef NATIVE_CUT_RUN_ON
+constexpr bool NATIVE_RUN_ON = true;
+#else
+constexpr bool NATIVE_RUN_ON = false;
+#endif
+
+static const char *const NATIVE_CHECK_NAMES[] = { BRIDGE_CHECK_TEXTS };
+
+static_assert(sizeof(NATIVE_CHECK_NAMES) / sizeof(NATIVE_CHECK_NAMES[0])
+    == BRIDGE_NATIVE_CHECKS, "bridge_check.h has one text for each check");
 
 void native_fail(const bridge_api_t *api, uint32_t check)
 {
@@ -62,6 +33,14 @@ void native_fail(const bridge_api_t *api, uint32_t check)
     if (i->calling == os_get_thread_id())
         NATIVE_JUMP(*i->jump);
     native_end_thread();
+}
+
+uint64_t native_refuse(backend_instance_t *i)
+{
+    i->refused = 1;
+    if (NATIVE_RUN_ON)
+        return (0);
+    NATIVE_JUMP(*i->jump);
 }
 
 int native_tell_failed(backend_instance_t *i, uint32_t outer,

@@ -20,7 +20,7 @@ typedef int (*unload_init_t)(const void *api);
 
 static int unload_count(const char *path)
 {
-    static const uint8_t api[256] = {};
+    alignas(8) static uint8_t api[1024] = {};
     void *lib = dlopen(path, RTLD_NOW | RTLD_LOCAL);
     void *found = lib ? dlsym(lib, "bridge_init") : nullptr;
     unload_init_t init = nullptr;
@@ -46,21 +46,21 @@ int direct_unload(const char *mode)
     return (first != 1);
 }
 
-static int32_t key_call(const backend_api_t *api, backend_module_t *m,
-    bool none, backend_err_t *err)
+static int32_t key_call(const backend_api_t *api, backend_t *be,
+    backend_module_t *m, bool none, backend_err_t *err)
 {
     static pthread_key_t keys[UNLOAD_KEYS];
     alignas(8) uint8_t own[sizeof(bridge_header_t)] = {};
     uint32_t size = sizeof(bridge_header_t);
     backend_memory_import_t memory = { "bridge", BRIDGE_PRIVATE,
-        (backend_memory_t *)own };
+        api->memory_adopt(be, own, sizeof(own), err) };
     backend_instance_t *i;
     backend_func_t *f;
     int32_t status = -1;
     size_t n = 0;
 
     memcpy(own + offsetof(bridge_header_t, size), &size, sizeof(size));
-    i = api->instance_create(m, &memory, 1, err);
+    i = memory.memory ? api->instance_create(m, &memory, 1, err) : nullptr;
     f = i ? api->instance_get_func(i, "init", err) : nullptr;
     while (f && none && n < UNLOAD_KEYS && !pthread_key_create(&keys[n], nullptr))
         n++;
@@ -70,6 +70,8 @@ static int32_t key_call(const backend_api_t *api, backend_module_t *m,
         (void)pthread_key_delete(keys[--n]);
     if (i)
         api->instance_destroy(i);
+    if (memory.memory)
+        api->memory_release(memory.memory);
     return (status);
 }
 
@@ -78,8 +80,8 @@ int direct_key(const backend_api_t *api, backend_t *be, const char *mode)
     backend_err_t err = {};
     backend_source_t source = { .path = NUNLOAD_PATH };
     backend_module_t *m = api->module_compile(be, &source, &err);
-    int32_t status = m ? key_call(api, m, !strcmp(mode, "key-none"), &err)
-        : -1;
+    int32_t status = m ? key_call(api, be, m, !strcmp(mode, "key-none"),
+        &err) : -1;
 
     if (status < 0)
         printf("%s: %s\n", mode, err.text);

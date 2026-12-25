@@ -41,7 +41,6 @@ void test_observe(host_t *h);
 void test_order_changes(host_t *h);
 void test_run_order(host_t *h);
 void test_state_limit(host_t *h);
-void test_load_path(host_t *h);
 void test_hand_setting(host_t *h);
 void test_reload_builds(host_t *h);
 void test_reload_side(host_t *h);
@@ -52,32 +51,19 @@ void test_sweep_links(host_t *h);
 void test_sweep(const char *call, unsigned at);
 void test_read_kept(host_t *h);
 void test_keep_bytes(host_t *h);
-void test_load_no_init(host_t *h);
 void test_load_keep(host_t *h);
 void test_say(host_t *h);
 void test_describe(host_t *h);
 void test_run_layout(host_t *h);
-void test_run_kept(host_t *h);
 void test_run_slices(host_t *h);
+void test_run_list_raw(host_t *h);
+void test_run_check_raw(host_t *h);
 
 void test_give_settings(host_t *h);
 
-void test_run_twin(host_t *h);
-void test_run_reach(host_t *h);
 void test_run_split(host_t *h);
 void test_run_unstarted(host_t *h);
 void test_run_probes(host_t *h);
-void test_run_check(host_t *h);
-void test_run_sort(host_t *h);
-void test_run_walk(host_t *h);
-void test_run_lookup(host_t *h);
-void test_run_sched(host_t *h);
-void test_run_query(host_t *h);
-void test_run_ref(host_t *h);
-void test_run_list(host_t *h);
-void test_run_post(host_t *h);
-void test_run_leave(host_t *h);
-void test_run_clone(host_t *h);
-void test_run_edge(host_t *h);
+void test_run_column(host_t *h);
 
 #endif

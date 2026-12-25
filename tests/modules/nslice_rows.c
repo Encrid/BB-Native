@@ -16,15 +16,16 @@ BRIDGE_FUNC(init)
 
 /*
 ** Gives the count of rows that the slice of the call walks, of a table of
-** SLICE_ROWS rows. OLD reads a slice of a count of 0 as slice 0 of 1, as the
-** earlier fallback did: then the call walks all the rows.
+** SLICE_ROWS rows. The variants build the module with a cut of
+** include/bridge_native_slice.h: nslice_rows_old with
+** BRIDGE_NATIVE_TEST_CUT_EMPTY, nslice_rows_blind with
+** BRIDGE_NATIVE_TEST_CUT_SIZE, and nslice_rows_unbound with
+** BRIDGE_NATIVE_TEST_CUT_BOUND. Each also sets BRIDGE_NATIVE_TEST_BUILD.
 */
 BRIDGE_FUNC(rows)
 {
     uint32_t first = BRIDGE_SLICE_FIRST(SLICE_ROWS);
     uint32_t end = BRIDGE_SLICE_END(SLICE_ROWS);
 
-    if (OLD && !bridge_native_get_slice(BRIDGE_NATIVE_SELF).slices)
-        end = SLICE_ROWS;
     return ((int)(end - first));
 }

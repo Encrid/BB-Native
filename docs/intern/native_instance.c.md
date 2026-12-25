@@ -3,16 +3,15 @@
 This file makes and frees a module instance.
 An instance carries the entry table, the two memory bases, and the functions found in it.
 
-## The size of the header
+## The checks
 
-`native_knows_header` reads `size` from the private memory, and writes the line of `docs/extern/bridge_native_api.h.md`, *The size of the header*, for another size.
-It refuses an instance with no private memory with the other line there, since each accessor would read the header through a null `private_base`.
+`instance_create` finds the memory `private` by its field only, as BB-Wasm does, and gives it to `native_knows_header`.
+Then it gives each memory to `native_take_memory`: `docs/intern/native_header.c.md`.
 
 ## Functions
 
 | Function | Result |
 | --- | --- |
-| `native_knows_header` | Gives whether the header has a size that this backend knows, 148 or 152 bytes, and writes the error if not. |
-| `instance_create` | Takes an instance from `native_allocate`, fills its table, and points it at the shared and private memory. It refuses a header of another size, and an instance with no private memory. |
+| `instance_create` | Takes an instance from `native_allocate`, fills its table, and points it at the shared and private memory. It refuses a bad input in the order of `docs/intern/native_header.c.md`. |
 | `instance_destroy` | Frees the functions found in the instance, then the instance. |
-| `instance_copy` | Gives 0, and copies nothing, since `to` already has the own state of `from`: `docs/intern/native_backend.c.md`. |
+| `instance_copy` | Copies the flag `started` of the table of `from` into `to`, and gives 0. Thus a worker passes `BRIDGE_NATIVE_CHECK_START` as the instance of its module does. The globals are already shared: `docs/intern/native_backend.c.md`. |

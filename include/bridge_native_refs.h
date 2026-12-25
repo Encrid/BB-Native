@@ -54,8 +54,7 @@ static inline uint32_t bridge_native_clone(const bridge_api_t *api,
     memcpy(api->private_base + s.from, from, count * 8u);
     memcpy(api->private_base + at, &s, len);
     made = api->clone(api, at);
-    if (made)
-        memcpy(to, api->private_base + s.out, made * 8u);
+    memcpy(to, api->private_base + s.out, made * 8u);
     h->scratch_used = used;
     return (made);
 }

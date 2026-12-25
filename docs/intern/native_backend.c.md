@@ -10,11 +10,11 @@ It keeps no work limit, no timeout, no cap on memory and no cap on elements, bec
 
 Each image opens a copy of its own at a new path: `docs/intern/native_copy.c.md`.
 Thus two images of one module are two libraries, each with its own globals: `readme.md`, *The copies*.
-The instances of one image share the globals of its library. `instance_copy` thus copies nothing: `docs/intern/native_instance.c.md`.
+The instances of one image share the globals of its library. `instance_copy` thus copies only the flag `started` of the table: `docs/intern/native_instance.c.md`.
 
 ## What the library exports
 
-The library compiles its sources with `-fvisibility=hidden`, and links `os.a` of mosl v0.9.1, which hides each function of the layer.
+The library compiles its sources with `-fvisibility=hidden`, and links `os.a` of mosl v0.9.2, which hides each function of the layer.
 So the library exports only the 20 functions that `BACKEND_EXPORT` marks. `tests/exports/exports.toml` lists them.
 The cases of `tests/cases/exports.toml` read the exports of the built library on each target, and claim that they equal the list.
 No other binary can bind to a function inside the library.
@@ -27,4 +27,4 @@ No other binary can bind to a function inside the library.
 | `backend_destroy` | Frees the folder of the copies and the backend. |
 | `backend_get_capabilities` | Gives the flags the backend keeps: reload, side by side, unload and copy. |
 | `memory_get_shape` | Asks for no reservation, no guard and no granule. |
-| `memory_adopt` | Gives the block that Bridge reserved as its handle, since the block is already addressable. It allocates nothing, so it never refuses. |
+| `memory_adopt` | Gives a handle that holds the place and the length of the block that Bridge reserved. The block is already addressable. It refuses a null pointer, since `instance_create` reads the header from it. With no memory for the handle, it gives null. |

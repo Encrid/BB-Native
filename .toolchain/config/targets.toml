@@ -3,45 +3,37 @@ system_defines = []
 helper_name = []
 beside = []
 system_libraries = []
-bridge_sha256 = "cb8c01ce4416650e2df061821065ed3cf3f6fad132f1532721df66c5a6a1eb78"
-bridge_os_sha256 = "32f9496417d31f096fa4b1aa8889811ae9807d0f0ac22c709b8728ac3f20210a"
+bridge_sha256 = "ba2394dff7ee7e8a9eb476aa805013f0544b92ddb5221f018f5da660951bc4ef"
+bridge_os_sha256 = "7699e646dddbffc814e6a20f13da00eec1df91f5a5f7280065bfc9a328d29385"
 
 [targets.x86_64-linux-gnu]
 system_defines = []
 helper_name = ["-Wl,-soname,nhelper.so"]
 beside = ["-Wl,-rpath,$ORIGIN"]
 system_libraries = ["-lm", "-lpthread", "-ldl"]
-bridge_sha256 = "c0c59903b83be745dfd7bb7731718887065e866e9ef84c721d78f0692dfa441c"
-bridge_os_sha256 = "61b46301b9432cff1c38872839bc59f15ed83c6e9554984e880eaeeeee49fb87"
+bridge_sha256 = "d93620c376eb1846a52444feb3884d7f74e71343d9565429d48d9b20f988f297"
+bridge_os_sha256 = "97a237d7841e6011776e7f2637fc573395fe68bd2e9587a23d2b26835cefdb35"
 
 [targets.aarch64-macos]
 system_defines = ["-D_DARWIN_C_SOURCE"]
 helper_name = ["-Wl,-install_name,@rpath/nhelper.dylib"]
 beside = ["-Wl,-rpath,@loader_path"]
 system_libraries = []
-bridge_sha256 = "206fbb2e72f914a4c01d346b0a953c6eb8468f0a7cf17a838ccf00bed8fe32fe"
-bridge_os_sha256 = "c5ef0cc499e6fad9663904b2e73fcc127e4231ff1c0703edeabe4e2a0b193635"
+bridge_sha256 = "bb247957eb9b946fab14cb1e463f69b636f30b4ee9ded2b8ff40abd24b790fff"
+bridge_os_sha256 = "cbd8362d7ea55e90f37cce33a14345f7e50695d4e453b153e35f8fd38dda1567"
 
 [targets.aarch64-linux-gnu]
 system_defines = []
 helper_name = ["-Wl,-soname,nhelper.so"]
 beside = ["-Wl,-rpath,$ORIGIN"]
 system_libraries = ["-lm", "-lpthread", "-ldl"]
-bridge_sha256 = "3b945076555615a51c15efd0b99062a2f7f949af70d9456160a3f1ce176e8adc"
-bridge_os_sha256 = "59f35262ea937e8aca895c5e83ff529415ac5dceda78d8e4d7ebeb46f2bb9bca"
-
-[targets.x86_64-macos]
-system_defines = ["-D_DARWIN_C_SOURCE"]
-helper_name = ["-Wl,-install_name,@rpath/nhelper.dylib"]
-beside = ["-Wl,-rpath,@loader_path"]
-system_libraries = []
-bridge_sha256 = "87ba771dec9e564d327e2b5fde0a6073a0bf50a6582f8fb9a2e362d3a39b593c"
-bridge_os_sha256 = "07766f659da764b55a5756fb5ad2959976ce73585f7f2e24a49949aecc85ad24"
+bridge_sha256 = "dd28f5f20a1e5d1663e7bb9d97774d6d7f07847958e4ed8aed76a03f6ad09c8f"
+bridge_os_sha256 = "ea4741ee01e57b17b4b171036ca099d36603e3a88306578344131362992cb9fd"
 
 [targets.aarch64-windows-gnu]
 system_defines = []
 helper_name = []
 beside = []
 system_libraries = []
-bridge_sha256 = "8d3879d12dd34bca661607dc171b7347eec45599c954303767d6ded0671619af"
-bridge_os_sha256 = "daca4a4be4fb6780edbe1a8bde05c140683a8e69ac688abf74dc4e6d8545e0d6"
+bridge_sha256 = "693f92d20fc13fe7177fdea5307bc39c57924f2f9de3725bbd5184cbfac15572"
+bridge_os_sha256 = "e459c65d83945d3d522d4c9d11b7c7f23bb6ad73869bf146bd7e48e3400ae3be"

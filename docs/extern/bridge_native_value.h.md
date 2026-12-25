@@ -18,6 +18,10 @@ It reads only components of a table. The readers of `docs/extern/bridge_native_k
 `bridge_native_is_alive(api, id)` tells if an id names a live entity. It does the first steps of `find_value`. The index of the id is inside the entity index, and its generation is the generation of that entry.
 It gives false for an id whose generation is stale, and for an id whose index is outside the entity index. `bridge_native_find_value` tests the id with it.
 
+Bridge gives no id with a generation of 0 or of 4294967295. An index that no entity had shows 0 in the entity index, and the index 0 does too. The index of a dead entity shows 4294967295.
+Thus a number that is no id, such as 0 or 5, can give true here. `find_value` gives 0 for it, because the table 0 has no column.
+`bridge_native_is_live` of `docs/extern/bridge_native_locate.h.md` also refuses the id 0.
+
 ## A text in the arena
 
 `bridge_native_in_arena(api, at, len)` tells if `len` bytes at `at` are all in the shared arena that the module can read: https://github.com/Encrid/Bridge/blob/v0.9.0/docs/extern/bridge_abi.h.md#bridge_header_t.

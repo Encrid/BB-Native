@@ -39,9 +39,13 @@ The library is `bridge_native.dll`, `bridge_native.so` or `bridge_native.dylib`.
 
 The backend needs 1 setting, `copies`: the path of a folder, as a text. The backend makes the folder if it is not there.
 For each load and each reload, the backend makes the folder `<generation>` in it. It writes a copy of the library there under its own name, and opens it.
-Beside the copy, it makes a hard link of each other file of the folder of the library. So the loader finds a runtime such as SDL3.
 
-When the system refuses a link, it copies only a library of the system, and skips the other files.
+Beside the copy, it makes a hard link of each library beside the module that the loader needs, also through another library. So the loader finds a runtime such as SDL3.
+When it cannot follow what a library needs, it links each library of the folder: `docs/intern/native_beside.c.md`.
+
+It gives no other file, since the loader needs only the libraries. A module that reads a file of that folder gets its path from the host, for example in a setting.
+
+When the system refuses a link, it copies the library.
 When the module unloads, the backend closes the copy and removes its folder.
 
 Each copy is a library of its own, with its own globals. Thus a reload runs side by side:
@@ -51,7 +55,8 @@ Each copy is a library of its own, with its own globals. Thus a reload runs side
 - A library beside the module, such as SDL3, is one library in the process, for the two copies.
 
 The workers of a split system are instances of the image of the module, so they share its copy and its globals.
-`instance_copy` thus copies nothing, and the slices of a system run at once in one library: `docs/extern/bridge_module.h.md`, *The table of the module*.
+Thus the slices of a system run at once in one library: `docs/extern/bridge_module.h.md`, *The table of the module*.
+Of the table, a worker gets only the flag `started` of the source: `docs/intern/native_instance.c.md`.
 
 Thus the backend never holds the file of the host open:
 
@@ -79,7 +84,10 @@ The backend writes one of these reasons when it refuses. Angle brackets mark a p
 - `no exported function '<name>'`
 - `this backend opens a module's library by its path, and was handed none`
 - `cannot open the library '<path>'`, also when the library does not read or its copy does not write
+- `an adopted block has no address: its pointer is null`
 - `out of memory: there was none for <what>`
+
+It also refuses a header of another size, and a memory that it does not know: `docs/extern/bridge_native_api.h.md`, *The size of the header*.
 
 Bridge puts each reason into a record of its own, at a load and at a reload: https://github.com/Encrid/Bridge/blob/v0.9.0/docs/extern/bridge.h.md#messages.
 
@@ -89,6 +97,7 @@ An entry that gets no memory gives null, with the last reason of the list. This 
 | --- | --- |
 | `backend_create` | `the backend`, `the folder of the copies` |
 | `module_compile` | `the path of a copy`, `the image of a module` |
+| `memory_adopt` | `an adopted memory` |
 | `instance_create` | `an instance of an image` |
 | `instance_get_func` | `a function of an instance` |
 
