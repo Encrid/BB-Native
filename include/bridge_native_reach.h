@@ -26,6 +26,8 @@ static inline bool bridge_native_has(const bridge_api_t *api, uint32_t slot,
         return (false);
     if (kind == BRIDGE_TABLE || kind == BRIDGE_TOGGLE)
         return (bridge_native_find_value(api, id, slot) != 0);
+    if (!base)
+        return (false);
     if (kind == BRIDGE_SPARSE_SET)
         return (bridge_native_get_shared(api, base, (uint32_t)id) != 0);
     return (bridge_native_is_present(api, base, (uint32_t)id));

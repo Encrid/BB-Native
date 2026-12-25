@@ -9,6 +9,7 @@ A module writes a line into the ring of its private memory, when the line's leve
 `bridge_native_log` reads the header, finds the ring, and moves the head forward.
 A ring that is already full drops the line, and the moved head counts the drop.
 It stages the line's text in the arena, then fills the record from the header and the line.
+When the arena has no room for the text, the record holds the place 0 for the text, and `len` as the line gives it.
 
 ## Writing a line with values
 

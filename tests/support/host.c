@@ -23,7 +23,8 @@ void host_init(host_t *h, int argc, char **argv)
     copies[0] = (bridge_setting_t){ "copies", BRIDGE_STRING, {},
         { .s = getenv("TEST_COPIES") } };
     h->backends[0] = (bridge_backend_t){ .name = "native",
-        .library = BRIDGE_NATIVE_PATH, .settings = copies,
+        .library = getenv("TEST_BACKEND") ? getenv("TEST_BACKEND")
+        : BRIDGE_NATIVE_PATH, .settings = copies,
         .setting_count = 1 };
     h->phases[0] = "update";
     h->phases[1] = "present";
@@ -31,7 +32,8 @@ void host_init(host_t *h, int argc, char **argv)
         .profile = BRIDGE_FALSE, .validate = BRIDGE_FALSE,
         .track_changes = BRIDGE_FALSE, .observer_passes = 1,
         .stack = 1 << 20, .table_growth = 150, .table_hash_fill = 50,
-        .table_retry = 50, .table_keep = 1 };
+        .table_retry = 50, .table_keep = 1,
+        .failure_gap = (int32_t)BRIDGE_NONE };
     h->cfg.backends = h->backends;
     h->cfg.backend_count = 1;
     h->cfg.phases = h->phases;

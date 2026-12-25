@@ -6,7 +6,8 @@ It does the steps of the accessors of BB-Wasm. Each check that traps there fails
 ## The address of a cell
 
 `bridge_native_resolve(api, c)` gives the address of the field that `c` names. It is always inlined, for the cost.
-`bridge_native_check_cell(api, c)` checks the slot, the write, the access of the system that runs, and that the field fits the stride of the slot. It gives the failed check, or 0.
+`bridge_native_check_cell(api, c)` checks 4 conditions in this order: the slot, the access of the system that runs, the write grant, and the field.
+The field must fit the stride of the slot. It gives the first failed check, or 0.
 
 While a system or an observer runs, `access` of the header points at its row of access: a byte for each slot.
 A read needs `BRIDGE_READ` or more there, and a write needs `BRIDGE_WRITE`. Else the check `BRIDGE_NATIVE_CHECK_ACCESS` fails.
@@ -18,8 +19,10 @@ For each other slot, `bridge_native_resolve_kept(api, c, kind, stride)` gives th
 - A singleton: its value, which must exist. The cell can hold any id.
 - A sparse set: the cell of the id in the index of the set, which must not be 0.
 - A direct-indexed component: the cell of the id, whose bit of presence must be set.
+- A message: no cell, thus the offset is 0.
 
-For a sparse set and a direct-indexed component, the cell holds the whole id. An id that is not alive fails `BRIDGE_NATIVE_CHECK_ID`.
+For a sparse set, a direct-indexed component and a message, the cell holds the whole id. An id that is not alive fails `BRIDGE_NATIVE_CHECK_ID`.
+A number that is no id can pass this check: `docs/extern/bridge_native_value.h.md`, *An entity that is alive*. Its offset is then 0.
 An offset of 0 fails `BRIDGE_NATIVE_CHECK_KEPT`.
 
 ## Functions

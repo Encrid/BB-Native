@@ -13,6 +13,7 @@ The bits of a toggle are in `docs/extern/bridge_native_toggle.h.md`.
 - The id names a live entity, the slot is direct-indexed, and the bit of presence of the id is set.
 
 It gives false for a slot past the last type, for the id 0, for a stale id and for a destroyed entity.
+It gives false for a type of `BRIDGE_MESSAGE`, which no entity has.
 For a toggle, it tells whether the entity has the component, and not whether its bit is on.
 
 ## A trigger

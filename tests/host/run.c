@@ -80,8 +80,7 @@ void test_run_cover(host_t *h)
     if (host_open(h))
         return;
     test_load(h, "test:cover@0.1.0", *h->arg == 'f' ? NCOVER_FIT_PATH
-        : NCOVER_PATH, strcmp(h->arg, "none") ? strtoll(h->arg + (*h->arg
-        == 'f'), nullptr, 10) : BRIDGE_NONE);
+        : NCOVER_PATH, strtoll(h->arg + (*h->arg == 'f'), nullptr, 10));
     host_run_frames_unsaid(h->w, 1);
     host_close(h);
 }

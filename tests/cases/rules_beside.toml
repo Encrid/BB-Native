@@ -1,0 +1,37 @@
+code = ["src/**", "tests/beside/**", ".toolchain/config/**", ".toolchain/project.toml"]
+
+# The beside rule: seeded folders of libraries in the PE, ELF and Mach-O formats with seeded imports; the copy of a module gets exactly the libraries it needs.
+[[case]]
+name = "the beside rule"
+run = ["{out}/beside-rule{exe}", "{seeds}"]
+seeds = [27, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 30, 31, 32]
+claims = { status = 0 }
+rows = [
+    { name = "native_give_beside-the-copy-of-a-module-holds-exactly-the-libraries-it-imports-and-the-libraries-they-import", in = "whole", claims = { line = ["status 0", "the beside rule reached each kind of input of this system"], has = ["the beside rule held for the whole build: "] }, false = "every" },
+    { name = "native_give_beside-a-copy-that-follows-no-import-of-a-library-fails-the-rule", in = "shallow", claims = { line = ["status 1"], has = ["the beside rule failed for the shallow build: ", "the copy lacks a library that the module needs"] }, false = "whole" },
+    { name = "native_give_beside-a-copy-that-gets-every-library-beside-its-module-fails-the-rule", in = "every", claims = { line = ["status 1"], has = ["the beside rule failed for the every build: ", "the copy holds a library that the module does not need"] }, false = "whole" },
+    { name = "native_is_library-a-build-that-takes-only-the-plain-suffix-in-its-case-fails-the-rule", in = "cased", claims = { line = ["status 1"], has = ["the beside rule failed for the cased build: ", "the copy lacks a library that the module needs"] }, false = "whole" },
+]
+
+# Only the loader of Windows follows a forward of a PE file and adds .dll to a name with no suffix.
+[[case]]
+name = "the beside rule for a forward and a name with no suffix"
+systems = ["windows"]
+run = ["{out}/beside-rule{exe}", "{seeds}"]
+seeds = [27, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 30, 31, 32]
+claims = { status = 0 }
+rows = [
+    { name = "native_add_suffix-a-build-that-keeps-a-name-with-no-suffix-fails-the-rule", in = "bare", claims = { line = ["status 1"], has = ["the beside rule failed for the bare build: ", "the copy lacks a library that the module needs"] }, false = "whole" },
+    { name = "native_pe_forwards-a-build-that-reads-no-forward-of-a-PE-file-fails-the-rule", in = "forward", claims = { line = ["status 1"], has = ["the beside rule failed for the forward build: ", "the copy lacks a library that the module needs"] }, false = "whole" },
+]
+
+# A link needs the rights of an administrator on Windows, so the rule makes links on the other systems only.
+[[case]]
+name = "the beside rule for a library that is a link"
+systems = ["posix"]
+run = ["{out}/beside-rule{exe}", "{seeds}"]
+seeds = [27, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29, 30, 31, 32]
+claims = { status = 0 }
+rows = [
+    { name = "native_give_one-a-build-that-keeps-a-link-with-no-target-fails-the-rule", in = "link", claims = { line = ["status 1"], has = ["the beside rule failed for the link build: ", "the copy holds a library that does not open"] }, false = "whole" },
+]

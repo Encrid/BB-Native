@@ -8,6 +8,15 @@
 
 #include "native_inside.h"
 
+#if defined(NATIVE_CUT_NESTED) && !defined(NATIVE_TEST_BUILD)
+    #error NATIVE_CUT_* is for the test build of BB-Native only
+#endif
+#ifdef NATIVE_CUT_NESTED
+constexpr bool NATIVE_NESTED_LEAKS = true;
+#else
+constexpr bool NATIVE_NESTED_LEAKS = false;
+#endif
+
 static const char *const NATIVE_ENTRY_NAMES[NATIVE_ENTRIES] = {
     "declare",
     "add_system",
@@ -73,6 +82,7 @@ BACKEND_EXPORT int call(backend_func_t *f, int32_t *status, backend_err_t *err)
     uint64_t before = i->calling;
     jmp_buf *outer = i->jump;
     uint32_t failed = atomic_exchange(&i->failed, 0);
+    int refused = i->refused;
     jmp_buf jump;
 
     i->calling = os_get_thread_id();
@@ -82,5 +92,7 @@ BACKEND_EXPORT int call(backend_func_t *f, int32_t *status, backend_err_t *err)
         *status = f->fn(&i->api);
     i->jump = outer;
     i->calling = before;
+    if (!NATIVE_NESTED_LEAKS)
+        i->refused = refused;
     return (native_tell_failed(i, failed, err));
 }

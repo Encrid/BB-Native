@@ -1,9 +1,11 @@
 [project]
 name = "BB-Native"
-targets = ["x86_64-windows-gnu", "x86_64-linux-gnu", "aarch64-macos", "aarch64-linux-gnu", "x86_64-macos", "aarch64-windows-gnu"]
+targets = ["x86_64-windows-gnu", "x86_64-linux-gnu", "aarch64-macos", "aarch64-linux-gnu", "aarch64-windows-gnu"]
 
 [test]
+refusal = '^Traceback \(most recent call last\):|ERROR: AddressSanitizer|ERROR: LeakSanitizer|runtime error:|Assertion failed:|Assertion .+ failed\.|^no case '
 timeout = 120
 copies = 6
 tables = true
 writers = ["snprintf"]
+env = { TEST_BACKEND = false }

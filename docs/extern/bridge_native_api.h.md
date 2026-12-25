@@ -14,9 +14,11 @@ Every pointer argument of an entry is an offset into that arena, which Bridge re
 ## The entries
 
 `bridge_api` holds eighteen pointers: sixteen entries and two memory bases.
+
 The entries are `spawn` and `destroy`, `attach` and `detach`, `declare`, `add_system`, `observe`, `alloc`, `describe`, `find`, `queued`, `holders`, `clone`, `resize`, `send` and `fail`.
 The bases are `shared_base`, the shared block, and `private_base`, the module's own.
 `describe`, `find`, `queued`, `holders`, `clone`, `resize`, `send` and `fail` come after the two bases. Thus a module built against an older table keeps the offset of each pointer that it knows.
+The flag `started` comes last. It is true after an `init` or a `reload` of `BRIDGE_FUNC` ran on this instance: `docs/extern/bridge_module.h.md`.
 
 ## A failed check
 
@@ -27,6 +29,7 @@ A failed check calls `bridge_native_fail`, which calls the entry `fail` with an 
 - On another thread, for example a thread that the module started, `fail` keeps the check and ends that thread. The call fails when its function returns.
 
 `call` then gives -1, with `the module failed a check: ` and the name of the check: `docs/intern/native_check.c.md`.
+Each item of `enum bridge_native_check` is the code of the same check in `include/bridge_check.h`, which BB-Wasm holds too. So a failed check gives the same text on each backend: `docs/extern/bridge_check.h.md`.
 Bridge fails the system or the observer, as for a call that did not return. The host goes on.
 
 The `longjmp` out of `fail` skips the rest of the body of the system, and of each function between the system and the check.
@@ -107,6 +110,17 @@ So a backend built for another Bridge fails the load, and never reads a field th
 Each function of this header reads the header through `private_base`, so an instance needs a private memory. The backend refuses an instance without one:
 
 - `the instance has no private memory, so it has no header`
+
+The private memory holds the whole header. The backend refuses a private memory shorter than its header, before it reads `size` or the slice:
+
+- `the private memory has <len> bytes, and its header needs <size>`
+
+The backend takes the memories `shared` and `private` of `bridge` only, and one of each. It refuses a null memory, a memory of these names in another namespace, or a second one.
+It checks the header first, then each memory in its order. BB-Wasm refuses with the same texts, in the same order:
+
+- `cannot give a module the memory it imports: the memory '<field>' is null`
+- `cannot give a module the memory it imports: the memory '<field>' is of '<ns>', not of '<namespace>'`
+- `cannot give a module the memory it imports: the memory '<field>' comes 2 times`
 
 Bridge publishes the types of a module after its `init`, so the header of the first `init` holds no type.
 A read or a write of a cell in that `init` fails the check `BRIDGE_NATIVE_CHECK_SLOT`, and fails the load. A module gives first values through `BRIDGE_ATTACH`.

@@ -1,0 +1,21 @@
+code = ["src/**", "include/bridge_check.h", "tests/nest/**", "tests/seeds/**", "tests/cut.py", ".toolchain/config/**", ".toolchain/project.toml"]
+
+# The call rule: seeded entries, refusals, failed checks, other threads and calls made from inside a call, against a model of define_func, call, native_enter and native_fail.
+[[case]]
+name = "the call rule"
+run = ["{out}/nest-rule{exe}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32]
+claims = { status = 0 }
+rows = [
+    { name = "define_func-call-native_enter-native_fail-each-call-obeys-its-entries-refusals-threads-and-checks", in = "whole", claims = { line = ["status 0", "the call rule reached each kind of input"], has = ["the call rule held for the whole build: "] }, false = "nested" },
+    { name = "call-that-does-not-give-back-the-refusal-of-the-call-around-it-fails-the-rule", in = "nested", claims = { line = ["status 1"], has = ["the call rule failed for the nested build: ", "an entry of a call that did not refuse did not run"] }, false = "whole" },
+    { name = "native_refuse-that-lets-the-module-run-on-fails-the-rule", in = "run-on", claims = { line = ["status 1"], has = ["the call rule failed for the run-on build: ", "a call went on after an entry of it refused"] }, false = "whole" },
+    { name = "native_enter-that-runs-an-entry-for-another-thread-fails-the-rule", in = "thread", claims = { line = ["status 1"], has = ["the call rule failed for the thread build: ", "an entry ran that its step does not run"] }, false = "whole" },
+    { name = "native_enter-that-gives-1-for-an-unset-entry-fails-the-rule", in = "unset", claims = { line = ["status 1"], has = ["the call rule failed for the unset build: ", "an unset entry gave a result"] }, false = "whole" },
+    { name = "native_fail-that-keeps-the-last-check-fails-the-rule", in = "last", claims = { line = ["status 1"], has = ["the call rule failed for the last build: ", "a call gave another text than its first failed check"] }, false = "whole" },
+    { name = "define_func-that-takes-each-namespace-fails-the-rule", in = "space", claims = { line = ["status 1"], has = ["the call rule failed for the space build: ", "define_func kept an entry of another namespace"] }, false = "whole" },
+    { name = "an-unset-entry-that-fails-the-check-of-another-entry-fails-the-rule", in = "check", claims = { line = ["status 1"], has = ["the call rule failed for the check build: ", "a call gave another text than its first failed check"] }, false = "whole" },
+    { name = "call-that-leaves-its-thread-after-it-returned-fails-the-rule", in = "late", claims = { line = ["status 1"], has = ["the call rule failed for the late build: ", "an entry ran after its call returned"] }, false = "whole" },
+    { name = "define_func-that-takes-a-name-that-is-not-in-the-table-fails-the-rule", in = "name", claims = { line = ["status 1"], has = ["the call rule failed for the name build: ", "define_func kept a name that is not in the table"] }, false = "whole" },
+    { name = "native_fail-that-keeps-a-check-with-no-name-fails-the-rule", in = "known", claims = { line = ["status 1"], has = ["the call rule failed for the known build: ", "a call gave another text than its first failed check"] }, false = "whole" },
+]

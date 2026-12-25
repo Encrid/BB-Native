@@ -4,7 +4,7 @@ A module includes this header to use the module API of Bridge.
 BB-Wasm has a header with the same name and the same macros. Thus one module source builds for each backend.
 The include path picks the backend. This header pulls in `include/bridge_native.h` and maps each macro onto the table of the module.
 
-This header pulls in the sort too: `docs/extern/bridge_native_sort.h.md`.
+This header pulls in the sort and the copy of a column too: `docs/extern/bridge_native_sort.h.md` and `docs/extern/bridge_native_column.h.md`.
 `BRIDGE_MODULE_NATIVE` is defined, so a module can test which backend it builds for.
 
 ## The table of the module
@@ -16,7 +16,6 @@ Each copy of the library of a module holds these variables:
 | `bridge_native_self` | Not on macOS. The table of the call that runs on this thread. It is `thread_local`. |
 | `bridge_native_key` | On macOS only. The thread key that holds the table of the call that runs on this thread. |
 | `bridge_native_once` | On macOS only. It makes the key one time. |
-| `bridge_native_started` | True after an `init` or a `reload` of `BRIDGE_FUNC` ran in this copy of the library. |
 
 `BRIDGE_MODULE` defines them. Write it one time at file scope, in one source of the module. The other sources declare them through this header.
 `include/bridge_native_self.h` keeps the table of each thread, and tells why macOS uses a thread key: `docs/extern/bridge_native_self.h.md`.
@@ -25,13 +24,21 @@ Each copy of the library of a module holds these variables:
 The export calls `bridge_native_start(api, first)`, then the body.
 `bridge_native_start` sets the table of the call with `bridge_native_set_self`. Thus each call reads its own table, also on another thread.
 
-`first` is true for `init` and for `reload`. Only these two exports set `bridge_native_started`.
+`first` is true for `init` and for `reload`. Only these two exports set the flag `started` of the table of their instance.
 A probe of the preprocessor gives `first`, and `BRIDGE_NATIVE_STARTS(name)` runs it.
 `BRIDGE_NATIVE_FIRST_init` and `BRIDGE_NATIVE_FIRST_reload` add an argument. `BRIDGE_NATIVE_PICK` and `BRIDGE_NATIVE_SECOND` then pick `true` in place of `false`.
 
 The instances of one library share its globals. The slices of a split system run at once, on the instance of the module and on its workers, and each has its own table.
 A global table would be a race between the slices, so the table is of each thread: `thread_local`, or a thread key on macOS.
-Bridge calls `init` or `reload` before the other exports, and runs no `init` on a worker. Thus `bridge_native_started` is set before each read, and the slices only read it.
+On macOS, an image with a thread-local variable never unloads, so a reload would keep each old image.
+
+A native split system writes no global of its module.
+A module keeps its state in the world, not in a global.
+
+No system writes a global of its module after `init` or `reload`. On BB-Native the workers share the globals of the instance of their module. On BB-Wasm each worker has a copy from after `init`. Thus such a write gives another result on each backend.
+
+Bridge calls `init` or `reload` before the other exports, and runs no `init` on a worker. `instance_copy` copies `started` into each worker, as BB-Wasm copies the state of the module after its `init`.
+A second instance of one image that runs no `init` of its own fails `BRIDGE_NATIVE_CHECK_START`, as on BB-Wasm.
 
 The macros reach the table through `bridge_native_get_self()`, as `BRIDGE_NATIVE_SELF`.
 An export of `BRIDGE_FUNC` that runs before an `init` or a `reload` of `BRIDGE_FUNC` fails the check `BRIDGE_NATIVE_CHECK_START`.
@@ -83,6 +90,9 @@ In a call that does not split, the slice is all the rows: 0 and `rows`.
 | `BRIDGE_SET(T, field, slot, a, b, value)` | Writes a field of a cell through `bridge_native_resolve`. |
 | `BRIDGE_GET_ID(T, field, slot, id)` | Reads a field of the cell of an id, in a sparse set, a direct-indexed type or a singleton. |
 | `BRIDGE_SET_ID(T, field, slot, id, value)` | Writes a field of the cell of an id. |
+| `BRIDGE_COLUMN(T, field, slot, table, first, count)` | Gives the address of a `bridge_native_column_t` of a span: `docs/extern/bridge_native_column.h.md`. |
+| `BRIDGE_COLUMN_GET(T, field, slot, table, first, count, to)`, `BRIDGE_COLUMN_SET(T, field, slot, table, first, count, from)` | Copy a field of each row of a span, through `bridge_native_column_get` and `bridge_native_column_set`, with one check. |
+| `BRIDGE_CELLS_GET(T, slot, table, first, count, to)`, `BRIDGE_CELLS_SET(T, slot, table, first, count, from)` | The same for each whole cell of `T`. |
 | `BRIDGE_HAS(slot, id)` | Calls `bridge_native_has`. |
 | `BRIDGE_IS_ON(slot, table, row)`, `BRIDGE_SET_TOGGLE(slot, table, row, on)` | Call `bridge_native_is_on` and `bridge_native_set_toggle`. |
 | `BRIDGE_NEXT_ON(slot, table, row)` | Calls `bridge_native_next_on`: `docs/extern/bridge_native_toggle.h.md`, *A walk of a toggle*. |
@@ -106,6 +116,19 @@ In a table or a toggle, a cell is a table and a row, and `BRIDGE_NATIVE_AT(a, b)
 In a sparse set or a direct-indexed type, a cell is the whole id, with its generation: `BRIDGE_GET_ID` and `BRIDGE_SET_ID` take it.
 A stale id then fails the check `BRIDGE_NATIVE_CHECK_ID`, as the accessors of BB-Wasm trap. A singleton takes any id.
 
+## The names and the twin modules
+
+Each name of the module API is a macro in upper case. BB-Native exports a system `<x>` as `bridge_<x>`, so a function `bridge_<x>` of the API could take the name of a system.
+The name of an export of `BRIDGE_FUNC` must not start with `native_`. Its export `bridge_native_<x>` could take a name of BB-Native, such as `bridge_native_started`.
+
+The modules `twin*.c` and `twin.h` of `tests/modules` are the same bytes in BB-Native and in BB-Wasm, with the same claims on their logs.
+A change of one of these files goes into both repositories.
+
+| Not used | Why | The condition that brings it back |
+| --- | --- | --- |
+| One header in Bridge | Bridge would know how each backend calls a module. | A third backend comes, and the two headers drift in spite of the twin modules. |
+| A context in each macro | Each function of a module would hand the context on. | A module calls Bridge from a thread of its own, where no export set the table. |
+
 ## Forms that differ from BB-Wasm
 
 The two headers have the same macros, with the same parameters. These forms differ, and each difference has a cause:
@@ -118,5 +141,4 @@ The two headers have the same macros, with the same parameters. These forms diff
 
 | Function | Result |
 | --- | --- |
-| `bridge_native_start` | Sets the table for `init` and `reload`, and checks it for each other export. |
-| `bridge_native_get_self` | Gives the table, and checks that it is set. |
+| `bridge_native_start` | Calls `bridge_native_set_self` at each export. Marks the start for `init` and `reload`, and fails the check `BRIDGE_NATIVE_CHECK_START` before it. |

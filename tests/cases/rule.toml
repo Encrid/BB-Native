@@ -1,0 +1,32 @@
+code = ["tests/seeds/**", "include/**", "tests/rule/**", "tests/rule_order/**", "tests/twin/order/**", "tests/cut.py", ".toolchain/config/**", ".toolchain/project.toml"]
+
+# The column rule: generated worlds and calls of the column copy against a model of its checks and its copy.
+[[case]]
+name = "the column rule"
+run = ["{out}/column-rule{exe}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64]
+claims = { status = 0 }
+rows = [
+    { name = "bridge_native_column-the-calls-of-the-seeds-give-what-the-model-gives", in = "whole", claims = { line = ["status 0", "the column rule reached each kind of call"], has = ["the column rule held for the whole build: "] }, false = "column" },
+    { name = "bridge_native_column-a-sum-of-32-bits-fails-the-rule", in = "wide", claims = { line = ["status 1"], has = ["the column rule failed for the wide build: "] }, false = "whole" },
+    { name = "bridge_native_column-the-write-grant-before-the-access-fails-the-rule", in = "order", claims = { line = ["status 1"], has = ["the column rule failed for the order build: "] }, false = "whole" },
+    { name = "bridge_native_column-no-check-of-the-kind-fails-the-rule", in = "kind", claims = { line = ["status 1"], has = ["the column rule failed for the kind build: "] }, false = "whole" },
+    { name = "bridge_native_column-each-row-at-the-first-row-fails-the-rule", in = "stride", claims = { line = ["status 1"], has = ["the column rule failed for the stride build: "] }, false = "whole" },
+    { name = "bridge_native_column-no-check-of-the-column-of-the-table-fails-the-rule", in = "column", claims = { line = ["status 1"], has = ["the column rule failed for the column build: "] }, false = "whole" },
+    { name = "bridge_native_column-a-sum-of-32-bits-for-the-field-and-the-width-fails-the-rule", in = "field", claims = { line = ["status 1"], has = ["the column rule failed for the field build: "] }, false = "whole" },
+    { name = "bridge_native_column-no-check-of-the-table-fails-the-rule", in = "table", claims = { line = ["status 1"], has = ["the column rule failed for the table build: "] }, false = "whole" },
+    { name = "bridge_native_column-a-refused-span-to-the-last-row-fails-the-rule", in = "row", claims = { line = ["status 1"], has = ["the column rule failed for the row build: "] }, false = "whole" },
+]
+
+# The order rule of tests/twin/order/twin_order.h: BB-Wasm runs the same rule on its accessors.
+[[case]]
+name = "the order rule"
+run = ["{out}/order-rule{exe}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+claims = { status = 0 }
+rows = [
+    { name = "bridge_native-each-accessor-column-and-toggle-call-fails-the-first-check-that-fails-in-the-order-of-bridge_native_check_cell", in = "whole", claims = { line = ["status 0"], matches = ["the order of the checks: [0-9]+ seeds, [0-9]+ calls, 0 fail"] }, false = "toggle" },
+    { name = "bridge_native-a-set-of-a-toggle-that-checks-the-write-grant-before-the-slot-fails-the-order-rule", in = "toggle", claims = { line = ["status 1"], has = [": the first check that fails is "] }, false = "whole" },
+    { name = "bridge_native_has-that-reads-the-bits-of-a-message-type-fails-the-order-rule", in = "has", claims = { line = ["status 1"], matches = ["call [0-9]+: has slot "] }, false = "whole" },
+    { name = "bridge_native_resolve-that-reads-the-bits-of-a-message-type-fails-the-order-rule", in = "kept", claims = { line = ["status 1"], matches = ["call [0-9]+: (get|set) slot "] }, false = "whole" },
+]

@@ -139,13 +139,6 @@ sources = ["tests/modules/nalloc.c", "tests/modules/nidle.c"]
 path = true
 
 [[modules]]
-name = "nnoinit"
-sources = ["tests/modules/nnoinit.c"]
-defines = ["INIT=0"]
-variants = [{ name = "ninit", defines = ["INIT=1"] }]
-path = true
-
-[[modules]]
 name = "ncover"
 sources = ["tests/modules/ncover.c", "tests/modules/nidle.c"]
 defines = ["FIT=0"]
@@ -154,7 +147,7 @@ path = true
 
 [[modules]]
 name = "nsay"
-sources = ["tests/modules/nsay/*.c", "tests/modules/nidle.c"]
+sources = ["tests/modules/nsay.c", "tests/modules/nidle.c"]
 path = true
 
 [[modules]]
@@ -202,6 +195,177 @@ path = true
 name = "twin_check"
 sources = ["tests/modules/twin_check.c"]
 path = true
+
+[[modules]]
+name = "cut_wide"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_column.h"]
+flags = ["    if (s->first + (uint64_t)s->count\n", "    if (s->first + s->count\n"]
+
+[[modules]]
+name = "cut_order"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_resolve.h"]
+flags = ['''
+    if (h->access && api->private_base[h->access + c->slot]
+        < (c->store ? BRIDGE_WRITE : BRIDGE_READ))
+        check = BRIDGE_NATIVE_CHECK_ACCESS;
+    else if (c->store && !bridge_native_get_own(api, h->write, c->slot))
+        check = BRIDGE_NATIVE_CHECK_WRITE;
+''', '''
+    if (c->store && !bridge_native_get_own(api, h->write, c->slot))
+        check = BRIDGE_NATIVE_CHECK_WRITE;
+    else if (h->access && api->private_base[h->access + c->slot]
+        < (c->store ? BRIDGE_WRITE : BRIDGE_READ))
+        check = BRIDGE_NATIVE_CHECK_ACCESS;
+''']
+
+[[modules]]
+name = "cut_toggle_order"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_toggle.h"]
+flags = ['''
+    uint32_t column;
+    uint64_t *word = bridge_native_get_toggle_word(api, c, &column);
+''', '''
+    uint32_t column;
+    if (!bridge_native_get_own(api, bridge_native_get_header(api)->write,
+            c->slot))
+        bridge_native_fail(api, BRIDGE_NATIVE_CHECK_WRITE);
+    uint64_t *word = bridge_native_get_toggle_word(api, c, &column);
+''']
+
+[[modules]]
+name = "cut_world_has"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_reach.h"]
+flags = ["    if (!base)\n        return (false);\n", "\n"]
+
+[[modules]]
+name = "cut_world_kept"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_resolve.h"]
+flags = ["base && bridge_native_is_present", "bridge_native_is_present"]
+
+[[modules]]
+name = "order-rule"
+kind = "program"
+test = true
+folder = ""
+sources = ["tests/rule_order/*.c"]
+include = ["{bridge}/include", "include", "tests/rule_order", "tests/twin/order", "{toolchain}/runtime", "tests/seeds"]
+defines = ['CUT_TOGGLE_ORDER="cut_toggle_order.h"', 'CUT_WORLD_HAS="cut_world_has.h"', 'CUT_WORLD_KEPT="cut_world_kept.h"']
+inputs = ["{out}/cuts/cut_toggle_order.h", "{out}/cuts/cut_world_has.h", "{out}/cuts/cut_world_kept.h"]
+flags = ["{system_defines}"]
+
+[[modules]]
+name = "cut_kind"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_column.h"]
+flags = ['''
+    if (kind != BRIDGE_TABLE && kind != BRIDGE_TOGGLE)
+        bridge_native_fail(api, BRIDGE_NATIVE_CHECK_COLUMN);
+''', '''
+    (void)kind;
+''']
+
+[[modules]]
+name = "cut_stride"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_column.h"]
+flags = ["memmove(to + (size_t)i * stride, ", "memmove(to, "]
+
+[[modules]]
+name = "cut_column"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_cell.h"]
+flags = ['''
+    if (!base)
+        bridge_native_fail(api, BRIDGE_NATIVE_CHECK_COLUMN);
+''', '''
+''']
+
+[[modules]]
+name = "cut_field"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_resolve.h"]
+flags = ["c->field + (uint64_t)c->width", "c->field + c->width"]
+
+[[modules]]
+name = "cut_table"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_cell.h"]
+flags = ['''
+    if (table >= h->tables)
+        bridge_native_fail(api, BRIDGE_NATIVE_CHECK_TABLE);
+    base =''', "    base ="]
+
+[[modules]]
+name = "cut_row"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_column.h"]
+flags = ["        > bridge_native_get_table_rows(api, s->table))", "        >= bridge_native_get_table_rows(api, s->table))"]
+
+[[modules]]
+name = "column-rule"
+kind = "program"
+test = true
+folder = ""
+sources = ["tests/rule/*.c"]
+include = ["{bridge}/include", "include", "tests/rule", "{toolchain}/runtime", "tests/seeds"]
+defines = ['CUT_WIDE="cut_wide.h"', 'CUT_ORDER="cut_order.h"', 'CUT_KIND="cut_kind.h"', 'CUT_STRIDE="cut_stride.h"', 'CUT_COLUMN="cut_column.h"', 'CUT_FIELD="cut_field.h"', 'CUT_TABLE="cut_table.h"', 'CUT_ROW="cut_row.h"']
+inputs = ["{out}/cuts/cut_wide.h", "{out}/cuts/cut_order.h", "{out}/cuts/cut_kind.h", "{out}/cuts/cut_stride.h", "{out}/cuts/cut_column.h", "{out}/cuts/cut_field.h", "{out}/cuts/cut_table.h", "{out}/cuts/cut_row.h"]
+flags = ["{system_defines}"]
+
+[[modules]]
+name = "ncolumn"
+path = true
+
+[[modules]]
+name = "cut_resolve_row"
+kind = "cut"
+folder = "cuts"
+sources = ["include/bridge_native_resolve.h"]
+flags = ['''
+    if (row >= bridge_native_get_table_rows(api, table))
+        bridge_native_fail(api, BRIDGE_NATIVE_CHECK_ROW);
+''']
+
+[[modules]]
+name = "twin_column"
+path = true
+
+[[modules]]
+name = "twin_statics"
+path = true
+
+[[modules]]
+name = "twin_gen"
+sources = ["tests/modules/twin_gen.c"]
+path = true
+variants = [{ name = "twin_gen_blind", sources = ["tests/modules/twin_gen.c"], flags = ["{hidden}", "{system_defines}", "-include", "cut_resolve_row.h"], inputs = ["{out}/cuts/cut_resolve_row.h"] }]
 
 [[modules]]
 name = "twin_sort"
@@ -273,8 +437,7 @@ path = true
 [[modules]]
 name = "nslice_rows"
 sources = ["tests/modules/nslice_rows.c", "tests/modules/nidle.c"]
-defines = ["OLD=0"]
-variants = [{ name = "nslice_rows_old", defines = ["OLD=1"] }]
+variants = [{ name = "nslice_rows_old", defines = ["BRIDGE_NATIVE_TEST_CUT_EMPTY=1", "BRIDGE_NATIVE_TEST_BUILD=1"] }, { name = "nslice_rows_blind", defines = ["BRIDGE_NATIVE_TEST_CUT_SIZE=1", "BRIDGE_NATIVE_TEST_BUILD=1"] }, { name = "nslice_rows_unbound", defines = ["BRIDGE_NATIVE_TEST_CUT_BOUND=1", "BRIDGE_NATIVE_TEST_BUILD=1"] }]
 path = true
 
 [[modules]]
@@ -317,3 +480,403 @@ sources = ["tests/modules/nreach.c"]
 defines = ["DIR=7"]
 variants = [{ name = "nreach_bare", defines = ["DIR=0"] }]
 path = true
+
+[[modules]]
+name = "cut_say_level"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_log.h"]
+flags = ['''
+    if (level > h->log_level)
+        return (nullptr);
+''']
+
+[[modules]]
+name = "cut_say_full"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_log.h"]
+flags = ['''
+    if (head - h->ring_tail >= h->ring_len)
+        return (nullptr);
+''']
+
+[[modules]]
+name = "cut_say_error"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_log.h"]
+flags = ["r->arg[0] = full < 0 ? 0 : (uint32_t)full;", "r->arg[0] = (uint32_t)full;"]
+
+[[modules]]
+name = "cut_say_room"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_log.h"]
+flags = ["uint32_t most = room ? room - 1u : 0;", "uint32_t most = room;"]
+
+[[modules]]
+name = "cut_say_align"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_log.h"]
+flags = ["uint32_t used = bridge_native_get_free(h);", "uint32_t used = h->scratch_used;"]
+
+[[modules]]
+name = "cut_say_clamp"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_log.h"]
+flags = ["uint32_t at = used < h->scratch_len ? used : h->scratch_len;", "uint32_t at = used;"]
+
+[[modules]]
+name = "cut_say_used"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_log.h"]
+flags = ["h->scratch_used = at + r->len;", "h->scratch_used = at;"]
+
+[[modules]]
+name = "cut_say_a0"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_log.h"]
+flags = ["r->arg[0] = full < 0 ? 0 : (uint32_t)full;", "r->arg[0] = full < 0 ? 0 : (uint32_t)full < most ? (uint32_t)full : most;"]
+
+[[modules]]
+name = "cut_say_system"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_log.h"]
+flags = ['''
+    r->system = h->system;
+''']
+
+[[modules]]
+name = "cut_say_a1"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_log.h"]
+flags = ["r->arg[1] = line->a1;", "r->arg[1] = 0;"]
+
+[[modules]]
+name = "cut_say_length"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_log.h"]
+flags = ["r->arg[0] = full < 0 ? 0 : (uint32_t)full;", "r->arg[0] = (uint32_t)(full - full);"]
+
+[[modules]]
+name = "cut_say_keep"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_log.h"]
+flags = ["if (level > h->log_level)", "if (level >= h->log_level)"]
+
+[[modules]]
+name = "say-rule"
+kind = "program"
+test = true
+folder = ""
+sources = ["tests/say/*.c"]
+include = ["{bridge}/include", "include", "tests/say", "{toolchain}/runtime", "tests/seeds"]
+defines = ['CUT_SAY_LEVEL="cut_say_level.h"', 'CUT_SAY_FULL="cut_say_full.h"', 'CUT_SAY_ERROR="cut_say_error.h"', 'CUT_SAY_ROOM="cut_say_room.h"', 'CUT_SAY_ALIGN="cut_say_align.h"', 'CUT_SAY_CLAMP="cut_say_clamp.h"', 'CUT_SAY_USED="cut_say_used.h"', 'CUT_SAY_A0="cut_say_a0.h"', 'CUT_SAY_SYSTEM="cut_say_system.h"', 'CUT_SAY_A1="cut_say_a1.h"', 'CUT_SAY_LENGTH="cut_say_length.h"', 'CUT_SAY_KEEP="cut_say_keep.h"']
+inputs = ["{out}/cuts/cut_say_level.h", "{out}/cuts/cut_say_full.h", "{out}/cuts/cut_say_error.h", "{out}/cuts/cut_say_room.h", "{out}/cuts/cut_say_align.h", "{out}/cuts/cut_say_clamp.h", "{out}/cuts/cut_say_used.h", "{out}/cuts/cut_say_a0.h", "{out}/cuts/cut_say_system.h", "{out}/cuts/cut_say_a1.h", "{out}/cuts/cut_say_length.h", "{out}/cuts/cut_say_keep.h"]
+
+[[modules]]
+name = "cut_lend"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_api.h"]
+flags = ["len > h->scratch_len - used", "len > h->scratch_len - used + 8"]
+
+[[modules]]
+name = "cut_take"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_describe.h"]
+flags = ["len > h->scratch_len - used", "len > h->scratch_len - used + 8"]
+
+[[modules]]
+name = "cut_ask"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_describe.h"]
+flags = ["room > UINT32_MAX - 64u ? 0", "false ? 0"]
+
+[[modules]]
+name = "cut_bounds"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_value.h"]
+flags = ["len <= h->arena_hi - at", "len - len <= h->arena_hi - at"]
+
+[[modules]]
+name = "cut_alive"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_value.h"]
+flags = ["(uint32_t)id < h->entities\n        && ", ""]
+
+[[modules]]
+name = "cut_stale"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_value.h"]
+flags = ["e[(uint32_t)id].generation == (uint32_t)(id >> 32)", "(e[(uint32_t)id].generation | 1u) == ((uint32_t)(id >> 32) | 1u)"]
+
+[[modules]]
+name = "cut_lack"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_value.h"]
+flags = ["    if (!base)\n        return (0);\n    return (base + e->row", "    return (base + e->row"]
+
+[[modules]]
+name = "cut_room"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_entry.h"]
+flags = ["changes_left >= bytes", "changes_left > bytes"]
+
+[[modules]]
+name = "sdk-rule"
+kind = "program"
+test = true
+folder = ""
+sources = ["tests/rule_sdk/*.c"]
+include = ["{bridge}/include", "include", "tests/rule_sdk", "{toolchain}/runtime", "tests/seeds"]
+defines = ['CUT_LEND="cut_lend.h"', 'CUT_TAKE="cut_take.h"', 'CUT_ASK="cut_ask.h"', 'CUT_BOUNDS="cut_bounds.h"', 'CUT_ALIVE="cut_alive.h"', 'CUT_STALE="cut_stale.h"', 'CUT_LACK="cut_lack.h"', 'CUT_ROOM="cut_room.h"']
+inputs = ["{out}/cuts/cut_lend.h", "{out}/cuts/cut_take.h", "{out}/cuts/cut_ask.h", "{out}/cuts/cut_bounds.h", "{out}/cuts/cut_alive.h", "{out}/cuts/cut_stale.h", "{out}/cuts/cut_lack.h", "{out}/cuts/cut_room.h"]
+flags = ["{system_defines}"]
+
+[[modules]]
+name = "cut_world_row"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_resolve.h"]
+flags = ["if (row >= bridge", "if (row > bridge"]
+
+[[modules]]
+name = "cut_world_id"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_resolve.h"]
+flags = ["if (!c->ab || !bridge_native_is_alive(api, c->ab))", "if (!c->ab || (uint32_t)c->ab >= bridge_native_get_header(api)->entities)"]
+
+[[modules]]
+name = "cut_world_zero"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_resolve.h"]
+flags = ["if (!c->ab || ", "if ("]
+
+[[modules]]
+name = "cut_world_live"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_locate.h"]
+flags = ["id != 0 && ", ""]
+
+[[modules]]
+name = "cut_world_trigger"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_reach.h"]
+flags = ["if (i >= list->count)", "if (i > list->count)"]
+
+[[modules]]
+name = "cut_world_span"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native.h"]
+flags = ["if (i >= q->spans)\n        bridge_native_fail(api, BRIDGE_NATIVE_CHECK_SPAN)", "if (i > q->spans)\n        bridge_native_fail(api, BRIDGE_NATIVE_CHECK_SPAN)"]
+
+[[modules]]
+name = "cut_world_turn"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_toggle.h"]
+flags = ["if (was == on)", "if (was == on && !was)"]
+
+[[modules]]
+name = "cut_world_next"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_toggle.h"]
+flags = ["if (count == rows)", "if (count)"]
+
+[[modules]]
+name = "cut_world_count"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_list.h"]
+flags = ["l.count < l.room ? l.count : l.room", "l.count"]
+
+[[modules]]
+name = "cut_world_heap"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_list.h"]
+flags = ["> h->heap_hi - h->heap_lo", "> h->heap_hi - h->heap_lo + 8u"]
+
+[[modules]]
+name = "cut_world_removed"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_removed.h"]
+flags = ["off = ((off + 7u) & ~7u) + ", "off += "]
+
+[[modules]]
+name = "cut_world_place"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_native_locate.h"]
+flags = ["e->generation != (uint32_t)(id >> 32)", "!e->generation"]
+
+[[modules]]
+name = "world-rule"
+kind = "program"
+test = true
+folder = ""
+sources = ["tests/rule_world/*.c"]
+include = ["{bridge}/include", "include", "tests/rule_world", "{toolchain}/runtime", "tests/seeds"]
+defines = ['CUT_WORLD_HAS="cut_world_has.h"', 'CUT_WORLD_KEPT="cut_world_kept.h"', 'CUT_WORLD_ROW="cut_world_row.h"', 'CUT_WORLD_ID="cut_world_id.h"', 'CUT_WORLD_ZERO="cut_world_zero.h"', 'CUT_WORLD_LIVE="cut_world_live.h"', 'CUT_WORLD_TRIGGER="cut_world_trigger.h"', 'CUT_WORLD_SPAN="cut_world_span.h"', 'CUT_WORLD_TURN="cut_world_turn.h"', 'CUT_WORLD_NEXT="cut_world_next.h"', 'CUT_WORLD_COUNT="cut_world_count.h"', 'CUT_WORLD_HEAP="cut_world_heap.h"', 'CUT_WORLD_REMOVED="cut_world_removed.h"', 'CUT_WORLD_PLACE="cut_world_place.h"']
+inputs = ["{out}/cuts/cut_world_has.h", "{out}/cuts/cut_world_kept.h", "{out}/cuts/cut_world_row.h", "{out}/cuts/cut_world_id.h", "{out}/cuts/cut_world_zero.h", "{out}/cuts/cut_world_live.h", "{out}/cuts/cut_world_trigger.h", "{out}/cuts/cut_world_span.h", "{out}/cuts/cut_world_turn.h", "{out}/cuts/cut_world_next.h", "{out}/cuts/cut_world_count.h", "{out}/cuts/cut_world_heap.h", "{out}/cuts/cut_world_removed.h", "{out}/cuts/cut_world_place.h"]
+flags = ["{system_defines}"]
+
+[[modules]]
+name = "twin_rows"
+path = true
+variants = [{ name = "twin_rows_blind", sources = ["tests/modules/twin_rows.c"], defines = ["BRIDGE_NATIVE_TEST_CUT_BOUND=1", "BRIDGE_NATIVE_TEST_BUILD=1"] }]
+
+[[modules]]
+name = "cut_enter_thread"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["src/native_inside.h"]
+flags = ['''
+    if (i->calling != os_get_thread_id())
+        return (0);
+''', '''
+''']
+
+[[modules]]
+name = "cut_enter_unset"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["src/native_inside.h"]
+flags = ['''
+    if (i->refused || !i->fns[entry])
+        return (0);
+''', '''
+    if (i->refused || !i->fns[entry])
+        return (1);
+''']
+
+[[modules]]
+name = "cut_fail_last"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["src/native_check.c"]
+flags = ['''
+    atomic_compare_exchange_strong(&i->failed, &none, check);
+''', '''
+    (void)atomic_exchange(&i->failed, check + none);
+''']
+
+[[modules]]
+name = "cut_define_space"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["src/native_func.c"]
+flags = ['''
+    if (k == NATIVE_ENTRIES || strcmp(entry->ns, BRIDGE_NAMESPACE)) {
+''', '''
+    if (k == NATIVE_ENTRIES) {
+''']
+
+[[modules]]
+name = "cut_call_late"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["src/native_func.c"]
+flags = ['''
+    i->calling = before;
+''', '''
+    i->calling += before - before;
+''']
+
+[[modules]]
+name = "cut_define_name"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["src/native_func.c"]
+flags = ['''
+    if (k == NATIVE_ENTRIES || strcmp(entry->ns, BRIDGE_NAMESPACE)) {
+''', '''
+    k %= NATIVE_ENTRIES;
+    if (strcmp(entry->ns, BRIDGE_NAMESPACE)) {
+''']
+
+[[modules]]
+name = "cut_fail_known"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["src/native_check.c"]
+flags = ['''
+    if (!check || check >= BRIDGE_NATIVE_CHECKS)
+        check = BRIDGE_NATIVE_CHECKS;
+''', '''
+''']
+
+[[modules]]
+name = "nest-rule"
+kind = "program"
+test = true
+folder = ""
+sources = ["src/native_allocate.c", "src/native_ask.c", "src/native_check.c", "src/native_func.c", "src/native_load.c", "src/native_phase.c", "src/native_resize.c", "src/native_send.c", "tests/nest/*.c"]
+include = ["{bridge}/include", "src", "include", "{bridge_os}/include", "tests/nest", "{root}", "{toolchain}/runtime", "tests/seeds"]
+defines = ['CUT_ENTER_THREAD="cut_enter_thread.h"', 'CUT_ENTER_UNSET="cut_enter_unset.h"', 'CUT_FAIL_LAST="cut_fail_last.h"', 'CUT_DEFINE_SPACE="cut_define_space.h"', 'CUT_CALL_LATE="cut_call_late.h"', 'CUT_DEFINE_NAME="cut_define_name.h"', 'CUT_FAIL_KNOWN="cut_fail_known.h"']
+inputs = ["{out}/cuts/cut_enter_thread.h", "{out}/cuts/cut_enter_unset.h", "{out}/cuts/cut_fail_last.h", "{out}/cuts/cut_define_space.h", "{out}/cuts/cut_call_late.h", "{out}/cuts/cut_define_name.h", "{out}/cuts/cut_fail_known.h"]
+flags = ["{system_defines}", "{system_libraries}"]
+link = ["{bridge_os}/os.a"]

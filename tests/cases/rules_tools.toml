@@ -1,0 +1,53 @@
+code = ["tests/build/rule_tools.py", "tests/build/rules_paths.py", "tests/build/rules_local.py", "tests/build/rules_needed.py", ".toolchain/tools/test.py", ".toolchain/tools/paths.py", ".toolchain/tools/shared.py"]
+
+# The rules of the tools: generated inputs against a stated rule. Each row runs the rules on the tool as it is, or on 1 cut of 1 text of the tool, which must fail them.
+
+
+[[case]]
+name = "the path, exception and refusal rules of paths.py"
+run = ["{python}", "{root}/tests/build/rules_paths.py", "{root}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64]
+claims = { status = 0 }
+rows = [
+    { name = "the-paths-rules-hold-for-the-seeds", in = "rule", claims = { line = ["status 0", "the paths rules reached each kind of input"], matches = ["the path rule: ([0-9]+) seeds hold of \\1\\n", "the exception rule: ([0-9]+) seeds hold of \\1\\n", "the refusal rule: ([0-9]+) seeds hold of \\1\\n"] }, false = "share" },
+    { name = "the-lowercase-cut-fails-the-paths-rules", in = "lowercase", claims = { line = ["status 1", "the cut lowercase fails the rules"] }, false = "rule" },
+    { name = "the-flag-cut-fails-the-paths-rules", in = "flag", claims = { line = ["status 1", "the cut flag fails the rules"] }, false = "rule" },
+    { name = "the-escaped-cut-fails-the-paths-rules", in = "escaped", claims = { line = ["status 1", "the cut escaped fails the rules"] }, false = "rule" },
+    { name = "the-roots-cut-fails-the-paths-rules", in = "roots", claims = { line = ["status 1", "the cut roots fails the rules"] }, false = "rule" },
+    { name = "the-bash-cut-fails-the-paths-rules", in = "bash", claims = { line = ["status 1", "the cut bash fails the rules"] }, false = "rule" },
+    { name = "the-share-cut-fails-the-paths-rules", in = "share", claims = { line = ["status 1", "the cut share fails the rules"] }, false = "rule" },
+    { name = "the-whole-cut-fails-the-paths-rules", in = "whole", claims = { line = ["status 1", "the cut whole fails the rules"] }, false = "rule" },
+    { name = "the-folder-cut-fails-the-paths-rules", in = "folder", claims = { line = ["status 1", "the cut folder fails the rules"] }, false = "rule" },
+    { name = "the-why-cut-fails-the-paths-rules", in = "why", claims = { line = ["status 1", "the cut why fails the rules"] }, false = "rule" },
+]
+
+[[case]]
+name = "the rule of the local file of the toolchain"
+run = ["{python}", "{root}/tests/build/rules_local.py", "{root}", "{seeds}", "{case}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64]
+claims = { status = 0 }
+rows = [
+    { name = "the-local-file-rule-hold-for-the-seeds", in = "rule", claims = { line = ["status 0", "the local file rule reached each kind of input"], matches = ["the local file rule: ([0-9]+) seeds hold of \\1\\n"] }, false = "prefix" },
+    { name = "the-xdg-cut-fails-the-local-file-rule", in = "xdg", claims = { line = ["status 1", "the cut xdg fails the rules"] }, false = "rule" },
+    { name = "the-appdata-cut-fails-the-local-file-rule", in = "appdata", claims = { line = ["status 1", "the cut appdata fails the rules"] }, false = "rule" },
+    { name = "the-library-cut-fails-the-local-file-rule", in = "library", claims = { line = ["status 1", "the cut library fails the rules"] }, false = "rule" },
+    { name = "the-home-cut-fails-the-local-file-rule", in = "home", claims = { line = ["status 1", "the cut home fails the rules"] }, false = "rule" },
+    { name = "the-fold-cut-fails-the-local-file-rule", in = "fold", claims = { line = ["status 1", "the cut fold fails the rules"] }, false = "rule" },
+    { name = "the-prefix-cut-fails-the-local-file-rule", in = "prefix", claims = { line = ["status 1", "the cut prefix fails the rules"] }, false = "rule" },
+    { name = "the-relative-cut-fails-the-local-file-rule", in = "relative", claims = { line = ["status 1", "the cut relative fails the rules"] }, false = "rule" },
+]
+
+[[case]]
+name = "the rule of the artifacts that a run builds"
+run = ["{python}", "{root}/tests/build/rules_needed.py", "{root}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32]
+alone = true
+claims = { status = 0 }
+rows = [
+    { name = "the-needed-artifacts-rule-holds-for-the-seeds", in = "rule", claims = { line = ["status 0", "the needed artifacts rule reached each kind of input"], matches = ["the needed artifacts rule: ([0-9]+) seeds hold of \\1\n"] }, false = "every" },
+    { name = "the-alone-cut-fails-the-needed-artifacts-rule", in = "alone", claims = { line = ["status 1", "the cut alone fails the rules"] }, false = "rule" },
+    { name = "the-every-cut-fails-the-needed-artifacts-rule", in = "every", claims = { line = ["status 1", "the cut every fails the rules"] }, false = "rule" },
+    { name = "the-dropped-cut-fails-the-needed-artifacts-rule", in = "dropped", claims = { line = ["status 1", "the cut dropped fails the rules"] }, false = "rule" },
+    { name = "the-whole-cut-fails-the-needed-artifacts-rule", in = "whole", claims = { line = ["status 1", "the cut whole fails the rules"] }, false = "rule" },
+    { name = "the-path-cut-fails-the-needed-artifacts-rule", in = "path", claims = { line = ["status 1", "the cut path fails the rules"] }, false = "rule" },
+]

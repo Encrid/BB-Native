@@ -34,39 +34,42 @@ static int32_t slice_call(const backend_api_t *api, backend_instance_t *i,
     return (status);
 }
 
-static int32_t slice_walk(const backend_api_t *api, backend_module_t *m,
-    const slice_put_t *put)
+static int32_t slice_walk(const backend_api_t *api, backend_t *be,
+    backend_module_t *m, const slice_put_t *put)
 {
     backend_err_t err = {};
     alignas(8) uint8_t own[BRIDGE_HEADER_SPLIT] = {};
     backend_memory_import_t memory = { "bridge", BRIDGE_PRIVATE,
-        (backend_memory_t *)own };
+        api->memory_adopt(be, own, sizeof(own), &err) };
     backend_instance_t *i;
     int32_t rows = -1;
 
     memcpy(own + offsetof(bridge_header_t, size), &put->size,
         sizeof(put->size));
     memcpy(own + BRIDGE_SLICE_AT, &put->slice, sizeof(put->slice));
-    i = api->instance_create(m, &memory, 1, &err);
+    i = memory.memory ? api->instance_create(m, &memory, 1, &err) : nullptr;
     if (i && !slice_call(api, i, "init"))
         rows = slice_call(api, i, "rows");
     if (i)
         api->instance_destroy(i);
+    if (memory.memory)
+        api->memory_release(memory.memory);
     return (rows);
 }
 
 int direct_slice(const backend_api_t *api, backend_t *be, const char *mode)
 {
     backend_err_t err = {};
-    backend_source_t source = { .path = strcmp(mode, "slice-old")
-        ? NSLICE_ROWS_PATH : NSLICE_ROWS_OLD_PATH };
+    backend_source_t source = { .path = !strcmp(mode, "slice-old")
+        ? NSLICE_ROWS_OLD_PATH : !strcmp(mode, "slice-blind")
+        ? NSLICE_ROWS_BLIND_PATH : NSLICE_ROWS_PATH };
     backend_module_t *m = api->module_compile(be, &source, &err);
 
     if (!m)
         return (printf("FAIL: %s\n", err.text), 1);
     for (size_t k = 0; k < sizeof(SLICE_PUTS) / sizeof(*SLICE_PUTS); k++)
         printf("%s: walks %d of 10 rows\n", SLICE_PUTS[k].what,
-            slice_walk(api, m, &SLICE_PUTS[k]));
+            slice_walk(api, be, m, &SLICE_PUTS[k]));
     api->module_destroy(m);
     return (0);
 }
