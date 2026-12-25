@@ -191,9 +191,19 @@ env = { TEST_COPIES = "{case}/copies" }
 claims = { status = 0 }
 rows = [
     { name = "BRIDGE_MODULE-an-image-of-a-module-unloads-on-macOS", in = "unload-fresh", claims = { matches = ["the first load counts 1, the second 1"] }, false = "unload-pinned" },
-    { name = "BRIDGE_MODULE-a-thread-local-variable-of-the-module-keeps-its-image-on-macOS", in = "unload-pinned", claims = { matches = ["the first load counts 1, the second 2"] }, false = "unload-fresh" },
     { name = "BRIDGE_NATIVE_CHECK_KEY-no-free-thread-key-fails-the-first-call", in = "key-none", claims = { matches = ["the module failed a check: no thread key is free for the table of the module"] }, false = "key-free" },
     { name = "BRIDGE_MODULE-a-free-thread-key-holds-the-table-on-macOS", in = "key-free", claims = { matches = ["init counts 1"] }, false = "key-none" },
+]
+
+# A row of its own process: its image never unloads, so a second run in the process counts on from the first one. A false input of the case above loads the same image.
+[[case]]
+name = "native-direct-macos-pinned"
+targets = ["aarch64-macos"]
+run = ["{out}/native-direct{exe}"]
+env = { TEST_COPIES = "{case}/copies" }
+claims = { status = 0 }
+rows = [
+    { name = "BRIDGE_MODULE-a-thread-local-variable-of-the-module-keeps-its-image-on-macOS", in = "unload-pinned", claims = { matches = ["the first load counts 1, the second 2"] }, false = "unload-fresh" },
 ]
 
 [[case]]
