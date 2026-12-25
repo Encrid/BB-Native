@@ -1,6 +1,6 @@
 # include/bridge_native_items.h
 
-This header hands the items of a list to an attach, and asks Bridge for another room: https://github.com/Encrid/Bridge/blob/v0.18.1/docs/extern/bridge_abi.h.md#lists.
+This header hands the items of a list to an attach, and asks Bridge for another room: https://github.com/Encrid/Bridge/blob/v0.19.0/docs/extern/bridge_abi.h.md#lists.
 
 ## The items of an attach
 
