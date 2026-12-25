@@ -68,7 +68,8 @@ enum {
     REACH_GET = REACH_HAS_NOT + BRIDGE_MESSAGE + 1,
     REACH_GET_MESSAGE = REACH_GET + BRIDGE_MESSAGE, REACH_IN_ROW,
     REACH_IN_HEAP, REACH_OVER, REACH_WORDS, REACH_ALL_ON, REACH_NONE_ON,
-    REACH_FAR_TERM, REACH_ZERO, REACH_NEVER, REACH_APART, REACH_KINDS
+    REACH_FAR_TERM, REACH_ZERO, REACH_NEVER, REACH_DEAD, REACH_APART,
+    REACH_KINDS
 };
 
 typedef struct {
@@ -154,8 +155,9 @@ static uint64_t draw_id(void)
 
 /*
 ** The model of an id: the entry of its index with the same generation, or null.
-** Bridge gives no id with the generation 0, and an index that no entity had shows
-** that generation. So the entry of such a number is found, with no value.
+** Bridge gives no id with the generation 0 or UINT32_MAX. An index that no
+** entity had shows the first one, and the index of a dead entity the second.
+** So the entry of such a number is found, with no value.
 */
 static const world_entity_t *find(uint64_t id)
 {
@@ -304,9 +306,12 @@ static void draw_entity(void)
     e = find(o.id);
     if (o.fn == F_ALIVE || o.fn == F_LIVE)
         o.want = e && (o.id || o.fn == F_ALIVE);
-    reach[REACH_ZERO] += !o.id;
-    reach[REACH_NEVER] += e && o.id && !e->generation;
-    reach[REACH_APART] += e && e->lives && !e->table;
+    if (o.fn != F_ENTITY) {
+        reach[REACH_ZERO] += !o.id;
+        reach[REACH_NEVER] += e && o.id && !e->generation;
+        reach[REACH_DEAD] += e && e->generation == UINT32_MAX;
+        reach[REACH_APART] += e && e->lives && !e->table;
+    }
     if (o.fn == F_LOCATION)
         o.want = e ? BRIDGE_NATIVE_AT(e->table, e->row) : UINT64_MAX;
     if (o.fn == F_VALUE && e && in_tables(w.types[o.c.slot].kind))

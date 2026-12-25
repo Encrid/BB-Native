@@ -64,8 +64,8 @@ static void mark(uint32_t at, uint32_t len)
 }
 
 /*
-** Draws 0 to 2 lists at the end of a type, and gives its new size. The size of a
-** type with a list is a multiple of 8, as the heads of the lists need it.
+** Draws 0 to 2 lists at the end of a type, and gives its new size. The size of
+** a type with a list is a multiple of 8, as the heads of the lists need it.
 */
 static uint32_t draw_lists(world_type_t *t, uint32_t size)
 {
@@ -104,9 +104,10 @@ static void draw_types(void)
 }
 
 /*
-** Draws an entity that no row holds, as Bridge shows it: the index 0 or an index
-** that no entity had, with the generation 0, the index of a dead entity, or a
-** live entity with no component of a table.
+** Draws an entity that no row holds, as Bridge shows it: the index 0 or an
+** index that no entity had, with the generation 0, the index of a dead entity,
+** with the generation UINT32_MAX, or a live entity with no component of a
+** table.
 */
 static world_entity_t draw_apart(uint32_t index)
 {
@@ -184,7 +185,8 @@ static uint32_t lay_column(uint32_t t, uint32_t s)
     uint32_t pick = next(4);
     uint32_t column;
 
-    if (!t || (type->kind != BRIDGE_TABLE && type->kind != BRIDGE_TOGGLE) || !pick)
+    if (!t || !pick
+        || (type->kind != BRIDGE_TABLE && type->kind != BRIDGE_TOGGLE))
         return (0);
     if (type->kind == BRIDGE_TABLE && !type->stride)
         return (BRIDGE_CARRIED);

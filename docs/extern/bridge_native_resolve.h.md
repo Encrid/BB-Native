@@ -22,6 +22,7 @@ For each other slot, `bridge_native_resolve_kept(api, c, kind, stride)` gives th
 - A message: no cell, thus the offset is 0.
 
 For a sparse set, a direct-indexed component and a message, the cell holds the whole id. An id that is not alive fails `BRIDGE_NATIVE_CHECK_ID`.
+A number that is no id can pass this check: `docs/extern/bridge_native_value.h.md`, *An entity that is alive*. Its offset is then 0.
 An offset of 0 fails `BRIDGE_NATIVE_CHECK_KEPT`.
 
 ## Functions
